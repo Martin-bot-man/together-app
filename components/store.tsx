@@ -5,6 +5,7 @@ import {
   useEffect,
   useState,
   useCallback,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 import { seed, type State, type Trip } from "../lib/model";
@@ -17,30 +18,42 @@ type Store = {
   reset: () => void;
 };
 const Context = createContext<Store | null>(null);
+// Keep the server and first hydration render identical.
+const subscribe = () => () => {};
+const clientReady = () => true;
+const serverReady = () => false;
+
+function readDemo(): State {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const value = JSON.parse(raw);
+      if (
+        Array.isArray(value.trips) &&
+        Array.isArray(value.threads) &&
+        Array.isArray(value.notices) &&
+        typeof value.profile?.name === "string"
+      )
+        return value;
+    }
+  } catch {
+    // Browser storage can be unavailable or contain malformed JSON.
+  }
+  return seed;
+}
+
 export function GatherProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<State>(seed);
-  const [ready, setReady] = useState(false);
+  const ready = useSyncExternalStore(subscribe, clientReady, serverReady);
+  const [stored, setState] = useState<State>(readDemo);
+  const state = ready ? stored : seed;
+  const [saveFailed, setSaveFailed] = useState(false);
   useEffect(() => {
+    if (!ready) return;
     try {
-      const raw = localStorage.getItem(KEY);
-      if (raw) {
-        const value = JSON.parse(raw);
-        if (
-          Array.isArray(value.trips) &&
-          Array.isArray(value.threads) &&
-          Array.isArray(value.notices) &&
-          value.profile
-        )
-          setState(value);
-      }
-    } catch {}
-    setReady(true);
-  }, []);
-  useEffect(() => {
-    if (ready)
-      try {
-        localStorage.setItem(KEY, JSON.stringify(state));
-      } catch {}
+      localStorage.setItem(KEY, JSON.stringify(state));
+    } catch {
+      queueMicrotask(() => setSaveFailed(true));
+    }
   }, [state, ready]);
   const update = useCallback((fn: (s: State) => State) => setState(fn), []);
   const tripUpdate = useCallback(
@@ -55,6 +68,9 @@ export function GatherProvider({ children }: { children: ReactNode }) {
     <Context.Provider
       value={{ state, ready, update, tripUpdate, reset: () => setState(seed) }}
     >
+      {saveFailed && (
+        <p role="alert">Browser storage unavailable. Changes may be lost on reload.</p>
+      )}
       {children}
     </Context.Provider>
   );

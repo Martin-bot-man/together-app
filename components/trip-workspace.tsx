@@ -1,5 +1,6 @@
 "use client";
 import { useState, type FormEvent, type ReactNode } from "react";
+import { TripCover } from "./trip-cover";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -17,7 +18,8 @@ import {
   ClipboardList,
   Vote,
   Clock,
-  Sparkles,
+  Scale,
+  Route,
   ChevronRight,
 } from "lucide-react";
 import { type Trip, type Poll, uid, money, now } from "../lib/model";
@@ -154,13 +156,13 @@ function PollCard({ poll, tripId }: { poll: Poll; tripId: string }) {
 }
 const nav = [
   { id: "", label: "Overview", icon: ClipboardList },
-  { id: "decisions", label: "Decisions", icon: Sparkles },
+  { id: "decisions", label: "Decisions", icon: Scale },
   { id: "polls", label: "Polls", icon: Vote },
   { id: "itinerary", label: "Itinerary", icon: CalendarDays },
   { id: "guests", label: "Guests", icon: Users },
   { id: "budget", label: "Budget", icon: Wallet },
   { id: "posts", label: "Posts", icon: MessageCircle },
-  { id: "ai", label: "AI planner", icon: Sparkles },
+  { id: "ai", label: "Planner", icon: Route },
 ];
 export default function TripWorkspace({
   trip,
@@ -214,7 +216,7 @@ export default function TripWorkspace({
           id: uid(),
           day: date,
           time: "09:00",
-          title: "Meet the group & review the plan",
+          title: prompt.trim(),
           place: t.destination,
           confirmed: false,
         },
@@ -530,17 +532,10 @@ export default function TripWorkspace({
       content = <DecisionCenter trip={trip} />;
       break;
     case "ai":
-      heading = <h2>AI planning assistant</h2>;
+      heading = <h2>Plan your day</h2>;
       content = (
-        <div className="card ai-card">
-          <div className="soft-icon">
-            <Sparkles size={24} />
-          </div>
-          <h3>Let's get this trip moving.</h3>
-          <p className="muted">
-            Describe your group's priorities. This prototype generates a local
-            sample plan, not a live AI response.
-          </p>
+        <div className="day-planner">
+          <p className="muted">Start with a sample day in {trip.destination}. Your idea becomes the morning activity.</p>
           <form
             className="stack-form"
             onSubmit={(e) => {
@@ -549,7 +544,7 @@ export default function TripWorkspace({
             }}
           >
             <label>
-              What would you like to plan?
+              Morning activity
               <textarea
                 required
                 value={prompt}
@@ -557,21 +552,21 @@ export default function TripWorkspace({
                   setPrompt(e.target.value);
                   setDraft(false);
                 }}
-                placeholder="A relaxed day with sightseeing and dinner…"
+                placeholder="Walk through the local market"
               />
             </label>
             <button className="primary">
-              <Sparkles size={17} /> Draft a plan
+              <Route size={17} /> Draft a plan
             </button>
           </form>
           {draft && (
             <div className="draft">
               <strong>Sample plan for {trip.destination}</strong>
-              <p>09:00 — Meet up and confirm preferences.</p>
+              <p>09:00 — {prompt.trim()}</p>
               <p>14:00 — Explore together.</p>
               <p>Task — Confirm dates and estimated costs.</p>
               <small>
-                Uses today's date as a placeholder. Review before adding.
+                Uses today&apos;s date as a placeholder. Review before adding.
               </small>
               <button className="primary" onClick={applyDraft}>
                 Add draft to itinerary
@@ -586,7 +581,7 @@ export default function TripWorkspace({
         <>
           <h2>Trip overview</h2>
           <Link className="secondary compact" href={base + "/ai"}>
-            <Sparkles size={17} /> Plan with AI
+            <Route size={17} /> Plan a day
           </Link>
         </>
       );
@@ -597,10 +592,10 @@ export default function TripWorkspace({
             className="decision-intro decision-link"
           >
             <span className="soft-icon">
-              <Sparkles size={23} />
+              <Scale size={23} />
             </span>
             <div>
-              <h3>Find your group's best fit</h3>
+              <h3>Find your group&apos;s best fit</h3>
               <p>Compare options against preferences and budgets.</p>
             </div>
             <ChevronRight size={20} />
@@ -704,6 +699,7 @@ export default function TripWorkspace({
         <ArrowLeft size={17} /> All trips
       </Link>
       <section className={"trip-hero " + trip.color}>
+        <TripCover id={trip.id} hero />
         <span className="chip hero-chip">{trip.status}</span>
         <h1>{trip.title}</h1>
         <p>{trip.description}</p>
@@ -751,6 +747,7 @@ export default function TripWorkspace({
           <Link
             key={n.id}
             href={base + (n.id ? "/" + n.id : "")}
+            aria-current={section === n.id ? "page" : undefined}
             className={section === n.id ? "active" : ""}
           >
             <n.icon size={17} />

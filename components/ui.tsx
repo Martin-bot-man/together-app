@@ -57,6 +57,7 @@ export function Dialog({
   return (
     <dialog
       ref={ref}
+      aria-label={title}
       className="dialog"
       onCancel={(e) => {
         e.preventDefault();

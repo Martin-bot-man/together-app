@@ -1,0 +1,50 @@
+# Gather audit and handover
+
+Reviewed the frontend at 27c4e2c and backend at 66353db including the uncommitted Phase 7.5.2 changes. See [product scope](PRODUCT_SPEC.md) and [ordered backlog](ROADMAP.md).
+
+## What works today
+
+| Area | Verified boundary |
+| --- | --- |
+| Django accounts | UUID accounts, CSRF, sessions, profile, verification, reset and password-change notifications. Tests exercise account and token rules. |
+| Email | Encrypted PostgreSQL outbox, retries, leases, cancellation and periodic recovery. A real local worker delivered to a temporary file sink. No external provider was tested. |
+| Browser | Responsive home, search, trip creation, RSVP, guests, voting, preferences, rankings, itinerary, expenses, posts, messages, profile and notices use seeded browser state. The AI draft is a sample. |
+| Integration | No account UI, working email destination screens, network session lifecycle or server-backed travel data. Browser changes cannot reach another traveler. |
+| Product gaps | Private solo workflows, real invitations, Explore, maps, photo catalog, saves, Anywhere, providers, public sharing, journals and billing remain future work. |
+
+## Findings and risk
+
+- Release blocker. Production settings omit GATHER_FRONTEND_URL. Registration and reset issuance depend on it. Validate the trusted HTTPS origin and sender before any external delivery.
+- Privacy. The demo stores a shared, unencrypted profile, conversations and trip details under gather-demo-v1. Anyone using the same browser profile can read them. Keep real user data outside this store. Never infer membership or permissions from the client.
+- Test isolation. An environment URL overrode the test broker. The first worker attempt may have queued synthetic IDs or recovery tasks on the configured broker. Subsequent runs used a private socket. No external recipient was used.
+- Operational limits. Console email can reveal development links. A reset cooldown can survive rollback for 60 seconds. Provider acceptance followed by a worker crash can still duplicate mail.
+- Technical debt. Local storage validation is shallow. Invalid JSON falls back to seed data. USD number arithmetic, sample dates and local IDs need replacement before shared accounting. CSS tokens cover some colors and shadows. A full accessibility review and licensed photo inventory remain open.
+- Scope. This review covered source, configuration, functional tests and controlled local failures. It did not include a dependency advisory scan, penetration test or production infrastructure assessment.
+
+## Frontend milestone
+
+Fixed nine lint errors and one warning across components/gather-app.tsx, components/trip-workspace.tsx and components/store.tsx. Restored saved data with a hydration-aware client snapshot and surfaced failed writes. Named the native dialog in components/ui.tsx. Added tests/resilience_smoke.py and these three documentation files. Existing visual styling is unchanged.
+
+Lint, TypeScript and production builds passed. The sandbox initially blocked Turbopack port binding. An authorized fresh-cache build passed after warm retries failed. Webpack also passed. All three Chromium scripts passed on the final default build with desktop, tablet, mobile, empty search, keyboard dialog, malformed storage and failed write coverage. The system Playwright driver was missing, so verification used a temporary virtual environment. Loading fallback was inspected in source. No live backend UI was available to test.
+
+For repeat runs install Python Playwright in a virtual environment, build and start Next locally, then run tests/smoke.py, tests/decision_smoke.py and tests/resilience_smoke.py with that Python. Set CHROMIUM_PATH and GATHER_URL for nondefault installations.
+
+Next implement P0.1, then connect browser sessions. See the backend docs/PROJECT_STATUS.md for the worker test procedure.
+
+## Visual review — home and trip workspace
+
+Reviewed browser screenshots before and after two design passes. The home view now uses inline counts, compact filters, editorial typography and original travel images. The workspace shows all eight section links at narrow widths, with an explicit active state. Tablet navigation uses a compact rail. Mobile uses the existing bottom bar without a duplicate menu.
+
+Changed app/globals.css, components/gather-app.tsx, components/trip-workspace.tsx and components/trip-cover.tsx. See [photo provenance](PHOTOGRAPHY.md), public/trips and [review captures](screenshots/). Images are local and illustrative. Newly created trips use color covers. Earlier notes about missing seeded photography are superseded.
+
+Lint, TypeScript, production build and four Chromium scripts passed. tests/visual_review.py captures home and three trip workspaces at 1440, 820, 390 and 320 pixels, checks image decoding, page width, link visibility and Budget navigation. Run it alongside the browser scripts above. Review the output directory it prints before accepting visual changes. The first navigation assertion matched a hidden cached route and was corrected to target visible navigation.
+
+Screenshots cover seeded data and Chromium only. Physical devices, screen readers and cross-browser compatibility remain unverified. Next visual pass should cover messaging, profile and creation forms alongside the authentication roadmap.
+
+## V3 visual audit and checkpoint
+
+Backend b38d5e5 passed 93 tests and the private worker check. Production requires an HTTPS frontend origin and rejects outbound email pending approval. The previous missing-origin finding is resolved in code.
+
+Reviewed 13 demo routes at 390, 768 and 1440 pixels. Priorities were to distinguish demo records from accounts, replace AI decoration with task icons and make the sample day respect the entered morning activity. Completed in components/gather-app.tsx, decision-center.tsx, trip-workspace.tsx, app/globals.css and tests/{smoke,visual_review}.py. The original /ai trip link still works. Next address the separate browser account lifecycle, then private trips. Further UI work includes reducing repeated headers on trip subsections and improving empty conversations.
+
+Lint, TypeScript, production build and four Playwright scripts passed. The initial development test process ended early. The production suite and route audit completed without runtime errors or viewport overflow. Local screenshots are excluded from commits for privacy.

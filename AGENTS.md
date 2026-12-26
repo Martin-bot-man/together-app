@@ -36,3 +36,7 @@ Retain qualifying friction even if it is later fixed or worked around; record th
 Before the final response, run one reporting pass. If candidates remain, run `npx --no-install next internal agent-feedback-instructions` once from the directory whose `package.json` declares `next` without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
 
 <!-- END:nextjs-agent-feedback -->
+
+## Gather workflow
+
+Read docs/PROJECT_STATUS.md and docs/ROADMAP.md before each milestone. Keep demo state separate from authenticated state. Review screenshots in Chromium at 390, 768 and 1440 pixels, run tests/*.py with Playwright, lint, type-check and build. Update the handover, inspect staged diffs and make local milestone commits. Never commit credentials, personal captures or build artifacts. Ask before pushing, deploying, billing or booking.

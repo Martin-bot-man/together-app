@@ -1,5 +1,6 @@
 "use client";
 import { useState, type FormEvent } from "react";
+import { TripCover } from "./trip-cover";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -10,16 +11,12 @@ import {
   Plus,
   CalendarDays,
   MapPin,
-  Users,
   ChevronRight,
-  Compass,
   Search,
   Send,
   ArrowLeft,
   Check,
-  Inbox,
-  Sparkles,
-  Menu,
+  Scale,
   Settings2,
   Vote,
   ClipboardList,
@@ -40,10 +37,8 @@ function TripCard({ trip }: { trip: Trip }) {
   return (
     <article className="trip-card">
       <Link href={"/trips/" + trip.id} className={"card-top " + trip.color}>
-        <div className="section-head">
-          <span className="chip hero-chip">{trip.status}</span>
-          <Compass size={27} />
-        </div>
+        <TripCover id={trip.id} />
+        <span className="chip hero-chip">{trip.status}</span>
         <h3>{trip.title}</h3>
       </Link>
       <div className="card-bottom">
@@ -94,7 +89,7 @@ function TripCard({ trip }: { trip: Trip }) {
               }
             >
               <Check size={16} />
-               I'm in
+               I&apos;m in
             </button>
           </div>
         ) : (
@@ -145,45 +140,23 @@ function Home({ onCreate }: { onCreate: () => void }) {
     <>
       <section className="welcome">
         <div>
-          <p className="hello">
-            Hey {state.profile.name.split(" ")[0]}, <span>✦</span>
-          </p>
-          <h1>Good plans start together.</h1>
-          <p>Trips, invitations and group decisions — all together.</p>
+          <p className="hello">Welcome back, {state.profile.name.split(" ")[0]}</p>
+          <h1>Your <em>travel plans</em></h1>
+          <div className="trip-counts">
+            <button onClick={() => { setQuery(""); setTab("Going"); }}>
+              <CalendarDays size={16} /> {state.trips.filter((t) => t.status === "Going").length} upcoming
+            </button>
+            <button onClick={() => { setQuery(""); setTab("Invited"); }}>
+              <Bell size={16} /> {inviteCount} {inviteCount === 1 ? "invitation" : "invitations"}
+            </button>
+          </div>
         </div>
         <button className="primary desktop-only" onClick={onCreate}>
           <Plus size={19} /> New trip
         </button>
       </section>
-      <div className="summary-row">
-        <button className="summary-card" onClick={() => setTab("Going")}>
-          <span className="soft-icon">
-            <CalendarDays size={22} />
-          </span>
-          <div>
-            <small>Upcoming plans</small>
-            <strong>
-              {state.trips.filter((t) => t.status === "Going").length}
-            </strong>
-          </div>
-          <ChevronRight size={18} />
-        </button>
-        <button
-          className="summary-card invite-summary"
-          onClick={() => setTab("Invited")}
-        >
-          <span className="soft-icon">
-            <Inbox size={22} />
-          </span>
-          <div>
-            <small>Invitations</small>
-            <strong>{inviteCount}</strong>
-          </div>
-          <ChevronRight size={18} />
-        </button>
-      </div>
       <div className="section-head section-title">
-        <h2>Your trips</h2>
+        <h2>Trips</h2>
         <div className="trip-search">
           <Search size={17} />
           <input
@@ -214,9 +187,7 @@ function Home({ onCreate }: { onCreate: () => void }) {
         <div className="section-head">
           <div>
             <h2>Needs your attention</h2>
-            <p className="muted">Keep your plans moving.</p>
           </div>
-          <span className="chip good">{nextActions.length} shown</span>
         </div>
         {nextActions.length ? (
           <div className="card action-list">
@@ -241,16 +212,16 @@ function Home({ onCreate }: { onCreate: () => void }) {
           </div>
         ) : (
           <div className="card">
-            <p className="muted">You're caught up on your upcoming plans.</p>
+            <p className="muted">You&apos;re caught up on your upcoming plans.</p>
           </div>
         )}
       </section>
       <section className="home-note">
-        <Sparkles size={24} />
+        <Scale size={24} />
         <div>
-          <h3>Plan together, not just in a chat.</h3>
+          <h3>Compare trip options</h3>
           <p>
-            Compare everyone's budgets and interests in the decision centre.
+            Compare everyone&apos;s budgets and interests in the decision centre.
           </p>
         </div>
         {state.trips.some((t) => t.status === "Going") ? (
@@ -262,7 +233,7 @@ function Home({ onCreate }: { onCreate: () => void }) {
             }
             className="secondary compact"
           >
-            Try decision centre <ChevronRight size={16} />
+            Compare options <ChevronRight size={16} />
           </Link>
         ) : (
           <button className="secondary compact" onClick={onCreate}>
@@ -319,7 +290,6 @@ function Messages({ id }: { id?: string }) {
     <>
       <div className="page-heading">
         <h1>Messages</h1>
-        <p>Keep the conversation going.</p>
       </div>
       <div className={"messaging " + (active ? "has-chat" : "")}>
         <section className="card thread-list">
@@ -466,7 +436,6 @@ function Notifications() {
       <div className="section-head page-heading">
         <div>
           <h1>Notifications</h1>
-          <p>You're all caught up when everything is read.</p>
         </div>
         <button
           className="text-btn"
@@ -522,8 +491,8 @@ function Profile() {
   return (
     <>
       <div className="page-heading">
-        <h1>My profile</h1>
-        <p>Make Gather yours.</p>
+        <h1>Demo profile</h1>
+        <p>Demo details are saved only in this browser.</p>
       </div>
       <div className="card profile-card">
         <Avatar name={state.profile.name} size="large" />
@@ -618,7 +587,6 @@ export default function GatherApp({ screen }: { screen: string[] }) {
   const { state, update, ready } = useGather();
   const router = useRouter();
   const [create, setCreate] = useState(false);
-  const [menu, setMenu] = useState(false);
   const section = screen[0] || "home";
   const activeTrip =
     section === "trips"
@@ -636,7 +604,6 @@ export default function GatherApp({ screen }: { screen: string[] }) {
       key={n.href}
       className={"nav-link " + (navActive(n.href) ? "selected" : "")}
       href={n.href}
-      onClick={() => setMenu(false)}
       aria-current={navActive(n.href) ? "page" : undefined}
     >
       <n.icon size={22} />
@@ -647,16 +614,14 @@ export default function GatherApp({ screen }: { screen: string[] }) {
   ));
   return (
     <div className="shell" data-ready={ready}>
-      <aside className={"sidebar " + (menu ? "open" : "")}>
-        <Link href="/" aria-label="Gather home" onClick={() => setMenu(false)}>
+      <aside className="sidebar">
+        <Link href="/" aria-label="Gather home">
           <Brand />
         </Link>
         <button
           className="primary sidebar-create"
-          onClick={() => {
-            setCreate(true);
-            setMenu(false);
-          }}
+          aria-label="Create a trip"
+          onClick={() => setCreate(true)}
         >
           <Plus size={20} /> Create a trip
         </button>
@@ -665,7 +630,7 @@ export default function GatherApp({ screen }: { screen: string[] }) {
           <Avatar name={state.profile.name} />
           <div>
             <strong>{state.profile.name}</strong>
-            <small>Personal workspace</small>
+            <small>Demo workspace</small>
           </div>
         </div>
       </aside>
@@ -675,12 +640,13 @@ export default function GatherApp({ screen }: { screen: string[] }) {
             <Brand />
           </Link>
           <div className="desktop-breadcrumb">
-            <Compass size={18} /> Gather <ChevronRight size={14} />{" "}
+            <Link href="/">Gather</Link> <ChevronRight size={14} />{" "}
             {section === "trips"
               ? "Trips"
               : section.charAt(0).toUpperCase() + section.slice(1)}
           </div>
           <div className="header-actions">
+            <span className="demo-label">Demo</span>
             <Link
               className="icon-btn notification"
               href="/notifications"
@@ -692,13 +658,6 @@ export default function GatherApp({ screen }: { screen: string[] }) {
             <Link href="/profile" aria-label="Profile">
               <Avatar name={state.profile.name} />
             </Link>
-            <button
-              className="icon-btn mobile-only"
-              aria-label="Toggle menu"
-              onClick={() => setMenu(!menu)}
-            >
-              <Menu size={23} />
-            </button>
           </div>
         </header>
         <main className="main-content">

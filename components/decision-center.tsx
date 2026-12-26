@@ -6,7 +6,7 @@ import {
   Users,
   SlidersHorizontal,
   ArrowRight,
-  Sparkles,
+  Scale,
   Trash2,
 } from "lucide-react";
 import { type Trip, money, uid } from "../lib/model";
@@ -231,7 +231,7 @@ export default function DecisionCenter({ trip }: { trip: Trip }) {
       )}
       {ranked.length >= 2 && preferences.length > 0 && (
         <section className="card decision-verdict">
-          <Sparkles size={25} />
+          <Scale size={25} />
           <div>
             <h3>{ranked[0].option.title} is the leading option.</h3>
             <p>

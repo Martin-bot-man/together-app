@@ -1,0 +1,21 @@
+# Gather engineering backlog
+
+Use the [product specification](PRODUCT_SPEC.md) for scope and the [audit](PROJECT_STATUS.md) for evidence. Finish each row with a regression run and record results before starting the next dependent feature.
+
+| Priority | Milestone | Acceptance criteria |
+| --- | --- | --- |
+| P0.1 | Authentication configuration | Require a trusted HTTPS frontend origin in production settings. Reject missing, malformed or credential-bearing values. Validate sender and mail transport with a private sink. Check logs for link leakage. |
+| P0.2 | Browser sessions | Connect registration, login, logout and profile to Django through a same-origin API path. Exercise cookie rotation, CSRF renewal, throttling and session expiry in Chromium. Keep demo data isolated across sign-ins. |
+| P0.3 | Email links | Support verification, resend, forgot and reset screens. Read fragments client-side, clear them from browser history, handle sign-in safely and test expired, reused and superseded links. Verify notification delivery after reset. |
+| P0.4 | Release safeguards | Automate lint, builds, browser checks, Django tests and dependency review. Check abuse controls and privacy, worker alerts, key rotation and provider failure handling before enabling external mail. |
+| P1.1 | Private trip model | Create versioned UUID trip and membership APIs. Enforce ownership and object permissions with cross-account denial tests. Support time zones, solo mode, group mode and explicit invitations with expiry and revocation. |
+| P1.2 | Home and trips | Replace seed data with paginated user trips. Separate solo and group controls. Introduce licensed editorial photos, attribution, responsive Image crops, accessible navigation and loading, empty and retry states. |
+| P1.3 | Explore | Add destination search, map, details and saves. Use approved geodata behind adapters and test offline failures with mocks. |
+| P2 | Collaboration | Persist polls, itineraries, messages and expenses in that order. Require membership, handle duplicate submissions and concurrent votes, and reconcile decimal amounts per currency. |
+| P3 | Gather Anywhere | Compare single and multiple origins, dates and per-person limits. Label estimate sources and freshness. Add provider-backed AI drafts and disclosed referrals only after eligibility and quota review. |
+| P4 | Growth | Require explicit publication consent, control guest abuse and test revocation for shared guides, journals, cloning and recap media. |
+| P5 | Commercial readiness | Validate accessibility, performance, security, monitoring and restore procedures. Obtain separate authorization for billing, reservations and deployment. |
+
+## V3 sequence
+
+Account queue and production origin guard are implemented. Keep external mail disabled until provider approval. Finish browser accounts, then private trips and invitations, Geoapify discovery, shared itineraries and budgeting, Travelpayouts, Viator, Duffel sandbox, Anywhere, publishing and release controls in order.
