@@ -1,0 +1,152 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Brand } from "./ui";
+import { currentMember, SessionExpired, submitAccount, type Member } from "../lib/accounts";
+import styles from "./account.module.css";
+
+const titles = {
+  login: "Sign in", register: "Create account", me: "Your account",
+  "forgot-password": "Request a reset link", "reset-password": "Reset password",
+};
+type Mode = keyof typeof titles;
+type Action = Parameters<typeof submitAccount>[0];
+
+export default function Account({ route }: { route: string }) {
+  const [mode, setMode] = useState<Mode>(route === "reset-password" ? route : "login");
+  const [user, setUser] = useState<Member | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [verify, setVerify] = useState(route === "verify-email");
+  const fragment = useRef(new URLSearchParams());
+
+  useEffect(() => {
+    const controller = new AbortController();
+    if (location.hash) {
+      fragment.current = new URLSearchParams(location.hash.slice(1));
+      history.replaceState(history.state, "", "/account");
+    }
+    const link = fragment.current;
+    if (route !== "account" && (!link.get("token") || (route === "reset-password" && !link.get("uid")))) {
+      queueMicrotask(() => {
+        if (!controller.signal.aborted) {
+          setMode(route === "reset-password" ? "forgot-password" : "login");
+          setVerify(false);
+          setError("Incomplete link. Request a new email.");
+          setLoading(false);
+        }
+      });
+      return () => controller.abort();
+    }
+    currentMember(controller.signal).then((person) => {
+      if (controller.signal.aborted || route === "reset-password") return;
+      if (person) { setUser(person); setMode("me"); }
+    }).catch(() => {
+      if (!controller.signal.aborted) setError("Unable to check your session. Please try again.");
+    }).finally(() => {
+      if (!controller.signal.aborted) setLoading(false);
+    });
+    return () => controller.abort();
+  }, [route]);
+
+  function change(next: Mode, note = "") {
+    setMode(next);
+    setError("");
+    setMessage(note);
+  }
+
+  async function run(action: Action, fields: Record<string, string> = {}) {
+    if (busy) return;
+    setBusy(true);
+    setMessage("");
+    setError("");
+    try {
+      const person = await submitAccount(action, fields);
+      if (person) {
+        setUser(person);
+        change("me", action === "me" ? "Profile saved." : action === "verify-email" ? "Email verified." : "");
+        if (action === "verify-email") { setVerify(false); fragment.current = new URLSearchParams(); }
+      } else if (action === "resend-verification") {
+        setMessage("If eligible, you’ll receive a link. Allow a minute between requests.");
+      } else {
+        setUser(null);
+        if (action === "reset-password") fragment.current = new URLSearchParams();
+        const notices: Partial<Record<Action, string>> = {
+          register: "Account created. Sign in, then open your verification link.",
+          logout: "Signed out.",
+          "forgot-password": "If your account is eligible, check your email for a reset link.",
+          "reset-password": "Password changed. Sign in with your new password.",
+        };
+        change("login", notices[action]);
+      }
+    } catch (reason) {
+      if (reason instanceof SessionExpired) { setUser(null); setMode("login"); }
+      setError(reason instanceof SessionExpired || (reason instanceof Error && reason.constructor === Error)
+        ? reason.message : "Could not complete this request. Check your connection and try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const fields = Object.fromEntries(new FormData(event.currentTarget)) as Record<string, string>;
+    if (mode === "reset-password") {
+      fields.uid = fragment.current.get("uid") || "";
+      fields.token = fragment.current.get("token") || "";
+    }
+    void run(mode, fields);
+  }
+
+  const reset = mode === "reset-password";
+  const login = mode === "login";
+  return (
+    <main className={styles.page}>
+      <Image src="/trips/coast.webp" alt="A dhow sailing off Diani Beach" width={1536} height={1024}
+        sizes="(max-width: 720px) 100vw, 48vw" className={styles.photo} />
+      <section>
+        <Link href="/" aria-label="Gather demo home"><Brand /></Link>
+        {loading ? <p role="status">Checking your session…</p> : <>
+          <h1>{titles[mode]}</h1>
+          {verify && !user && <p>Sign in with the account that received this verification link.</p>}
+          {message && <p role="status">{message}</p>}
+          {error && <p role="alert">{error}</p>}
+          <fieldset disabled={busy} aria-busy={busy}>
+            {user && <>
+              <p>{user.email} · {user.is_email_verified ? "Verified" : "Unverified"}</p>
+              {!user.is_email_verified && <div className={styles.row}>
+                {verify && <button className="primary" onClick={() => run("verify-email", {token: fragment.current.get("token") || ""})}>Verify email</button>}
+                <button className="text-btn" onClick={() => run("resend-verification")}>Resend verification</button>
+              </div>}
+            </>}
+            <form key={mode} className="stack-form" onSubmit={submit}>
+              {(mode === "register" || user) && <>
+                <label>First name<input required name="first_name" autoComplete="given-name" maxLength={150} defaultValue={user?.first_name} /></label>
+                <label>Last name<input required name="last_name" autoComplete="family-name" maxLength={150} defaultValue={user?.last_name} /></label>
+              </>}
+              {user ? <label>Bio<textarea name="bio" maxLength={500} defaultValue={user.bio} /></label> :
+                !reset && <label>Email<input required type="email" name="email" autoComplete="email" maxLength={254} /></label>}
+              {!user && mode !== "forgot-password" && <label>{reset ? "New password" : "Password"}
+                <input required type="password" name={reset ? "new_password" : "password"} minLength={login ? 1 : 12} maxLength={128} autoComplete={login ? "current-password" : "new-password"} />
+              </label>}
+              {reset && <label>Confirm password<input required type="password" name="confirm_password" autoComplete="new-password" maxLength={128} /></label>}
+              <button className="primary">{busy ? "Please wait…" : user ? "Save profile" : titles[mode]}</button>
+            </form>
+            <div className={styles.row}>
+              {user ? <button className="text-btn" onClick={() => run("logout")}>Sign out</button> :
+                login ? <>
+                  <button className="text-btn" onClick={() => change("register")}>Create account</button>
+                  <button className="text-btn" onClick={() => change("forgot-password")}>Forgot password?</button>
+                </> : <button className="text-btn" onClick={() => change(reset ? "forgot-password" : "login")}>{reset ? "Request another link" : "Back to sign in"}</button>}
+            </div>
+          </fieldset>
+        </>}
+        <Link className="text-btn" href="/">Return to the travel demo</Link>
+      </section>
+    </main>
+  );
+}

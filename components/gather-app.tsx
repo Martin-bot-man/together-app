@@ -647,6 +647,7 @@ export default function GatherApp({ screen }: { screen: string[] }) {
           </div>
           <div className="header-actions">
             <span className="demo-label">Demo</span>
+            <Link className="account-link" href="/account">Account</Link>
             <Link
               className="icon-btn notification"
               href="/notifications"

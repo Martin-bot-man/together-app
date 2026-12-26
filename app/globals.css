@@ -1672,3 +1672,7 @@ textarea {
 .page-heading h1 { font: 500 clamp(30px, 3vw, 40px)/1.15 var(--editorial); }
 .day-planner textarea { background: var(--paper); }
 .action-list, .profile-card { box-shadow: none; }
+.account-link { color: var(--teal-dark); font-weight: 700; }
+@media (max-width: 420px) {
+  .topbar .notification, .topbar a[href="/profile"] { display: none; }
+}

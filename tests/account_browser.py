@@ -1,0 +1,147 @@
+"""Use backend Python with Playwright available. See docs/ARCHITECTURE.md."""
+import os
+import re
+import secrets
+import sys
+import uuid
+from pathlib import Path
+from threading import Event, Thread
+from wsgiref.simple_server import WSGIRequestHandler, make_server
+
+from playwright.sync_api import expect, sync_playwright
+
+base = "http://127.0.0.1:3491"
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gather-backend"))
+os.environ["DJANGO_SETTINGS_MODULE"] = "config.settings.testing"
+from django.conf import settings
+
+settings.DATABASES["default"]["NAME"] = "gather_test_db"
+settings.ALLOWED_HOSTS = ["127.0.0.1"]
+settings.CSRF_TRUSTED_ORIGINS = [base]
+settings.GATHER_FRONTEND_URL = base
+settings.SESSION_ENGINE = "django.contrib.sessions.backends.cache"
+
+from django.core.wsgi import get_wsgi_application
+from django.core import mail
+from django.db import connection
+from django.contrib.auth import get_user_model
+
+
+class Quiet(WSGIRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+def synthetic_password():
+    # Avoid accidental similarity to the hexadecimal synthetic email address.
+    return "".join(secrets.choice("ghijklmnopqrstuvwxyz") for _ in range(28)) + "!A2"
+
+
+def exercise():
+    with sync_playwright() as p:
+        browser = p.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
+        page = browser.new_page()
+        page.on("response", lambda r: print(r.request.method, r.status, flush=True)
+                if "/api/v1/auth/" in r.url else None)
+
+        def click(name):
+            page.get_by_role("button", name=name, exact=True).click(timeout=5000)
+
+        def fill(name, value):
+            page.get_by_label(name, exact=True).fill(value, timeout=5000)
+
+        def open_link():
+            fragment = re.search(r"/(?:verify-email|reset-password)#[^\s]+", mail.outbox[-1].body)
+            assert fragment
+            page.goto(base + fragment.group())
+            page.wait_for_function("!location.hash", timeout=5000)
+
+        page.goto(base + "/account")
+        if not connected.wait(5):
+            raise RuntimeError("Next must proxy to the isolated test server")
+        for w in (390, 768, 1440):
+            page.set_viewport_size(dict(width=w, height=900))
+            expect(page.get_by_role("heading", name="Sign in")).to_be_visible()
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            page.screenshot(path=f"/tmp/gather-signin-{w}.png")
+        click("Create account")
+        fill("First name", "Test")
+        fill("Last name", "Traveler")
+        fill("Email", email)
+        fill("Password", password)
+        with page.expect_response("**/api/v1/auth/register") as registration:
+            click("Create account")
+        if registration.value.status == 400:
+            data = registration.value.json()
+            print("Registration validation fields", sorted(set(data) & {"first_name","last_name","password","email","detail"}))
+        expect(page.get_by_text("Account created.", exact=False)).to_be_visible()
+        open_link()
+        fill("Email", email)
+        fill("Password", password)
+        click("Sign in")
+        click("Resend verification")
+        expect(page.get_by_text("Allow a minute", exact=False)).to_be_visible()
+        assert len(mail.outbox) == 1
+        click("Verify email")
+        expect(page.get_by_text("Email verified.", exact=True)).to_be_visible()
+        fill("Bio", "Weekend walks")
+        click("Save profile")
+        expect(page.get_by_text("Profile saved.")).to_be_visible()
+        page.reload()
+        expect(page.get_by_label("Bio")).to_have_value("Weekend walks")
+        assert any(c["name"] == "sessionid" and c["httpOnly"] for c in page.context.cookies())
+        click("Sign out")
+        click("Forgot password?")
+        fill("Email", email)
+        click("Request a reset link")
+        expect(page.get_by_text("If your account is eligible", exact=False)).to_be_visible()
+        open_link()
+        replacement = synthetic_password()
+        fill("New password", replacement)
+        fill("Confirm password", replacement)
+        click("Reset password")
+        expect(page.get_by_text("Password changed.", exact=False)).to_be_visible()
+        fill("Email", email)
+        fill("Password", replacement)
+        click("Sign in")
+        expect(page.get_by_label("Bio")).to_have_value("Weekend walks")
+        assert len(mail.outbox) == 3
+        storage = page.evaluate("JSON.stringify(localStorage)")
+        assert all(item not in storage for item in (email, password, replacement, "Weekend walks"))
+        page.context.clear_cookies()
+        click("Save profile")
+        expect(page.locator("main [role=alert]")).to_contain_text("session")
+        expect(page.get_by_label("Bio")).to_have_count(0)
+        page.goto(base + "/reset-password")
+        expect(page.locator("main [role=alert]")).to_contain_text("Incomplete link")
+        browser.close()
+
+
+if __name__ == "__main__":
+    django_app = get_wsgi_application()
+    connected = Event()
+
+    def app(environ, start_response):
+        if environ["PATH_INFO"] == "/api/v1/auth/me/":
+            connected.set()
+        return django_app(environ, start_response)
+
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT current_database()")
+        if cursor.fetchone()[0] != "gather_test_db":
+            raise RuntimeError("Requires isolated PostgreSQL")
+    email = "browser-" + uuid.uuid4().hex + "@example.invalid"
+    password = synthetic_password()
+    with make_server("127.0.0.1", 18492, app, handler_class=Quiet) as server:
+        Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            exercise()
+            print("Browser session, verification, profile, logout and reset passed")
+        except Exception as error:
+            # Never echo Playwright link details or credentials.
+            import traceback
+            print(type(error).__name__, [frame.lineno for frame in traceback.extract_tb(error.__traceback__) if frame.filename == __file__])
+            sys.exit(1)
+        finally:
+            server.shutdown()
+            get_user_model().objects.filter(email=email).delete()

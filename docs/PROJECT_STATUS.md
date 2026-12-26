@@ -48,3 +48,11 @@ Backend b38d5e5 passed 93 tests and the private worker check. Production require
 Reviewed 13 demo routes at 390, 768 and 1440 pixels. Priorities were to distinguish demo records from accounts, replace AI decoration with task icons and make the sample day respect the entered morning activity. Completed in components/gather-app.tsx, decision-center.tsx, trip-workspace.tsx, app/globals.css and tests/{smoke,visual_review}.py. The original /ai trip link still works. Next address the separate browser account lifecycle, then private trips. Further UI work includes reducing repeated headers on trip subsections and improving empty conversations.
 
 Lint, TypeScript, production build and four Playwright scripts passed. The initial development test process ended early. The production suite and route audit completed without runtime errors or viewport overflow. Local screenshots are excluded from commits for privacy.
+
+## V3 account connection
+
+The UI baseline is 17cca89 and the authentication backend is b38d5e5. Added components/account.tsx, account.module.css, lib/accounts.ts and tests/account_browser.py. Updated app/[...screen]/page.tsx, app/globals.css, components/gather-app.tsx and next.config.ts. The preceding audit's missing-account-UI and missing-origin findings are resolved. Travel records are still browser-only.
+
+The isolated browser flow passed twice, covering registration, login, resend cooldown, verification, profile save and reload, logout, password recovery, replacement login, session expiry and incomplete reset links. Fixed a reload failure after verification and randomized test credentials that occasionally failed the real password similarity policy. Verified the normal default-port build, lint, TypeScript, all four demo scripts and a 13-route Chromium pass at 390, 768 and 1440 pixels. Reviewed sign-in at all three widths. No live provider or production test was performed.
+
+Next implement private trip persistence and owner permissions, followed by invitations and RSVP. Do not import the browser demo as private records.

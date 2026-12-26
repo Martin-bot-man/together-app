@@ -1,7 +1,10 @@
 import { Suspense } from "react";
+import Account from "../../components/account";
 import GatherApp from "../../components/gather-app";
 async function Screen({ params }: { params: Promise<{ screen: string[] }> }) {
   const { screen } = await params;
+  if (screen.length === 1 && ["account", "verify-email", "reset-password"].includes(screen[0]))
+    return <Account key={screen[0]} route={screen[0]} />;
   return <GatherApp screen={screen} />;
 }
 export default function Page({

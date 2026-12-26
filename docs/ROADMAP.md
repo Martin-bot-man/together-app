@@ -19,3 +19,5 @@ Use the [product specification](PRODUCT_SPEC.md) for scope and the [audit](PROJE
 ## V3 sequence
 
 Account queue and production origin guard are implemented. Keep external mail disabled until provider approval. Finish browser accounts, then private trips and invitations, Geoapify discovery, shared itineraries and budgeting, Travelpayouts, Viator, Duffel sandbox, Anywhere, publishing and release controls in order.
+
+V3 status — P0.1 origin checks and P0.2–3 account flows are implemented locally. Provider approval and P0.4 remain release gates. Next implement a private trip model, owner membership and authenticated list/create/detail endpoints with cross-account denial tests. Keep demo trips separate.
