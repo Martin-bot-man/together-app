@@ -56,7 +56,11 @@ def exercise():
             page.goto(base + fragment.group())
             page.wait_for_function("!location.hash", timeout=5000)
 
+        page.route("**/api/v1/auth/me", lambda route: route.fulfill(status=500), times=1)
         page.goto(base + "/account")
+        expect(page.get_by_role("heading", name="Account service unavailable")).to_be_visible()
+        click("Reconnect")
+        expect(page.get_by_role("heading", name="Sign in")).to_be_visible()
         if not connected.wait(5):
             raise RuntimeError("Next must proxy to the isolated test server")
         for w in (390, 768, 1440):

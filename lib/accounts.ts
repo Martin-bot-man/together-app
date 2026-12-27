@@ -26,7 +26,7 @@ async function request(action: Action | "csrf", init: RequestInit) {
     signal: AbortSignal.any([AbortSignal.timeout(15000), ...(init.signal ? [init.signal] : [])]),
   });
   if (response.status === 429) throw new Error("Too many attempts. Please try again later.");
-  if (response.status === 403 && action === "me" && !init.method) return null;
+  if ((response.status === 401 || response.status === 403) && action === "me" && !init.method && response.headers.get("content-type")?.includes("application/json")) return null;
   if (response.status === 403) throw new SessionExpired("Refresh your session and sign in again.");
   if (response.status === 401) throw new Error("Check your email and password.");
   if (response.status === 204 && action === "logout") return null;

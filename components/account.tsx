@@ -17,6 +17,8 @@ type Action = Parameters<typeof submitAccount>[0];
 export default function Account({ route }: { route: string }) {
   const [mode, setMode] = useState<Mode>(route === "reset-password" ? route : "login");
   const [user, setUser] = useState<Member | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [offline, setOffline] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -46,12 +48,12 @@ export default function Account({ route }: { route: string }) {
       if (controller.signal.aborted || route === "reset-password") return;
       if (person) { setUser(person); setMode("me"); }
     }).catch(() => {
-      if (!controller.signal.aborted) setError("Unable to check your session. Please try again.");
+      if (!controller.signal.aborted) setOffline(true);
     }).finally(() => {
       if (!controller.signal.aborted) setLoading(false);
     });
     return () => controller.abort();
-  }, [route]);
+  }, [route, attempt]);
 
   function change(next: Mode, note = "") {
     setMode(next);
@@ -110,7 +112,15 @@ export default function Account({ route }: { route: string }) {
         sizes="(max-width: 720px) 100vw, 48vw" className={styles.photo} />
       <section>
         <Link href="/" aria-label="Gather demo home"><Brand /></Link>
-        {loading ? <p role="status">Checking your session…</p> : <>
+        {loading ? <p role="status">Checking your session…</p> : offline ? <>
+          <h1>Account service unavailable</h1>
+          <p role="alert">We couldn’t connect to Gather. Your account details haven’t changed.</p>
+          <button className="primary" onClick={() => {
+            setOffline(false);
+            setLoading(true);
+            setAttempt(value => value + 1);
+          }}>Reconnect</button>
+        </> : <>
           <h1>{titles[mode]}</h1>
           {verify && !user && <p>Sign in with the account that received this verification link.</p>}
           {message && <p role="status">{message}</p>}

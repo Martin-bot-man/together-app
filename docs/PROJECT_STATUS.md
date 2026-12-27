@@ -66,3 +66,9 @@ Verified the previous 93 accounts tests and worker outage smoke, then all 104 Dj
 Visual priorities addressed were duplicate home creation controls, generic entry points and hard-to-read cost trade-offs. No sparkle branding remained in the audited UI. Next reduce repeated trip headers and improve empty conversations. Screen readers, physical devices and non-Chromium browsers are unverified.
 
 All travel inventory is fictional. The organizer enters the constraints. Links are private bearer invitations and require a reachable instance. No production release, analytics or real purchases. Next build private owner membership and confirmed conversion of an agreed result into a trip.
+
+## Local account recovery
+
+Anywhere frontend 3ceaac3 completes backend e082bcd. The session warning came from a missing Django server, confirmed by HTTP 500 via Next. npm run dev now checks the Gather health response and starts the sibling Django server if absent. npm run dev:ui retains frontend-only startup. PostgreSQL and Redis must be running. A managed Django server uses --noreload, so restart development after backend code changes.
+
+Changed package.json, scripts/dev.mjs, components/account.tsx, lib/accounts.ts and tests/account_browser.py. Verified reuse and startup, lint, TypeScript, build, live signed-out browser state, simulated 500 and reconnect, isolated account and ballot flows. Genuine outages show an actionable recovery screen. Next implement confirmed private trips.
