@@ -2,6 +2,8 @@
 
 Plan a trip together, from the first suggestion to a group vote and a private itinerary.
 
+**Working on the [public Trip Match beta](https://gather-trip-match.martin-owino-4304.chatgpt.site/)?** Follow the [standalone developer guide](beta/README.md). Run `npm ci` and `npm run beta` with Node 24.
+
 **[Start here for local testing](docs/LOCAL_TESTING.md)**. This client uses the private [Gather backend](https://github.com/Martin-bot-man/gather-backend). GitHub does not host the running service.
 
 - Open / for the introduction and city search. Sign in at /account for personalized discovery and optional on-device AI chat.

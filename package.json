@@ -3,6 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "beta:build": "tsc lib/guides.ts --target es2022 --module commonjs --outDir build --skipLibCheck && node beta/build.mjs",
+    "beta": "npm run beta:build && node beta/preview.mjs",
     "dev": "node scripts/dev.mjs",
     "dev:ui": "next dev",
     "planner": "node scripts/planner.mjs",
@@ -23,6 +25,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "sharp": "0.35.6",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }

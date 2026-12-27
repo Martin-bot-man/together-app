@@ -45,3 +45,6 @@ next-env.d.ts
 
 # Python browser test imports
 __pycache__/
+
+# Managed live site checkout (editable source in beta/)
+/.gather-preview/
