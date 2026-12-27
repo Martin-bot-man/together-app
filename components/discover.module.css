@@ -1,0 +1,48 @@
+.page {width:min(92%,1140px);margin:auto;padding:22px 0 80px;overflow-wrap:anywhere}
+.page nav,.page nav button,.links,.prompts,.flights,.chat h2 {display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.page nav {gap:24px}
+.page nav a:first-child {margin-right:auto}
+.page nav button,.picks button,.prompts button {border:0;background:none;padding:0;color:var(--teal-dark);font-weight:600;min-height:44px}
+.page nav img {border-radius:50%}
+.page nav a,.guide a {color:var(--teal-dark);font-weight:600}
+.page a:hover,.page button:hover,.guide a:hover {text-decoration:underline}
+.page h1 {font:normal clamp(38px,5.4vw,74px)/1.05 var(--editorial);letter-spacing:-.05em;margin:38px 0 28px}
+.page em {color:var(--teal)}
+.page h2,.guide h2 {font:normal 30px/1.1 var(--editorial);letter-spacing:-.03em;margin:0 0 14px}
+.columns,.feature,.community,.awards {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.chat,.picks,.community>div,.awards>div,.feature {background:white;border-radius:24px;padding:clamp(18px,2.4vw,32px)}
+.chat {background:#103f38;color:#fffdf5}
+.chat p {font-size:16px;line-height:1.55;white-space:pre-wrap;margin:12px 0}
+.chat small {color:#d1e5da;font:13px/1.5 Arial;letter-spacing:0;text-transform:none}
+.chat b {color:#b5e7cb;margin-right:8px}
+.chat form {display:flex;align-items:center;padding:6px;background:white;border-radius:17px;margin:22px 0 12px}
+.chat form input {background:white;border:0;font-size:16px;color:var(--ink)}
+.chat form button {background:var(--teal);color:white;border:0;border-radius:50%;min-width:44px;height:44px;display:grid;place-items:center}
+.prompts {gap:8px;margin:14px 0 22px}
+.prompts button {border:1px solid #66978c;color:white;font-size:13px;border-radius:28px;padding:8px 14px}
+.picks>div:first-of-type {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.picks button img {display:block;width:100%;height:112px;object-fit:cover;border-radius:14px;margin:4px 0 9px}
+.picks button[aria-pressed=true] img {outline:3px solid var(--teal);outline-offset:2px}
+.guide {margin-top:24px;display:grid;gap:24px;color:var(--ink)}
+.feature {align-items:center}
+.feature>div:only-child {grid-column:1/-1}
+.feature img {width:100%;height:clamp(200px,24vw,310px);object-fit:cover;border-radius:16px}
+.guide .feature h2 {font:normal 42px var(--editorial);margin:8px 0}
+.guide p {font-size:16px;line-height:1.55;margin:10px 0;color:var(--muted)}
+.guide small {font:13px Arial;letter-spacing:0;text-transform:none;color:var(--muted)}
+.links {margin:18px 0}
+.flights {background:#edeae0;border-radius:18px;padding:18px 24px;gap:22px}
+.flights label {font-weight:bold;max-width:100%}
+.flights span {color:var(--muted)}
+.guide h3 {font:normal 24px var(--editorial);margin:0}
+.awards {grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.awards>div {padding:20px;color:var(--muted)}
+.awards>div[data-earned=true] {background:#fae6b5;color:#644019}
+@media(max-width:800px){
+ .columns,.feature,.community,.awards {grid-template-columns:minmax(0,1fr);gap:14px}
+ .page nav {gap:12px;font-size:13px}
+ .page nav a:first-child {width:100%}
+ .page h1 {margin:18px 0}
+ .picks button img {height:92px}
+ .flights {gap:12px}
+}

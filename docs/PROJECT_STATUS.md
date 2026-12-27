@@ -106,3 +106,13 @@ The signed-in /account page now shows a circular preview, add, replace and remov
 Chromium submitted a synthetic bio and photo together, verified both after reload, then removed the photo and verified persistence. An unreadable file was rejected. Inspected masked 390, 768 and 1440 pixel screenshots. Session expiry, login, account recovery, voting and trip flows passed. Lint, TypeScript and production build passed after correcting an event target type. The reported failed save was not reproduced. The confirmation had been above the form.
 
 Only a centre-cropped 384px JPEG thumbnail is submitted. PNG, JPEG and WebP inputs up to 8 MB are supported. Profile photos stay on the account and are not published to guest polls. Cropping is automatic. Consider an adjustable crop before upload next.
+
+## Discovery after sign-in and local chat
+
+Backend bc4de60 supports the discovery screen. Sign in at /account, edit your bio or choose a city. Saved interests immediately reorder the recommended destinations. Select a suggestion to ask the local planner about it or carry it to a new trip. Group listings are opt-in and revocable. Reviews consist of a rating and highlight from a self-reported past trip. Earn Rally the crew, Group decision and Local tip through poll votes, confirmed conversion and a published review.
+
+Changed account navigation, discovery and flight components, city finder, trip listing controls, the typed trip client, city guides, local AI startup and Next proxy configuration. Added a Wikimedia landmark handler and licensed Nairobi photo. See [local testing](LOCAL_TESTING.md) and [data sources](API_INTEGRATIONS.md).
+
+The Django suite passed 119 tests. Chromium verified two-turn local inference, account recovery, photo and bio persistence, city selection, absent fare credentials, poll conversion, city listings, review publishing and all three badges. Fixed a duplicate departure input on city changes and added a regression check. Tested the AI offline state separately. Inspected 320, 390, 768 and 1440 pixel layouts. Lint, TypeScript, production build and pitch tests passed. London and Paris returned real Wikipedia results. Some are historical sites.
+
+The model gives suggestions and can be inaccurate. AI answers are temporary. The model files and runtime key stay local. Only the city feed uses actual shared plans and ratings. The demo remains separate. No hosted site, real payments or reservation calls. Next test with consenting local users and verify the fare integration using approved access before showing indicative numbers to testers.

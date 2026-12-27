@@ -1,5 +1,6 @@
 "use client";
 
+import Discover from "./discover";
 import ProfilePhoto from "./profile-photo";
 import Image from "next/image";
 import Link from "next/link";
@@ -16,6 +17,8 @@ type Mode = keyof typeof titles;
 type Action = Parameters<typeof submitAccount>[0];
 
 export default function Account({ route }: { route: string }) {
+  const [editing, setEditing] = useState(false);
+  const [requested,setRequested] = useState("");
   const [mode, setMode] = useState<Mode>(route === "reset-password" || route === "register" ? route : "login");
   const [user, setUser] = useState<Member | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -51,6 +54,7 @@ export default function Account({ route }: { route: string }) {
     }
     currentMember(controller.signal).then((person) => {
       if (controller.signal.aborted || route === "reset-password") return;
+      setRequested(link.get("city")?.slice(0,120) || "");
       if (person) { setUser(person); setMode("me"); }
     }).catch(() => {
       if (!controller.signal.aborted) setOffline(true);
@@ -65,6 +69,7 @@ export default function Account({ route }: { route: string }) {
       history.replaceState(history.state, "", "/account");
     }
     setVisible(false);
+    if (next === "me") setEditing(false);
     setMode(next);
     setError("");
     setMessage(note);
@@ -79,7 +84,7 @@ export default function Account({ route }: { route: string }) {
     try {
       const person = await submitAccount(action, fields);
       if (person) {
-        if (action === "me") setRevision(value => value + 1);
+        if (action === "me") {setRevision(value => value + 1); setRequested("");}
         setUser(person);
         change("me", action === "me" ? "Profile saved." : action === "verify-email" ? "Email verified." : "");
         if (action === "verify-email") { setVerify(false); fragment.current = new URLSearchParams(); }
@@ -87,7 +92,7 @@ export default function Account({ route }: { route: string }) {
         setMessage("If eligible, you’ll receive a link. Allow a minute between requests.");
       } else {
         setUser(null);
-        if (action === "logout") setEmail("");
+        if (action === "logout") {setEmail(""); setRequested(""); setEditing(false); fragment.current = new URLSearchParams();}
         if (action === "reset-password") fragment.current = new URLSearchParams();
         const notices: Partial<Record<Action, string>> = {
           register: "Account created. Sign in below with your new password.",
@@ -125,6 +130,11 @@ export default function Account({ route }: { route: string }) {
     setMessage("Unsaved changes");
   }
 
+  if (user && !editing && !verify && !loading) {
+    return <Discover user={user} message={error || message}
+      requested={requested}
+      logout={() => run("logout")} edit={() => {setEditing(true); setMessage("");}}/>;
+  }
   const reset = mode === "reset-password";
   const login = mode === "login";
   return (
@@ -148,6 +158,7 @@ export default function Account({ route }: { route: string }) {
           {!user && error && <p role="alert">{error}</p>}
           <fieldset disabled={busy || processing} aria-busy={busy || processing}>
             {user && <>
+              {!verify && <button className="text-btn" onClick={() => {setEditing(false);setMessage("");}}>← Back to discovery</button>}
               <Link className="secondary" href="/my-trips">My private trips</Link>
               <p>{user.email} · {user.is_email_verified ? "Verified" : "Unverified"}</p>
               {!user.is_email_verified && <div className={styles.row}>

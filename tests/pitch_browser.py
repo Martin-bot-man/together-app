@@ -15,11 +15,11 @@ with sync_playwright() as pw:
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.get_by_label("City name").fill("Nair")
         page.get_by_role("button", name="Nairobi, KE").first.click()
-        expect(page.locator("main [role=status]")).to_contain_text("city centre")
+        expect(page.locator("main [role=status]").first).to_contain_text("city centre")
         page.context.grant_permissions(["geolocation"] if width != 320 else [])
         page.get_by_role("button", name="Use my location").click()
         if width == 320:
-            expect(page.locator("main [role=status]")).to_contain_text("Location unavailable")
+            expect(page.locator("main [role=status]").first).to_contain_text("Location unavailable")
         else:
             expect(page.get_by_role("button", name="Nairobi, KE").first).to_be_visible()
         page.get_by_role("link", name="Start planning").click()

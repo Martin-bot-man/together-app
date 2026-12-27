@@ -1,5 +1,6 @@
 "use client";
 
+import ShareTrip from "../../components/share-trip";
 import CityFinder from "../../components/city-finder";
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
@@ -10,6 +11,7 @@ import { failure } from "../../lib/anywhere";
 import s from "../anywhere/travel.module.css";
 
 export default function PrivateTrips() {
+  const [prefill, setPrefill] = useState("");
   const [page, setPage] = useState(1);
   const [rows, setRows] = useState<Trip[]>([]);
   const [more, setMore] = useState(false);
@@ -27,6 +29,10 @@ export default function PrivateTrips() {
       setRows(data.results);
       setMore(Boolean(data.next));
       setReady(true);
+      if (!refresh) {
+        const city = new URLSearchParams(location.hash.slice(1)).get("plan");
+        if (city) {setPrefill(city.slice(0,120));setEditing("new");history.replaceState(history.state,"",location.pathname);}
+      }
     }).catch(err => {
       if (!active) return;
       setRows([]);
@@ -72,13 +78,13 @@ export default function PrivateTrips() {
       <Link href="/anywhere">Gather Anywhere</Link>
     </nav>
     <h1>My private trips</h1>
-    <p>Only you can see these plans. Choosing a group trip doesn’t invite anyone.</p>
+    <p>Plans stay private unless you share a city listing. Private notes are never shared.</p>
     {error && <p role="alert">{error}</p>}
     {notice && <p role="status">{notice}</p>}
     {editing ? <form onSubmit={submit}>
       <fieldset className="stack-form" disabled={busy}>
         <h2>{current ? "Edit trip" : "New trip"}</h2>
-        <CityFinder destination={current?.destination ?? ""}/>
+        <CityFinder destination={current?.destination ?? prefill}/>
         <label>Travelers<select name="mode" defaultValue={current?.mode || "solo"}>
           <option value="solo">Solo</option><option value="group">Group</option>
         </select></label>
@@ -95,7 +101,7 @@ export default function PrivateTrips() {
     </form> : busy ? <p role="status">Loading trips…</p> : !ready ?
       <div className={s.row}><Link href="/account" className="primary">Open account</Link>
         <button className="secondary" onClick={() => reload(page)}>Retry</button></div> : <>
-        <button className="primary" onClick={() => {setNotice("");setEditing("new");}}><Plus size={17}/> New trip</button>
+        <button className="primary" onClick={() => {setNotice("");setPrefill("");setEditing("new");}}><Plus size={17}/> New trip</button>
         {!rows.length && <p>No trips yet. Start a new plan or use the winner of a destination poll.</p>}
         {rows.map(trip => <section key={trip.id}>
           <div className={s.row}><h2>{trip.destination}</h2>
@@ -103,6 +109,7 @@ export default function PrivateTrips() {
           </div>
           <p>{trip.mode === "solo" ? "Solo" : "Group"} · {trip.start} – {trip.end}</p>
           {trip.notes && <p style={{whiteSpace:"pre-wrap"}}>{trip.notes}</p>}
+          <ShareTrip trip={trip}/>
         </section>)}
         <div className={s.row}>
           {page > 1 && <button className="secondary" onClick={() => reload(page - 1)}>Previous</button>}

@@ -9,7 +9,7 @@ const python = resolve(root, ".venv/bin/python");
 const port = process.env.GATHER_DJANGO_PORT || "8000";
 if (!/^\d{1,5}$/.test(port) || +port < 1 || +port > 65535) throw Error("Invalid Django port");
 const service = "http://127.0.0.1:" + port;
-let backend, frontend;
+let backend, frontend, planner;
 let stopping = false;
 
 async function ready() {
@@ -27,6 +27,7 @@ function stop(code) {
   stopping = true;
   process.exitCode = code;
   frontend?.kill();
+  planner?.kill();
   backend?.kill();
 }
 process.on("SIGINT", () => stop(0));
@@ -49,6 +50,16 @@ try {
     }
   }
   if (!stopping) {
+    if (existsSync(".local-ai/chat.gguf")) {
+      const running = await fetch("http://127.0.0.1:18086/health", {
+        redirect:"error", signal:AbortSignal.timeout(1000)
+      }).catch(() => null);
+      if (!running && !stopping) {
+        planner = spawn(process.execPath, ["scripts/planner.mjs"], {stdio:"inherit"});
+        planner.on("exit", () => {if (!stopping) console.warn("Local planner unavailable. Guides remain usable.");});
+      }
+    }
+    if (stopping) process.exit(0);
     console.log("Gather API ready at", service);
     frontend = run(process.execPath, ["node_modules/next/dist/bin/next", "dev", ...process.argv.slice(2)], process.cwd());
   }

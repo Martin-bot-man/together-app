@@ -27,3 +27,10 @@ V3 status — P0.1 origin checks and P0.2–3 account flows are implemented loca
 Comparison through voting is working on fictional scenarios. Next create private trips with owner membership and a confirmed, idempotent poll-to-trip operation. Cover ties, expired polls, revoked guests and cross-account access. Then add guest preference collection, invitations and RSVP before widening the inventory. Verify commercial data terms before connecting real travel sources. Analytics, public sharing and monetization remain planned.
 
 Owner-only persistence, edits and explicit conversion are implemented. Next add group membership and RSVP with expiring invitations, cross-account access tests and separate private notes. Keep local demo plans isolated.
+
+## Discovery checkpoint
+
+1. Rehearse the local planner with test groups. Record where city suggestions or redemption of badges are unclear and monitor answer accuracy.
+2. Validate the optional Travelpayouts fare lookup against an approved account. Improve global city and airport matching, including duplicate city names.
+3. Before remote testing, add verified inbox delivery, reporting and moderation for community activity, and review access controls. Hosting requires separate approval.
+4. Pending product approval, consider a group swipe shortlist or a surprise destination based on shared interests.

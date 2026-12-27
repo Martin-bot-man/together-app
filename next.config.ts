@@ -7,6 +7,9 @@ const nextConfig: NextConfig = {
       throw new Error("Invalid local Django port");
     return {
       beforeFiles: [{
+        source: "/api/v1/trips/:tool(discover|assistant|fares)",
+        destination: "http://127.0.0.1:" + port + "/api/v1/trips/:tool/",
+      }, {
         source: "/api/v1/trips",
         destination: "http://127.0.0.1:" + port + "/api/v1/trips/",
       }, {

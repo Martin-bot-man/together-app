@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "dev:ui": "next dev",
+    "planner": "node scripts/planner.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"

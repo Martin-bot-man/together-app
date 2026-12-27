@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import CityGuide from "./city-guide";
 import { LocateFixed } from "lucide-react";
 import s from "./city-finder.module.css";
 
@@ -10,7 +11,7 @@ let catalog: Promise<City[]> | undefined;
 function cities(): Promise<City[]> {
   return catalog ??= fetch("/cities.json").then(response => {
     if (!response.ok) throw Error();
-    return response.json();
+    return response.json().then((rows: City[]) => [["Diani Beach", "KE", -4.3, 39.58] as City, ...rows]);
   }).catch(error => {
     catalog = undefined;
     throw error;
@@ -32,7 +33,8 @@ function closest(rows: City[], {latitude, longitude}: GeolocationCoordinates) {
     .sort((a,b) => a.score-b.score).slice(0,4).map(row => row.city);
 }
 
-export default function CityFinder({destination}: {destination?: string}) {
+export default function CityFinder({destination, onChoose}: {destination?: string; onChoose?: (place:string) => void}) {
+  const [selected, setSelected] = useState("");
   const trip = destination !== undefined;
   const [value, setValue] = useState(destination ?? "");
   const [status, setStatus] = useState("");
@@ -40,6 +42,7 @@ export default function CityFinder({destination}: {destination?: string}) {
   const request = useRef(0);
 
   async function search(query?: string) {
+    setSelected("");
     const id = ++request.current;
     setMatches([]);
     const nearby = query === undefined;
@@ -63,7 +66,7 @@ export default function CityFinder({destination}: {destination?: string}) {
     }
   }
 
-  return <div className={s.finder}>
+  return <><div className={s.finder}>
     <label>{trip ? "Destination" : "City name"}
       <input name={trip ? "destination" : undefined} maxLength={120} required={trip}
         autoComplete="off" value={value} placeholder="Try Nairobi"
@@ -75,10 +78,13 @@ export default function CityFinder({destination}: {destination?: string}) {
       const place = name + ", " + code;
       return <button type="button" key={index} onClick={() => {
         setValue(place);
+        if (!trip) {setSelected(place); onChoose?.(place);}
         setMatches([]);
         setStatus(trip ? "" : place + " · " + lat + "°, " + lon + "° (city centre)");
       }}>{place}</button>;
     })}
     <div className={s.credit}>City data © <a href="https://www.geonames.org/">GeoNames</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></div>
-  </div>;
+  </div>
+    {!trip && !onChoose && selected && <CityGuide place={selected}/>}
+  </>;
 }
