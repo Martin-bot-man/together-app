@@ -12,3 +12,6 @@
  .photo { position:static; height:clamp(116px,22dvh,200px); object-position:center 52%; }
  .page section { padding:24px 20px; gap:18px; }
 }
+.password { display:grid; grid-template-columns:1fr auto; align-items:center; gap:4px; }
+.password button { min-height:44px; }
+.password input { grid-column:1/-1; min-width:0; width:100%; }

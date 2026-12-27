@@ -21,6 +21,7 @@ export default function Account({ route }: { route: string }) {
   const [offline, setOffline] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [visible, setVisible] = useState(false);
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -60,6 +61,7 @@ export default function Account({ route }: { route: string }) {
     if (route === "register" && next !== "register") {
       history.replaceState(history.state, "", "/account");
     }
+    setVisible(false);
     setMode(next);
     setError("");
     setMessage(note);
@@ -67,6 +69,7 @@ export default function Account({ route }: { route: string }) {
 
   async function run(action: Action, fields: Record<string, string> = {}) {
     if (busy) return;
+    setVisible(false);
     setBusy(true);
     setMessage("");
     setError("");
@@ -149,9 +152,12 @@ export default function Account({ route }: { route: string }) {
               </>}
               {user ? <label>Bio<textarea name="bio" maxLength={500} defaultValue={user.bio} /></label> :
                 !reset && <label>Email<input required type="email" name="email" value={email} onChange={event => setEmail(event.target.value)} autoComplete={login ? "username" : "email"} maxLength={254} /></label>}
-              {!user && mode !== "forgot-password" && <label>{reset ? "New password" : "Password"}
-                <input required type="password" name={reset ? "new_password" : "password"} minLength={login ? 1 : 12} maxLength={128} autoComplete={login ? "current-password" : "new-password"} />
-              </label>}
+              {!user && mode !== "forgot-password" && <div className={styles.password}>
+                <label htmlFor="account-password">{reset ? "New password" : "Password"}</label>
+                <button className="text-btn" type="button" aria-controls="account-password"
+                  onClick={() => setVisible(value => !value)}>{visible ? "Hide password" : "Show password"}</button>
+                <input id="account-password" required type={visible ? "text" : "password"} name={reset ? "new_password" : "password"} minLength={login ? 1 : 12} maxLength={128} autoComplete={login ? "current-password" : "new-password"} />
+              </div>}
               {(mode === "register" || reset) && <small>Use at least 12 characters. Avoid common passwords and anything similar to your name or email.</small>}
               {reset && <label>Confirm password<input required type="password" name="confirm_password" autoComplete="new-password" maxLength={128} /></label>}
               <button className="primary">{busy ? "Please wait…" : user ? "Save profile" : titles[mode]}</button>

@@ -92,3 +92,9 @@ Changed the root layout, landing and catch-all pages, demo navigation, account f
 111 Django tests passed and no migration drift. After correcting a directory type annotation and reconnecting Django, lint, type check, default production build, isolated account and voting integration, pitch_browser.py, visual_review.py and all three smoke scripts passed. Inspected desktop, tablet and mobile screenshots. Location tests simulated coordinates and denial in Chromium. Physical device accuracy remains unverified.
 
 Next prioritize a verified mail sender and end-to-end inbox test, then an approved travel data provider with freshness labels. Public access requires separate deployment approval and HTTPS. Keep illustrative prices labeled and obtain evidence before adding customer counts or endorsements.
+
+## Local sign-in troubleshooting
+
+Updated components/account.tsx, components/account.module.css and lib/accounts.ts with optional password visibility and retry guidance. Submission hides the password. The response still avoids confirming account existence. tests/account_browser.py covers a rejected password, retry with uppercase email, authenticated session and reset. Chromium integration, lint, TypeScript and default build passed. Inspected sign-in at 390, 768 and 1440 pixels.
+
+Failed registration does not set a new password on an existing account. For your own local development account only, an authorized operator can run `.venv/bin/python manage.py changepassword 'lowercase-email-here'` from gather-backend and enter the new password at the hidden prompts. If no account exists, register and wait for confirmation. No live credentials changed during testing. Real inbox recovery remains pending.

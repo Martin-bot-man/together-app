@@ -28,7 +28,7 @@ async function request(action: Action | "csrf", init: RequestInit) {
   if (response.status === 429) throw new Error("Too many attempts. Please try again later.");
   if ((response.status === 401 || response.status === 403) && action === "me" && !init.method && response.headers.get("content-type")?.includes("application/json")) return null;
   if (response.status === 403) throw new SessionExpired("Refresh your session and sign in again.");
-  if (response.status === 401) throw new Error("Check your email and password.");
+  if (response.status === 401) throw new Error("Sign-in failed. Check the email and password you used to create your account. Registering again won’t change your password.");
   if (response.status === 204 && action === "logout") return null;
   if (!response.headers.get("content-type")?.includes("application/json") || response.status >= 500)
     throw new Error("Account service unavailable. Please try again.");
