@@ -15,3 +15,9 @@
 .password { display:grid; grid-template-columns:1fr auto; align-items:center; gap:4px; }
 .password button { min-height:44px; }
 .password input { grid-column:1/-1; min-width:0; width:100%; }
+.portrait { display:flex; gap:16px; align-items:center; }
+.portrait img,.portrait span { flex:none; width:80px; height:80px; border-radius:50%; }
+.portrait span { display:grid; place-items:center; background:var(--mint); color:var(--teal-dark); font:28px var(--editorial); }
+.portrait button { margin-right:12px; min-height:44px; }
+.portrait small { display:block; color:var(--muted); }
+.page form [role=status] { text-align:center; font-weight:600; }

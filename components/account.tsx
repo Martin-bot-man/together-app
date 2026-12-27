@@ -1,5 +1,6 @@
 "use client";
 
+import ProfilePhoto from "./profile-photo";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -20,6 +21,8 @@ export default function Account({ route }: { route: string }) {
   const [attempt, setAttempt] = useState(0);
   const [offline, setOffline] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [processing, setProcessing] = useState(false);
+  const [revision, setRevision] = useState(0);
   const [busy, setBusy] = useState(false);
   const [visible, setVisible] = useState(false);
   const [email, setEmail] = useState("");
@@ -76,6 +79,7 @@ export default function Account({ route }: { route: string }) {
     try {
       const person = await submitAccount(action, fields);
       if (person) {
+        if (action === "me") setRevision(value => value + 1);
         setUser(person);
         change("me", action === "me" ? "Profile saved." : action === "verify-email" ? "Email verified." : "");
         if (action === "verify-email") { setVerify(false); fragment.current = new URLSearchParams(); }
@@ -104,6 +108,7 @@ export default function Account({ route }: { route: string }) {
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (processing) return;
     const fields = Object.fromEntries(new FormData(event.currentTarget)) as Record<string, string>;
     if (mode === "reset-password") {
       fields.uid = fragment.current.get("uid") || "";
@@ -113,6 +118,11 @@ export default function Account({ route }: { route: string }) {
       if (name in fields) fields[name] = fields[name].trim();
     }
     void run(mode, fields);
+  }
+
+  function edited() {
+    setError("");
+    setMessage("Unsaved changes");
   }
 
   const reset = mode === "reset-password";
@@ -134,9 +144,9 @@ export default function Account({ route }: { route: string }) {
         </> : <>
           <h1>{titles[mode]}</h1>
           {verify && !user && <p>Sign in with the account that received this verification link.</p>}
-          {message && <p role="status">{message}</p>}
-          {error && <p role="alert">{error}</p>}
-          <fieldset disabled={busy} aria-busy={busy}>
+          {!user && message && <p role="status">{message}</p>}
+          {!user && error && <p role="alert">{error}</p>}
+          <fieldset disabled={busy || processing} aria-busy={busy || processing}>
             {user && <>
               <Link className="secondary" href="/my-trips">My private trips</Link>
               <p>{user.email} · {user.is_email_verified ? "Verified" : "Unverified"}</p>
@@ -145,7 +155,10 @@ export default function Account({ route }: { route: string }) {
                 <button className="text-btn" onClick={() => run("resend-verification")}>Resend verification</button>
               </div>}
             </>}
-            <form key={mode} className="stack-form" onSubmit={submit}>
+            <form key={mode + revision} className="stack-form" onSubmit={submit}
+              onChange={event => { if (user && event.target.getAttribute("type") !== "file") edited(); }}>
+              {user && <ProfilePhoto initial={user.avatar} initials={(user.first_name.charAt(0) + user.last_name.charAt(0)).toUpperCase()}
+                onEdit={edited} onProcessing={setProcessing}/>}
               {(mode === "register" || user) && <>
                 <label>First name<input required name="first_name" autoComplete="given-name" maxLength={150} defaultValue={user?.first_name} /></label>
                 <label>Last name<input required name="last_name" autoComplete="family-name" maxLength={150} defaultValue={user?.last_name} /></label>
@@ -160,6 +173,8 @@ export default function Account({ route }: { route: string }) {
               </div>}
               {(mode === "register" || reset) && <small>Use at least 12 characters. Avoid common passwords and anything similar to your name or email.</small>}
               {reset && <label>Confirm password<input required type="password" name="confirm_password" autoComplete="new-password" maxLength={128} /></label>}
+              {user && error && <p role="alert">{error}</p>}
+              {user && <div role="status">{processing ? "Preparing photo…" : message}</div>}
               <button className="primary">{busy ? "Please wait…" : user ? "Save profile" : titles[mode]}</button>
             </form>
             <div className={styles.row}>

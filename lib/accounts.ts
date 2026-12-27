@@ -3,6 +3,7 @@ export type Member = {
   first_name: string;
   last_name: string;
   bio: string;
+  avatar: string;
   is_email_verified: boolean;
 };
 
@@ -13,7 +14,7 @@ export class SessionExpired extends Error {}
 
 function member(value: unknown): Member {
   const data = value as Member;
-  if (!data || typeof data.email !== "string" || typeof data.bio !== "string" ||
+  if (!data || typeof data.email !== "string" || typeof data.avatar !== "string" || typeof data.bio !== "string" ||
       typeof data.first_name !== "string" || typeof data.last_name !== "string" ||
       typeof data.is_email_verified !== "boolean")
     throw new Error("Unexpected account response. Try again.");
@@ -39,6 +40,7 @@ async function request(action: Action | "csrf", init: RequestInit) {
     if (data.email) throw new Error("Enter a valid email address, including the domain.");
     if (data.first_name) throw new Error("Enter your first name.");
     if (data.last_name) throw new Error("Enter your last name.");
+    if (data.avatar) throw new Error("Photo could not be saved. Choose another image.");
     if (data.bio) throw new Error("Keep your bio under 501 characters.");
     const problem = data.password?.[0] || data.new_password?.[0] || data.confirm_password?.[0];
     if (typeof problem === "string") throw new Error(problem);

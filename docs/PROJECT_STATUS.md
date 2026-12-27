@@ -98,3 +98,11 @@ Next prioritize a verified mail sender and end-to-end inbox test, then an approv
 Updated components/account.tsx, components/account.module.css and lib/accounts.ts with optional password visibility and retry guidance. Submission hides the password. The response still avoids confirming account existence. tests/account_browser.py covers a rejected password, retry with uppercase email, authenticated session and reset. Chromium integration, lint, TypeScript and default build passed. Inspected sign-in at 390, 768 and 1440 pixels.
 
 Failed registration does not set a new password on an existing account. For your own local development account only, an authorized operator can run `.venv/bin/python manage.py changepassword 'lowercase-email-here'` from gather-backend and enter the new password at the hidden prompts. If no account exists, register and wait for confirmation. No live credentials changed during testing. Real inbox recovery remains pending.
+
+## Account photos and save feedback
+
+The signed-in /account page now shows a circular preview, add, replace and remove controls, unsaved changes and save results beside the button. /profile remains a separate demo. Updated components/account.tsx, account.module.css, profile-photo.tsx, lib/accounts.ts and tests/account_browser.py. Deploy the matching backend field and serializer before using this client.
+
+Chromium submitted a synthetic bio and photo together, verified both after reload, then removed the photo and verified persistence. An unreadable file was rejected. Inspected masked 390, 768 and 1440 pixel screenshots. Session expiry, login, account recovery, voting and trip flows passed. Lint, TypeScript and production build passed after correcting an event target type. The reported failed save was not reproduced. The confirmation had been above the form.
+
+Only a centre-cropped 384px JPEG thumbnail is submitted. PNG, JPEG and WebP inputs up to 8 MB are supported. Profile photos stay on the account and are not published to guest polls. Cropping is automatic. Consider an adjustable crop before upload next.
