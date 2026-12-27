@@ -72,3 +72,9 @@ All travel inventory is fictional. The organizer enters the constraints. Links a
 Anywhere frontend 3ceaac3 completes backend e082bcd. The session warning came from a missing Django server, confirmed by HTTP 500 via Next. npm run dev now checks the Gather health response and starts the sibling Django server if absent. npm run dev:ui retains frontend-only startup. PostgreSQL and Redis must be running. A managed Django server uses --noreload, so restart development after backend code changes.
 
 Changed package.json, scripts/dev.mjs, components/account.tsx, lib/accounts.ts and tests/account_browser.py. Verified reuse and startup, lint, TypeScript, build, live signed-out browser state, simulated 500 and reconnect, isolated account and ballot flows. Genuine outages show an actionable recovery screen. Next implement confirmed private trips.
+
+## Private trip milestone
+
+Session recovery 7fd8dbd and backend 4025a7a are verified. Added app/my-trips/page.tsx and lib/trips.ts. Updated components/account.tsx, app/anywhere/polls.tsx, next.config.ts and tests/account_browser.py. Sign in and follow My private trips to add or edit destinations, dates, travel mode and notes. Confirming a winner closes an open poll and creates one private group plan. The demo stays separate.
+
+111 backend tests passed. Lint, TypeScript, production build, four demo scripts and integrated Chromium account, voting and trip tests passed. Inspected 390, 768 and 1440 pixel captures and checked the local server at port 3000. No live offers or booking integration. Next implement scoped membership invitations and RSVP with explicit consent. Ballot links do not grant trip access.

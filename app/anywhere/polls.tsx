@@ -1,8 +1,18 @@
 import { useEffect, useState } from "react";
 import { anywhere, failure, type Poll } from "../../lib/anywhere";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { convertPoll } from "../../lib/trips";
 import s from "./travel.module.css";
 
+function winner(poll: Poll) {
+  const highest = Math.max(...Object.values(poll.votes));
+  const leaders = poll.choices.filter(name => poll.votes[name] === highest);
+  return highest && leaders.length === 1 ? leaders[0] : "";
+}
+
 export function PollManager({initial}: {initial?: Poll}) {
+  const router = useRouter();
   const [polls, setPolls] = useState<Poll[]>(initial ? [initial] : []);
   const [link, setLink] = useState({id:"", url:""});
   const [busy, setBusy] = useState(!initial);
@@ -17,6 +27,23 @@ export function PollManager({initial}: {initial?: Poll}) {
       .finally(() => { if (active) setBusy(false); });
     return () => { active = false; };
   }, [initial]);
+
+  async function convert(poll: Poll) {
+    const name = winner(poll);
+    if (!name || busy || !confirm("Create a private trip to " + name + " and close voting? Guests will not be added.")) return;
+    setBusy(true);
+    setError("");
+    try {
+      await convertPoll(poll.id, name);
+      setLink({id:"",url:""});
+      setPolls(rows => rows.filter(row => row.id !== poll.id));
+      setBusy(false);
+      router.push("/my-trips");
+    } catch (err) {
+      setBusy(false);
+      setError(failure(err));
+    }
+  }
 
   async function act(id: string, action: "refresh" | "close" | "invite") {
     if (busy) return;
@@ -38,6 +65,7 @@ export function PollManager({initial}: {initial?: Poll}) {
 
   return <>
     <h1>Destination polls</h1>
+    <Link href="/my-trips" className="text-btn">My private trips</Link>
     <p>Up to ten recent open polls. Make one private link per guest. Each link permits one vote without an account. Anyone with the link can use it.</p>
     {error && <p role="alert">{error}</p>}
     {busy && <p role="status">Updating…</p>}
@@ -56,6 +84,8 @@ export function PollManager({initial}: {initial?: Poll}) {
             if (confirm("Close this poll and disable all its links?")) void act(p.id,"close");
           }}>Close poll</button>
         </div>
+        {winner(p) ? <button className="secondary" onClick={() => convert(p)}>Create trip to {winner(p)}</button>
+          : <p>One destination must lead before you can create a trip.</p>}
         {link.id === p.id && <>
           <label>Private voting link<input readOnly value={link.url} onFocus={e => e.target.select()}/></label>
           <p>Copy before leaving or creating another link. It cannot be retrieved later.</p>

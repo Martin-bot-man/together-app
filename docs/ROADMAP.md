@@ -25,3 +25,5 @@ V3 status — P0.1 origin checks and P0.2–3 account flows are implemented loca
 ## Anywhere vertical slice
 
 Comparison through voting is working on fictional scenarios. Next create private trips with owner membership and a confirmed, idempotent poll-to-trip operation. Cover ties, expired polls, revoked guests and cross-account access. Then add guest preference collection, invitations and RSVP before widening the inventory. Verify commercial data terms before connecting real travel sources. Analytics, public sharing and monetization remain planned.
+
+Owner-only persistence, edits and explicit conversion are implemented. Next add group membership and RSVP with expiring invitations, cross-account access tests and separate private notes. Keep local demo plans isolated.

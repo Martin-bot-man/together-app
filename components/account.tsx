@@ -127,6 +127,7 @@ export default function Account({ route }: { route: string }) {
           {error && <p role="alert">{error}</p>}
           <fieldset disabled={busy} aria-busy={busy}>
             {user && <>
+              <Link className="secondary" href="/my-trips">My private trips</Link>
               <p>{user.email} · {user.is_email_verified ? "Verified" : "Unverified"}</p>
               {!user.is_email_verified && <div className={styles.row}>
                 {verify && <button className="primary" onClick={() => run("verify-email", {token: fragment.current.get("token") || ""})}>Verify email</button>}

@@ -7,6 +7,15 @@ const nextConfig: NextConfig = {
       throw new Error("Invalid local Django port");
     return {
       beforeFiles: [{
+        source: "/api/v1/trips",
+        destination: "http://127.0.0.1:" + port + "/api/v1/trips/",
+      }, {
+        source: "/api/v1/trips/:id([a-f0-9-]{36})",
+        destination: "http://127.0.0.1:" + port + "/api/v1/trips/:id/",
+      }, {
+        source: "/api/v1/trips/from-poll/:id([a-f0-9-]{36})",
+        destination: "http://127.0.0.1:" + port + "/api/v1/trips/from-poll/:id/",
+      }, {
         source: "/api/v1/auth/:action(csrf|me|login|logout|register|verify-email|resend-verification|forgot-password|reset-password)",
         destination: "http://127.0.0.1:" + port + "/api/v1/auth/:action/",
       }, {

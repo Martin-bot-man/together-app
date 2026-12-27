@@ -13,3 +13,5 @@ Use an idle migrated gather_test_db. Build with GATHER_DJANGO_PORT=18492 npm run
 ## Anywhere
 
 The Next.js proxy allows only compare, polls, poll UUID and guest routes under /api/v1/anywhere. The browser keeps inputs in component state. Django performs the ranking and recomputes eligible choices on poll creation. Owner operations use sessions. Guest requests use CSRF and a single ballot token. tests/account_browser.py now opens separate organizer and guest contexts, so migrate apps.anywhere on gather_test_db with the expanded regression suite before running it.
+
+The development entry npm run dev checks port 8000 for the Gather API and starts the sibling Django project when absent. npm run dev:ui starts Next alone. Install PostgreSQL and Redis separately. Include apps.trips in backend test runs. The /my-trips page uses same-origin /api/v1/trips list, detail and confirmed conversion endpoints. The UI never saves these records to the demo store.
