@@ -42,3 +42,6 @@ next-env.d.ts
 
 # Local inference assets
 /.local-ai/
+
+# Python browser test imports
+__pycache__/

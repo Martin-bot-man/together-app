@@ -19,7 +19,7 @@ export type Poll = Omit<Ballot, "vote"> & {
   id: string; expires: string; closed: boolean; votes: Record<string, number>;
 };
 
-type Path = "compare" | "guest" | "polls" | `polls/${string}`;
+type Path = "swipes" | "compare" | "guest" | "polls" | `polls/${string}`;
 
 export async function anywhere<T>(path: Path, body?: unknown): Promise<T> {
   const options: RequestInit = {
@@ -36,6 +36,12 @@ export async function anywhere<T>(path: Path, body?: unknown): Promise<T> {
     options.body = JSON.stringify(body);
   }
   const response = await fetch("/api/v1/anywhere/" + path, options);
+  if (path === "swipes" && !response.ok) {
+    if (response.status === 404) throw new Error("This round is full, closed or expired. Ask the host for a new link.");
+    if (response.status === 403) throw new Error("Refresh your session or reopen the invite to play.");
+    if (response.status === 409) throw new Error("You already submitted your picks. Reopen the round to see the results.");
+    if (response.status !== 429) throw new Error("Couldn’t update the round. Try again.");
+  }
   if (response.status === 403) throw new Error("Sign in to manage polls. Open Account in a new tab to keep your search.");
   if (response.status === 404) throw new Error("This invitation is unavailable, expired or closed.");
   if (response.status === 409) throw new Error("This invitation has already been used.");

@@ -64,3 +64,17 @@ Run `npm run dev -- --hostname 127.0.0.1` from together-app and visit http://loc
 5. Try Gather Anywhere using sample budgets. Vote in a second browser profile on the same computer, then refresh the owner poll and save the winning trip.
 
 For feedback, note the device, steps, what you expected and what you saw. Omit passwords, addresses, personal notes, private invite links and tokens. Keep all testing on localhost.
+
+## Trip Match rehearsal
+
+Open http://localhost:3000/match to try solo. To host, sign in and choose Play Trip Match. Pick the total number of players, including yourself, then start a round. Copy the link to a separate browser profile on this computer for each friend. Two tabs in one profile share the same identity. Keep the invite for returning to a round. Enrollment is limited by browser session or signed-in account. Another session can take another seat.
+
+Swipe right to like or left to skip. The buttons do the same thing. Undo, or change decisions at review, then lock in picks. Wait for all players. The highest like count wins, with ties shown and at least two likes required. Ending a round clears picks and invalidates the link. Access ends after 48 hours.
+
+## Public preview choices awaiting approval
+
+The development server, chat and local database must stay private. Localhost is only accessible on the same computer. There is no public link yet.
+
+- For Reddit, a separate static build of solo play could be hosted on [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages). This would require extracting the solo game and assets from the server app. Do not publish the private repository or a real game invitation.
+- For full group testing, use an isolated HTTPS preview with a [Next.js server](https://render.com/docs/deploy-nextjs-app), [Django and PostgreSQL](https://render.com/docs/deploy-django), Redis and dedicated test credentials. [Free Render services](https://render.com/docs/free) can sleep and their free Postgres databases expire after 30 days. Review usage limits, budget and data cleanup before deployment. Leave local AI, real email, paid providers and bookings disconnected.
+- Share the general game page publicly and send individual group links only in private conversations. An invite grants access to an open seat. Avoid sharing screenshots containing invite URLs.

@@ -57,6 +57,7 @@ export default function Discover({user, edit, logout, message, requested}: {
   return <main className={s.page}>
     <nav>
       <Link href="/"><Brand/></Link>
+      <Link href="/match">Play Trip Match</Link>
       <Link href="/my-trips">My trips</Link>
       <button onClick={edit}>{user.avatar && <Image alt="" unoptimized width={32} height={32} src={"data:image/jpeg;base64,"+user.avatar}/>}Edit profile</button>
       <button onClick={logout}>Sign out</button>

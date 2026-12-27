@@ -191,6 +191,8 @@ def exercise():
         assert len(mail.outbox) == 3
         storage = page.evaluate("JSON.stringify(localStorage)")
         assert all(item not in storage for item in (email, password, replacement, "Weekend walks"))
+        from swipe_flow import check_swipes
+        check_swipes(browser, page.context, base)
         check_anywhere(browser, page.context)
         page.context.clear_cookies()
         click("Save profile")
