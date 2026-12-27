@@ -233,3 +233,27 @@
  .hero small{font-size:10px}
  .play .launch label{justify-content:center}
 }
+
+.page .hero{background:radial-gradient(ellipse at 80% 25%,#387f71,#0b4943 46%,#082f2e);padding:clamp(28px,4vw,56px)}
+.page .hero:before{background:repeating-radial-gradient(circle at 76% 35%,transparent 0 55px,#f5ebc810 56px 57px,transparent 58px 65px);mask-image:linear-gradient(90deg,transparent 25%,black)}
+.hero .pitch{width:52%}
+.hero h1{font-size:clamp(50px,5.8vw,82px)}
+.hero .scenes{right:25%;bottom:5%;transform:translateX(50%);white-space:nowrap}
+.prompts{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.prompts button{border:1px solid #ffffff60;border-radius:32px;font-size:13px;padding:6px 12px;min-height:40px}
+.prompts button[aria-pressed=true]{background:#ffdda9;color:#153630}
+@media(max-width:800px){
+ .page .hero{display:block;padding:275px 6% 14px}
+ .hero .scenes{top:215px;bottom:auto;right:50%;left:auto}
+ .hero .pitch{width:100%;max-width:480px;margin:auto}
+ .hero h1{font-size:clamp(35px,10.7vw,55px);margin:8px 0}
+ .hero small{display:none}
+ .hero p{font-size:15px;margin:8px 0 12px}
+ .prompts{gap:4px}
+ .prompts button{font-size:12px;padding:4px 8px}
+}
+@media(max-width:385px){.prompts button:last-child{display:none}}
+.miss{position:absolute;right:5%;top:28%;width:40%;text-align:center}
+.miss p,.miss button{margin:10px auto}
+.miss button{text-decoration:underline}
+@media(max-width:800px){.miss{top:55px;right:10%;width:80%}}

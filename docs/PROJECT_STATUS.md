@@ -134,3 +134,9 @@ Verified the Next build, ESLint, isolated account and voting flows, touch and ke
 The homepage and public beta share a manually controlled destination gallery, activity search and four mood filters. Searches run in the browser. The five featured guides and ballot order are unchanged. The full app also retains its separate city directory and opt-in location search. The public beta offers practice and group rounds without account registration.
 
 Tested at 320, 390, 768 and 1440 CSS pixels in Chromium. Browser regression checks include carousel navigation, filtering, keyboard submission, clearing an empty search, moving focus to Trip Match, private voting and postcard export.
+
+## 3D postcards and Scout
+
+The homepage renders CSS 3D postcards with pointer tilt, horizontal drag, arrow controls and a reduced-motion fallback. Scout runs in the browser. It preserves direct guide matches, then ranks destinations by cosine similarity to ten hand-written activity examples with inverse document frequency weights. Travel DNA orders ties and personalizes suggestions. No API keys, inference charges or prompt storage. This is English-language retrieval across five guides, with no generative chat, booking, price or availability checks. It can miss synonyms and does not understand negation reliably.
+
+The standalone browser test exercises natural-language matching, empty results, motion preferences, drag interaction and multiplayer voting. Next evaluate relevance against real anonymized examples provided voluntarily by testers before expanding the catalogue.
