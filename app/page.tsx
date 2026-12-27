@@ -28,7 +28,7 @@ export default function Home() {
     </section>
     <section className={s.steps} id="plan" aria-label="How it works">
       <article><Compass/><h2>Find common ground</h2><p>Compare sample travel costs from different starting cities.</p><Link href="/anywhere">Try Gather Anywhere →</Link></article>
-      <article><Vote/><h2>Give everyone a vote</h2><p>Share a poll link with your group. Friends can vote without creating an account.</p><Link href="/demo">Tour the demo →</Link></article>
+      <article><Vote/><h2>Give everyone a vote</h2><p>Share a poll link with your group. Friends can vote without creating an account.</p><Link href="/match?dna">Find your Travel DNA →</Link></article>
       <article><LockKeyhole/><h2>Keep plans private</h2><p>Save the winner to My Trips. Your private trip details stay out of the shared poll.</p></article>
     </section>
     <section id="cities" className={s.cities}>

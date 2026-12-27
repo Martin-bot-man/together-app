@@ -1,6 +1,6 @@
 # Trip Match developer preview
 
-[Play the public beta](https://gather-trip-match.martin-owino-4304.chatgpt.site/). Use this directory to change the standalone game. The full Gather application has a separate signed-in game at `app/match` with a Django API.
+[Play the public beta](https://gather-trip-match.martin-owino-4304.chatgpt.site/). Use this directory to change the standalone game. The full Gather application shares the same UI and supports signed-in hosting at `app/match` with a Django API.
 
 ## Run locally
 
@@ -15,11 +15,13 @@ Open http://127.0.0.1:3286. Start a round and copy the invitation into a differe
 
 ## Edit and verify
 
-- `client.js` handles cards, invitations and results. `page.html` provides the shell.
+- `client.js` mounts the shared React interface in `components/match`. `page.html` provides the shell.
 - `server.mjs` handles the HTTP API and expects a D1 binding named DB. `preview.mjs` implements the subset it uses locally.
 - `drizzle/0000_rounds.sql` defines the initial schema. Keep existing migrations unchanged.
 - `build.mjs` uses the shared five destinations, match CSS and photos. Keep card order stable across active rounds. Photo credits are in the game footer and [photography notes](../docs/PHOTOGRAPHY.md).
 
-Restart the preview after edits. Run `npm run beta:build` to generate the standalone Worker at `build/trip-match.mjs`. The source reproduces Sites revision `a9c340f`. The Sites deployment is managed separately. GitHub pushes do not publish to the live database or change the public site.
+Restart the preview after edits. Run `npm run beta:build` to generate the standalone Worker at `build/trip-match.mjs`. The source reproduces Sites revision `e3b9ad2`. The Sites deployment is managed separately. GitHub pushes do not publish to the live database or change the public site.
 
 Keep invitation links, visitor IDs, databases and credentials out of commits and bug reports.
+
+With the preview running, use Python with Playwright installed and Chromium at /usr/bin/chromium to run `python tests/beta_browser.py`. This creates a three-player round, verifies the quiz, saved places, tie breaking and a downloadable postcard, then closes the test round. Leave BETA_URL unset for local checks.

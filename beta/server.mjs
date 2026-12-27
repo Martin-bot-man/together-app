@@ -27,7 +27,9 @@ async function game(req,db){
     if(action==="vote"){
       if(!Array.isArray(picks)||picks.length!==5||!picks.every(x=>typeof x==="boolean"))return json({},400);
       if(!votes[player]){
-        votes[player]=picks;
+        const star=body.star??null;
+        if(star!==null&&(!Number.isInteger(star)||picks[star]!==true))return json({},400);
+        votes[player]=star===null?picks:[...picks,star];
         const updated=await db.prepare("UPDATE rounds SET ballots=?,revision=revision+1 WHERE id=? AND revision=? AND ends>?").bind(JSON.stringify(votes),id,row.revision,Date.now()).run();
         if(!updated.meta.changes)continue;
       }
@@ -39,21 +41,27 @@ async function game(req,db){
       const high=Math.max(...totals);
       out.likes=high>=2?high:0;
       out.matches=totals.flatMap((x,i)=>x>=2&&x===high?[i]:[]);
+      const stars=totals.map((_,i)=>Object.values(votes).filter(b=>b[5]===i).length);
+      const best=Math.max(0,...out.matches.map(i=>stars[i]));
+      out.starTie=out.matches.some(i=>stars[i]<best);
+      out.matches=out.matches.filter(i=>stars[i]===best);
     }
     return json(out);
   }
   return json({},409);
 }
-export default {async fetch(req,env){
+const worker={async fetch(req,env){
   const path=new URL(req.url).pathname;
   if(path==="/game"){
     try{return await game(req,env.DB)}catch{return json({},503)}
   }
-  const photo=/^\/photo([0-4])\.webp$/.exec(path);
+  if(path==="/match.js")return new Response(script,{headers:{"Content-Type":"text/javascript; charset=utf-8","Cache-Control":"no-cache"}});
+  const photo=/^\/photo([0-8])\.webp$/.exec(path);
   if(photo){
     const data=Uint8Array.from(atob(images[Number(photo[1])]),c=>c.charCodeAt(0));
     return new Response(data,{headers:{"Content-Type":"image/webp","Cache-Control":"public,max-age=86400"}});
   }
   if(path!=="/")return new Response("Not found",{status:404});
-  return new Response(page,{headers:{"Content-Type":"text/html; charset=utf-8","Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff","Content-Security-Policy":"default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"}});
+  return new Response(page,{headers:{"Content-Type":"text/html; charset=utf-8","Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff","Content-Security-Policy":"default-src 'self'; img-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"}});
 }};
+export default worker;

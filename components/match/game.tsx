@@ -1,0 +1,230 @@
+"use client";
+/* eslint-disable @next/next/no-html-link-for-pages -- Shared with the standalone Worker, which has no Next router. */
+import {useEffect,useRef,useState} from "react";
+import {Bookmark,Compass,Copy,Fingerprint,MapPin,Layers,Share2,Users,X,Trophy,Check,Sun,Moon} from "lucide-react";
+import {guides} from "../../lib/guides";
+import {failure} from "../../lib/anywhere";
+import {type Action,type Choice,type State,play,storage,names,tags} from "./data";
+import {Quiz,profile} from "./quiz";
+import {Deck,Picture,Reveal,Save} from "./deck";
+import {Postcard} from "./postcard";
+import s from "./match.module.css";
+
+type Overlay="quiz"|"saved"|"detail"|"postcard"|"challenges"|"explore";
+const all=names.map((_,i)=>i);
+const tasks=[
+  ["Know your style","Finish the Travel DNA quiz."],
+  ["Dream list","Save three destinations."],
+  ["First round","Lock in your picks with friends."],
+  ["All aboard","Find a place everyone likes."],
+];
+
+function Invite({hosted,token}:{hosted:boolean;token:string}){
+  const [note,setNote]=useState("");
+  const url=location.origin+location.pathname+(hosted?"#round=":"#invite=")+encodeURIComponent(token);
+  const local=location.protocol!=="https:"||["localhost","127.0.0.1"].includes(location.hostname);
+  return <div className={s.box}>
+    <h3>Bring your friends</h3>
+    <p>{local?"Local test only. Open the link in another browser profile on this computer.":"Send privately. Anyone with this link can take a seat."}</p>
+    <input id="invite" aria-label="Round invitation" value={url} readOnly onFocus={e=>e.target.select()}/>
+    <div className={s.actions}>
+      <button onClick={async()=>{try{await navigator.clipboard.writeText(url);setNote("Link copied.")}catch{setNote("Select the link above and copy it manually.")}}}><Copy/> Copy link</button>
+      {!local&&!!navigator.share&&<button onClick={async()=>{try{await navigator.share({title:"Gather · Trip Match",url})}catch{setNote("You can also copy the link.")}}}><Share2/> Share</button>}
+    </div><span role="status">{note}</span>
+  </div>;
+}
+
+export default function Match({hosted}:{hosted:boolean}){
+  const [state,setState]=useState<State>();
+  const [seats,setSeats]=useState(3);
+  const [solo,setSolo]=useState(false);
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState("");
+  const [saved,setSaved]=useState<number[]>([]);
+  const [answers,setAnswers]=useState("");
+  const [dark,setDark]=useState(false);
+  const [recent,setRecent]=useState("");
+  const [overlay,setOverlay]=useState<Overlay>();
+  const [index,setIndex]=useState(0);
+  const [second,setSecond]=useState(false);
+  const [badges,setBadges]=useState("");
+  const [notice,setNotice]=useState("");
+  const dialog=useRef<HTMLDialogElement>(null);
+  const invite=useRef("");
+  const game=state&&"host" in state?state:null;
+  const dna=profile(answers);
+  const order=dna?.order||all;
+  const won=[!!dna,saved.length>=3,badges.includes("g"),badges.includes("w")];
+  const root=hosted?"/":"/match";
+  function open(view:Overlay,i=0){setIndex(i);setSecond(false);setOverlay(view)}
+  function save(key:string,value:string){
+    if(!storage.save("match-"+key,value))setNotice("Browser storage is off. Changes are temporary.");
+  }
+  function toggle(i:number){
+    const list=saved.includes(i)?saved.filter(n=>n!==i):[...saved,i];
+    setSaved(list);save("saved",list.join(""));
+  }
+  useEffect(()=>{
+    if(overlay)dialog.current?.showModal();else dialog.current?.close();
+  },[overlay]);
+  useEffect(()=>{
+    if(location.hash){
+      const params=new URLSearchParams(location.hash.slice(1));
+      invite.current=params.get(hosted?"round":"invite")||"";
+      history.replaceState(history.state,"",location.pathname);
+    }
+    let live=true;
+    const changed=()=>{if(location.hash)location.reload()};
+    window.addEventListener("hashchange",changed);
+    play(hosted,invite.current?"read":"home",null,invite.current).then(data=>{
+      if(live)setState(data);
+    }).catch(err=>{
+      if(live){setError(failure(err));if(!invite.current)setState({member:false})}
+    });
+    queueMicrotask(()=>{
+      if(!live)return;
+      setSaved(all.filter(n=>storage.read("match-saved")?.includes(String(n))));
+      setAnswers(storage.read("match-dna")||"");
+      setDark(storage.read("match-theme")==="night");
+      setBadges(storage.read("match-badges")||"");
+      if(hosted)setRecent(storage.read("recent")||"");
+      if(location.search==="?dna"&&!invite.current)setOverlay("quiz");
+    });
+    return ()=>{live=false;window.removeEventListener("hashchange",changed)};
+  },[hosted]);
+
+  useEffect(()=>{
+    if(!game?.done||solo)return;
+    const mark=game.likes===game.seats?"gw":"g";
+    if(!badges.includes(mark)){
+      storage.save("match-badges",mark);
+      queueMicrotask(()=>setBadges(mark));
+    }
+    if(game.matches||busy||error)return;
+    let live=true;
+    const timer=setInterval(()=>{
+      if(document.hidden)return;
+      play(hosted,"read",game,invite.current).then(data=>{if(live)setState(data)})
+        .catch(err=>{if(live)setError(failure(err))});
+    },9500);
+    return ()=>{live=false;clearInterval(timer)};
+  },[game,hosted,busy,error,solo,badges]);
+
+  async function act(action:Action,votes?:Choice[]){
+    if(busy)return;
+    setBusy(true);setError("");
+    try{
+      const data=await play(hosted,action,game,invite.current,seats,votes);
+      if(action==="close"){invite.current="";setRecent("")}
+      setState(data);
+      if(action!=="read")window.scrollTo(0,0);
+    }catch(err){setError(failure(err))}
+    finally{setBusy(false)}
+  }
+  function finish(votes:Choice[]){
+    if(!solo){void act("vote",votes);return}
+    const matches=all.filter(i=>votes[i]!=="skip").sort((a,b)=>Number(votes[b]==="star")-Number(votes[a]==="star"));
+    setState({host:false,count:1,seats:1,done:true,matches});window.scrollTo(0,0);
+  }
+  function gallery(list:number[]){
+    return <div className={s.gallery}>{list.map(i=><article key={i}>
+      <button aria-label={"Explore "+names[i]} onClick={()=>open("detail",i)}>
+        <Picture hosted={hosted} index={i} second={i===1||i===4}/>
+        <span><small>{tags[i][0]}</small><b>{names[i]}</b></span>
+      </button>
+      <Save index={i} saved={saved.includes(i)} toggle={()=>toggle(i)}/>
+    </article>)}</div>;
+  }
+  return <main className={s.page} data-dark={dark}>
+   <div className={s.shell}>
+    <header>
+      <a className={s.brand} href="/"><Compass/>gather.</a>
+      <nav aria-label="Trip Match">
+        <button onClick={()=>{setOverlay(undefined);window.scrollTo(0,0)}}><Layers/> Match</button>
+        <button onClick={()=>open("explore")}><MapPin/> Explore</button>
+        <button onClick={()=>open("quiz")}><Fingerprint/> Travel DNA</button>
+        <button onClick={()=>open("saved")}><Bookmark/> Saved{saved.length?" "+saved.length:""}</button>
+        <button onClick={()=>open("challenges")}><Trophy/> Badges</button>
+      </nav>
+      {!hosted&&<a href="/account">Account</a>}
+      <button className={s.icon} aria-label="Dark mode" aria-pressed={dark} onClick={()=>{save("theme",dark?"day":"night");setDark(!dark)}}>{dark?<Sun/>:<Moon/>}</button>
+    </header>
+    {notice&&<p role="status">{notice}</p>}
+    {error&&<div role="alert"><p>{error}</p><a href={root}>Back to Trip Match</a></div>}
+    {!game ? <>
+      <section className={s.hero}>
+        <Picture index={4} hosted={hosted}/>
+        <div>
+          <small><Users/> Trip Match · 2–8 players</small>
+          <h1>One crew.<br/>Where to?</h1>
+          <p>Swipe through five destinations. See where your friends agree once everyone picks.</p>
+          <div className={s.launch}>
+            {state&&"member" in state&&state.member ? <>
+              <label><Users/><select aria-label="Players including you" value={seats} onChange={e=>setSeats(+e.target.value)}>
+                {[2,3,4,5,6,7,8].map(n=><option key={n} value={n}>{n} players</option>)}</select></label>
+              <button className={s.primary} disabled={busy} onClick={()=>act("create")}>Start group round</button>
+            </>:state?<a className={s.primary} href="/account">Sign in to host</a>:<span>Opening Trip Match…</span>}
+            <button disabled={busy||!state} onClick={()=>{setSolo(true);setError("");setState({host:false,count:0,seats:1,done:false});window.scrollTo(0,0)}}>Try solo</button>
+          </div>
+          {recent?<button className={s.resume} onClick={()=>{invite.current=recent;void act("read")}}>Resume last round</button>:<span>Guests play without an account · 48 hours to vote</span>}
+        </div>
+      </section>
+      <section className={s.explore}>
+        <div className={s.row}><h2>{dna?"For the "+dna.title:"Meet the destinations"}</h2>
+          <button onClick={()=>open("quiz")}><Fingerprint/> {dna?"My Travel DNA":"Find my Travel DNA"}</button></div>
+        {gallery(order)}
+      </section>
+    </> : <div className={s.layout}>
+      <section className={s.intro}>
+        <small>Trip Match · {solo?"Solo":game.host?"Host":"Guest"}</small>
+        <h1>{game.matches?"The reveal":game.done?"Almost there":solo?"Your dream trip":"Your group"}</h1>
+        {!solo&&<p>{game.count} of {game.seats} players finished</p>}
+        {!game.done&&<p>Swipe right to like, left to skip. Double tap to save.</p>}
+        {game.host&&game.invite&&!game.matches&&<Invite hosted={hosted} token={game.invite}/>}
+        {!game.host&&!solo&&!game.matches&&<p className={s.note}>Use this browser to return. Keep your invite handy.</p>}
+        {game.host&&<button disabled={busy} onClick={()=>{if(confirm("End the round and delete all picks for everyone?"))void act("close")}}>End round</button>}
+        {(solo||game.matches)&&<a className={s.back} href={root}>{solo?"Exit practice":"Back to Trip Match"}</a>}
+      </section>
+      {!game.done?<Deck hosted={hosted} busy={busy} saved={saved} toggle={toggle} show={i=>open("detail",i)} submit={finish} blocked={!!overlay}/>:
+       game.matches?<Reveal game={game} solo={solo} hosted={hosted} show={i=>open("detail",i)} share={i=>open("postcard",i)}/>:
+       <div className={s.review} role="status">
+        <h2>Picks locked in</h2><progress value={game.count} max={game.seats}/>
+        <p>Matches appear automatically once everyone finishes.</p>
+        <button disabled={busy} onClick={()=>act("read")}>Refresh results</button>
+       </div>}
+    </div>}
+    <footer>
+      <span>Gather · Trip Match</span>
+      <details><summary>Privacy & photo credits</summary>
+        <p>Saved places, quiz answers and badges stay on this browser. Shared rounds store player identifiers and choices. Access expires in 48 hours. End a round to clear the votes. Only share invites with your group.</p>
+        <p>Nairobi skyline by <a href="https://commons.wikimedia.org/wiki/File:Nairobi_skyline_from_Gem_Hotel.jpg" target="_blank" rel="noreferrer">Daniel Case</a>, cropped under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>. Other scenes are AI illustrations.</p>
+      </details>
+    </footer>
+    <dialog ref={dialog} aria-label="Trip Match details" onCancel={()=>setOverlay(undefined)}
+      onClick={e=>{if(e.target===dialog.current)setOverlay(undefined)}}>
+      <div className={s.inner}>
+        <button className={s.close} aria-label="Close" onClick={()=>setOverlay(undefined)}><X/></button>
+        {overlay==="quiz"&&<Quiz hosted={hosted} value={answers} save={v=>{setAnswers(v);save("dna",v)}} explore={i=>open("detail",i)}/>}
+        {overlay==="postcard"&&game&&<Postcard hosted={hosted} game={game} solo={solo} index={index}/>}
+        {(overlay==="saved"||overlay==="explore")&&<div className={s.pad}>
+          <h2>{overlay==="saved"?"Saved places":"Explore"}</h2>
+          {overlay==="saved"&&!saved.length?<p>Use the bookmark on a card to keep it here, even if you skip it.</p>:gallery(overlay==="saved"?saved:order)}
+        </div>}
+        {overlay==="challenges"&&<div className={s.pad}><small>{won.filter(Boolean).length} of 4 earned</small><h2>Travel badges</h2>
+          {tasks.map(([title,task],i)=><div className={s.task} key={title} data-earned={won[i]}>
+            {won[i]?<Check aria-label="Earned"/>:<Trophy/>}<div><b>{title}</b><p>{task}</p></div>
+          </div>)}</div>}
+        {overlay==="detail"&&<>
+          <button className={s.imageSwitch} aria-label="Next photo" onClick={()=>setSecond(!second)}>
+            <Picture hosted={hosted} index={index} second={second}/><span>Photo {second?2:1} / 2</span>
+          </button>
+          <div className={s.pad}><small>{tags[index].join(" · ")}</small><h2>{names[index]}</h2>
+            {guides[index].ideas.map(x=><p key={x}>{x}</p>)}
+            <div className={s.actions}><button className={s.primary} onClick={()=>toggle(index)}><Bookmark/>{saved.includes(index)?"Unsave":"Save place"}</button>
+              <a href={"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(guides[index].place)} target="_blank" rel="noreferrer">View map</a></div>
+          </div></>}
+      </div>
+    </dialog>
+   </div>
+  </main>;
+}

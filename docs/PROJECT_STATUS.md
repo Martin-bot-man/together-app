@@ -122,3 +122,9 @@ The model gives suggestions and can be inaccurate. AI answers are temporary. The
 Added app/match, navigation from the landing and discovery pages, API routing, client errors and browser tests. Backend ada01f2 adds isolated swipe rounds. See [local testing](LOCAL_TESTING.md) for the game and the public preview options. The temporary loopback API started for this rehearsal can be stopped with `systemctl --user stop gather-local-preview-api`. It is not enabled at boot.
 
 All 122 Django tests, lint, TypeScript, standard production build, isolated account flow with one host and two guests, swipe gestures, undo, automatic reveal and revocation, solo and previous pitch, demo, decision and resilience checks passed. Inspected desktop, tablet and mobile screenshots and reduced the card height for narrow phones. A host has one active round at a time. The five-card deck is fixed. Session-based seats do not prove unique people. The current invitation works only locally. Public deployment and a GitHub push of this milestone are pending approval.
+
+## Trip Match redesign
+
+The Next route and the public beta share components/match. The six-question Travel DNA quiz reorders Explore locally. It leaves the five-card voting order unchanged. The new Must go preference breaks ties on likes. Solo shortlists and group results can be exported as JPEGs without invitations or player names. Bookmarks, badges, theme and quiz results belong to the browser profile and can be visible to anyone sharing it.
+
+Verified the Next build, ESLint, isolated account and voting flows, touch and keyboard input, mobile through desktop layouts, and the standalone preview. For repeatable checks see beta/README.md. Next research task is to observe whether invited players discover the star, finish voting and understand the reveal without coaching.

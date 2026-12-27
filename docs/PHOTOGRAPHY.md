@@ -13,3 +13,5 @@ Keep user trips on a neutral cover until the traveler chooses an image. Record s
 The welcome page uses public/trips/sailing.webp, an AI-generated illustration of friends aboard a dhow, converted to WebP. It does not depict verified customers or imply endorsement.
 
 Nairobi uses [Nairobi skyline from Gem Hotel](https://commons.wikimedia.org/wiki/File:Nairobi_skyline_from_Gem_Hotel.jpg) by Daniel Case under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The downloaded 1280px derivative is cropped for display under the same license. The other city cards use illustrative travel scenes.
+
+The Trip Match gallery adds four AI-generated illustrations in public/trips (karura, coffee, mosaic and oldtown). These are atmospheric scenes. The Nairobi skyline postcard reproduces the author, source and license on the exported image.

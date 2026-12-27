@@ -18,6 +18,7 @@ with sync_playwright() as playwright:
         page.get_by_role("button", name="Lock in picks").click()
         expect(page.get_by_text("Your shortlist")).to_be_visible()
         expect(page.get_by_text("Diani Beach", exact=True)).to_be_visible()
+        page.get_by_role("button", name="Pick 2 · Barcelona").click()
         expect(page.get_by_text("Barcelona", exact=True)).to_be_visible()
         expect(page.get_by_text("Nairobi", exact=True)).to_have_count(0)
         page.close()

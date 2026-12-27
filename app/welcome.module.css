@@ -34,3 +34,4 @@
  .steps {margin:32px auto;padding-top:28px}
 }
 @media(max-width:365px){.page nav .button{display:none}}
+@media(max-width:720px){.hero figure{grid-row:1;height:clamp(168px,53vw,320px)}.hero{gap:22px}.hero figure img{object-position:center 55%}}
