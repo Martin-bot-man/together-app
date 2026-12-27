@@ -40,3 +40,5 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 ## Gather workflow
 
 Read docs/PROJECT_STATUS.md and docs/ROADMAP.md before each milestone. Keep demo state separate from authenticated state. Review screenshots in Chromium at 390, 768 and 1440 pixels, run tests/*.py with Playwright, lint, type-check and build. Update the handover, inspect staged diffs and make local milestone commits. Never commit credentials, personal captures or build artifacts. Ask before pushing, deploying, billing or booking.
+
+For Anywhere, read docs/GATHER_ANYWHERE.md and keep fictional cost provenance visible. Use the isolated account browser test to exercise separate organizer and guest contexts. Never print or capture private ballot links.

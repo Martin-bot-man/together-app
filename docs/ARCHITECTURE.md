@@ -9,3 +9,7 @@ The Account link opens /account. Next rewrites the allowlisted /api/v1/auth acti
 ## Browser test
 
 Use an idle migrated gather_test_db. Build with GATHER_DJANGO_PORT=18492 npm run build, then start that build with the same variable on 127.0.0.1 port 3491. Run tests/account_browser.py with Django and Playwright available on Python's import path, setting CHROMIUM_PATH to the local Chromium executable if needed. The script expects sibling repositories, serves Django on 18492, checks the database and proxy before registering, and removes its synthetic user. Restore a normal npm run build afterward. The browser test uses memory mail and eager Celery. The backend worker smoke separately tests Redis and Beat.
+
+## Anywhere
+
+The Next.js proxy allows only compare, polls, poll UUID and guest routes under /api/v1/anywhere. The browser keeps inputs in component state. Django performs the ranking and recomputes eligible choices on poll creation. Owner operations use sessions. Guest requests use CSRF and a single ballot token. tests/account_browser.py now opens separate organizer and guest contexts, so migrate apps.anywhere on gather_test_db with the expanded regression suite before running it.

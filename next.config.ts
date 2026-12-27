@@ -9,6 +9,12 @@ const nextConfig: NextConfig = {
       beforeFiles: [{
         source: "/api/v1/auth/:action(csrf|me|login|logout|register|verify-email|resend-verification|forgot-password|reset-password)",
         destination: "http://127.0.0.1:" + port + "/api/v1/auth/:action/",
+      }, {
+        source: "/api/v1/anywhere/:action(compare|polls|guest)",
+        destination: "http://127.0.0.1:" + port + "/api/v1/anywhere/:action/",
+      }, {
+        source: "/api/v1/anywhere/polls/:id([a-f0-9-]{36})",
+        destination: "http://127.0.0.1:" + port + "/api/v1/anywhere/polls/:id/",
       }],
     };
   },

@@ -40,7 +40,7 @@ def synthetic_password():
 def exercise():
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
-        page = browser.new_page()
+        page = browser.new_context().new_page()
         page.on("response", lambda r: print(r.request.method, r.status, flush=True)
                 if "/api/v1/auth/" in r.url else None)
 
@@ -108,6 +108,7 @@ def exercise():
         assert len(mail.outbox) == 3
         storage = page.evaluate("JSON.stringify(localStorage)")
         assert all(item not in storage for item in (email, password, replacement, "Weekend walks"))
+        check_anywhere(browser, page.context)
         page.context.clear_cookies()
         click("Save profile")
         expect(page.locator("main [role=alert]")).to_contain_text("session")
@@ -115,6 +116,62 @@ def exercise():
         page.goto(base + "/reset-password")
         expect(page.locator("main [role=alert]")).to_contain_text("Incomplete link")
         browser.close()
+
+
+def check_anywhere(browser, context):
+    page = context.new_page()
+    page.set_default_timeout(8000)
+    page.goto(base)
+    page.locator(".anywhere-entry").click()
+
+    def capture(step):
+        for width in (390, 768, 1440):
+            page.set_viewport_size(dict(width=width, height=940))
+            page.wait_for_timeout(200)
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            page.screenshot(path=f"/tmp/anywhere-{step}-{width}.png", full_page=True)
+
+    def click(label):
+        page.get_by_role("button", name=label, exact=True).click()
+
+    expect(page.get_by_text("Plan together", exact=True)).to_be_visible()
+    capture("intro")
+    click("Just me")
+    click("Compare destinations")
+    expect(page.get_by_text("Your shortlist")).to_be_visible()
+    click("Edit search")
+    click("Add traveler")
+    capture("form")
+    page.get_by_label("Budget", exact=True).first.fill("1")
+    click("Compare destinations")
+    expect(page.get_by_text("No destinations fit")).to_be_visible()
+    click("Edit search")
+    page.get_by_label("Budget", exact=True).first.fill("1200")
+    click("Compare destinations")
+    expect(page.get_by_text("1. Barcelona")).to_be_visible()
+    expect(page.get_by_text("USD 387.20 more", exact=False)).to_be_visible()
+    capture("results")
+    click("Create a private poll")
+    click("New guest link")
+    url = page.get_by_label("Private voting link").input_value()
+    guest = browser.new_page(viewport=dict(width=390, height=844))
+    guest.goto(url)
+    guest.get_by_label("Diani").check(timeout=8000)
+    assert guest.url == base + "/ballot"
+    assert "1200" not in guest.locator("main").inner_text()
+    guest.get_by_role("button", name="Submit vote").click()
+    expect(guest.get_by_text("Vote recorded for Diani.")).to_be_visible()
+    click("Refresh votes")
+    expect(page.get_by_text("1 vote", exact=True)).to_be_visible()
+    page.once("dialog", lambda dialog: dialog.accept())
+    click("Close poll")
+    expect(page.get_by_text("Poll closed", exact=True)).to_be_visible()
+    guest.goto("about:blank")
+    guest.goto(url)
+    expect(guest.locator("main [role=alert]")).to_contain_text("unavailable")
+    guest.close()
+    page.close()
+    print("Solo, group, rejection, private ballot, voting and closure passed")
 
 
 if __name__ == "__main__":

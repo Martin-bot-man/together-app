@@ -56,3 +56,13 @@ The UI baseline is 17cca89 and the authentication backend is b38d5e5. Added comp
 The isolated browser flow passed twice, covering registration, login, resend cooldown, verification, profile save and reload, logout, password recovery, replacement login, session expiry and incomplete reset links. Fixed a reload failure after verification and randomized test credentials that occasionally failed the real password similarity policy. Verified the normal default-port build, lint, TypeScript, all four demo scripts and a 13-route Chromium pass at 390, 768 and 1440 pixels. Reviewed sign-in at all three widths. No live provider or production test was performed.
 
 Next implement private trip persistence and owner permissions, followed by invitations and RSVP. Do not import the browser demo as private records.
+
+## Anywhere milestone
+
+Backend e082bcd adds transient comparisons and persisted private polls. The additive migration was applied to local gather_db. See GATHER_ANYWHERE.md for the scope and fixed assumptions. Frontend changes cover app/anywhere, app/ballot, lib/anywhere.ts, app/globals.css, components/gather-app.tsx, next.config.ts, tests/account_browser.py and the documentation set. Earlier demo trip data remains separate.
+
+Verified the previous 93 accounts tests and worker outage smoke, then all 104 Django tests on gather_test_db. Django check, migration drift, lint, TypeScript, production build and four demo scripts passed. The integrated Chromium test exercised authentication, solo and group comparisons, exclusion, private invitation, anonymous vote and closure. Reviewed the intro, form, results and home at 390, 768 and 1440 pixels. The browser audit visited 13 existing screens without runtime errors or page overflow.
+
+Visual priorities addressed were duplicate home creation controls, generic entry points and hard-to-read cost trade-offs. No sparkle branding remained in the audited UI. Next reduce repeated trip headers and improve empty conversations. Screen readers, physical devices and non-Chromium browsers are unverified.
+
+All travel inventory is fictional. The organizer enters the constraints. Links are private bearer invitations and require a reachable instance. No production release, analytics or real purchases. Next build private owner membership and confirmed conversion of an agreed result into a trip.

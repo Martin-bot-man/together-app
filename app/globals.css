@@ -1676,3 +1676,22 @@ textarea {
 @media (max-width: 420px) {
   .topbar .notification, .topbar a[href="/profile"] { display: none; }
 }
+
+.anywhere-entry {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  background: #dce8dc;
+  color: #183f39;
+  border-radius: 12px;
+  margin: -10px 0 26px;
+}
+.anywhere-entry:hover { background: #cfe3d4; }
+.anywhere-entry svg { flex: none; }
+.anywhere-entry div { flex: 1; }
+.anywhere-entry strong { font: 500 23px/1.2 var(--editorial); margin-right: 16px; }
+@media (max-width: 1100px) {
+  .anywhere-entry span { display: block; font-size: 13px; margin-top: 4px; }
+  .anywhere-entry { padding: 14px; margin: 0 0 18px; gap: 10px; }
+}

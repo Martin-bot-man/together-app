@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   House,
+  Compass,
   MessageCircle,
   Bell,
   UserRound,
@@ -155,6 +156,11 @@ function Home({ onCreate }: { onCreate: () => void }) {
           <Plus size={19} /> New trip
         </button>
       </section>
+      <Link href="/anywhere" className="anywhere-entry">
+        <Compass size={26} />
+        <div><strong>Gather Anywhere</strong><span>Compare destinations from different cities and budgets.</span></div>
+        <ChevronRight size={21} />
+      </Link>
       <div className="section-head section-title">
         <h2>Trips</h2>
         <div className="trip-search">
@@ -618,13 +624,13 @@ export default function GatherApp({ screen }: { screen: string[] }) {
         <Link href="/" aria-label="Gather home">
           <Brand />
         </Link>
-        <button
+        {section !== "home" && <button
           className="primary sidebar-create"
           aria-label="Create a trip"
           onClick={() => setCreate(true)}
         >
           <Plus size={20} /> Create a trip
-        </button>
+        </button>}
         <nav aria-label="Main menu">{navlinks}</nav>
         <div className="sidebar-foot">
           <Avatar name={state.profile.name} />
