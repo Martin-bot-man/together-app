@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-html-link-for-pages -- Shared with the standalone Worker, which has no Next router. */
 import {useEffect,useRef,useState} from "react";
-import {Bookmark,Compass,Copy,Fingerprint,MapPin,Layers,Share2,Users,X,Trophy,Check,Sun,Moon} from "lucide-react";
+import {Search,ArrowRight,ChevronLeft,ChevronRight,Bookmark,Compass,Copy,Fingerprint,MapPin,Layers,Share2,Users,X,Trophy,Check,Sun,Moon} from "lucide-react";
 import {guides} from "../../lib/guides";
 import {failure} from "../../lib/anywhere";
 import {type Action,type Choice,type State,play,storage,names,tags} from "./data";
@@ -34,8 +34,12 @@ function Invite({hosted,token}:{hosted:boolean;token:string}){
   </div>;
 }
 
-export default function Match({hosted}:{hosted:boolean}){
+export default function Match({hosted,home=false}:{hosted:boolean;home?:boolean}){
   const [state,setState]=useState<State>();
+  const [query,setQuery]=useState("");
+  const [mood,setMood]=useState("All");
+  const [scene,setScene]=useState(0);
+  const feature=[0,2,3,4,1][scene];
   const [seats,setSeats]=useState(3);
   const [solo,setSolo]=useState(false);
   const [busy,setBusy]=useState(false);
@@ -54,8 +58,11 @@ export default function Match({hosted}:{hosted:boolean}){
   const game=state&&"host" in state?state:null;
   const dna=profile(answers);
   const order=dna?.order||all;
+  const moods:Record<string,number[]>={All:all,Coast:[0,4],Nature:[1,2],Food:[0,3,4],Culture:[1,3,4]};
+  const places=order.filter(i=>moods[mood].includes(i)&&
+    [names[i],i===3?"Spain":"Kenya",...tags[i],...guides[i].ideas].join(" ").toLowerCase().includes(query.trim().toLowerCase()));
   const won=[!!dna,saved.length>=3,badges.includes("g"),badges.includes("w")];
-  const root=hosted?"/":"/match";
+  const root=hosted||home?"/":"/match";
   function open(view:Overlay,i=0){setIndex(i);setSecond(false);setOverlay(view)}
   function save(key:string,value:string){
     if(!storage.save("match-"+key,value))setNotice("Browser storage is off. Changes are temporary.");
@@ -68,15 +75,15 @@ export default function Match({hosted}:{hosted:boolean}){
     if(overlay)dialog.current?.showModal();else dialog.current?.close();
   },[overlay]);
   useEffect(()=>{
-    if(location.hash){
+    if(!home&&location.hash){
       const params=new URLSearchParams(location.hash.slice(1));
       invite.current=params.get(hosted?"round":"invite")||"";
       history.replaceState(history.state,"",location.pathname);
     }
     let live=true;
-    const changed=()=>{if(location.hash)location.reload()};
+    const changed=()=>{if(!home&&location.hash)location.reload()};
     window.addEventListener("hashchange",changed);
-    play(hosted,invite.current?"read":"home",null,invite.current).then(data=>{
+    if(!home) play(hosted,invite.current?"read":"home",null,invite.current).then(data=>{
       if(live)setState(data);
     }).catch(err=>{
       if(live){setError(failure(err));if(!invite.current)setState({member:false})}
@@ -91,7 +98,7 @@ export default function Match({hosted}:{hosted:boolean}){
       if(location.search==="?dna"&&!invite.current)setOverlay("quiz");
     });
     return ()=>{live=false;window.removeEventListener("hashchange",changed)};
-  },[hosted]);
+  },[hosted,home]);
 
   useEffect(()=>{
     if(!game?.done||solo)return;
@@ -135,12 +142,13 @@ export default function Match({hosted}:{hosted:boolean}){
       <Save index={i} saved={saved.includes(i)} toggle={()=>toggle(i)}/>
     </article>)}</div>;
   }
-  return <main className={s.page} data-dark={dark}>
+  const Container=home?"section":"main";
+  return <Container className={s.page} data-dark={dark}>
    <div className={s.shell}>
     <header>
       <a className={s.brand} href="/"><Compass/>gather.</a>
       <nav aria-label="Trip Match">
-        <button onClick={()=>{setOverlay(undefined);window.scrollTo(0,0)}}><Layers/> Match</button>
+        <button onClick={()=>{setOverlay(undefined);(document.getElementById("play")||document.body).scrollIntoView()}}><Layers/> Match</button>
         <button onClick={()=>open("explore")}><MapPin/> Explore</button>
         <button onClick={()=>open("quiz")}><Fingerprint/> Travel DNA</button>
         <button onClick={()=>open("saved")}><Bookmark/> Saved{saved.length?" "+saved.length:""}</button>
@@ -153,11 +161,45 @@ export default function Match({hosted}:{hosted:boolean}){
     {error&&<div role="alert"><p>{error}</p><a href={root}>Back to Trip Match</a></div>}
     {!game ? <>
       <section className={s.hero}>
-        <Picture index={4} hosted={hosted}/>
+        <figure><Picture index={feature} hosted={hosted}/></figure>
+        <div className={s.pitch}>
+          <small>Group travel · 5 featured places</small>
+          <h1>The group chat<br/>deserves <em>a trip.</em></h1>
+          <p>Explore places together. Vote privately and see where your friends agree.</p>
+          <form role="search" className={s.search} onSubmit={event=>{
+            event.preventDefault();
+            if(query.trim()&&places.length===1)open("detail",places[0]);
+            else document.getElementById("ideas")?.focus();
+          }}>
+            <Search/><input type="search" aria-label="Search featured destinations" placeholder="Search 5 places" value={query} onChange={e=>{setQuery(e.target.value);setMood("All")}}/>
+            <button aria-label="Show destinations"><ArrowRight/></button>
+          </form>
+          <div className={s.shortcuts}>
+            <button onClick={()=>document.getElementById("play")?.focus()}><Users/> Match with friends</button>
+            {home?<a href="#cities">All cities</a>:recent?<button onClick={()=>{invite.current=recent;void act("read")}}>Resume</button>:null}
+          </div>
+        </div>
+        <div className={s.scenes}>
+          <button aria-label="Previous destination" onClick={()=>setScene((scene+4)%5)}><ChevronLeft/></button>
+          <button aria-live="polite" onClick={()=>open("detail",feature)}>{names[feature]} · {feature===3?"Spain":"Kenya"}</button>
+          <button aria-label="Next destination" onClick={()=>setScene((scene+1)%5)}><ChevronRight/></button>
+        </div>
+      </section>
+      <section className={s.explore} tabIndex={-1} id="ideas">
+        <div className={s.row}><h2>{dna?"For the "+dna.title:"What’s your kind of escape?"}</h2>
+          <button onClick={()=>open("quiz")}><Fingerprint/> {dna?"My Travel DNA":"Find my Travel DNA"}</button></div>
+        <div className={s.filters}>{Object.keys(moods).map(label=>
+          <button key={label} aria-pressed={label===mood&&!query} onClick={()=>{setQuery("");setMood(label)}}>{label}</button>)}</div>
+        {query&&<p aria-live="polite">{places.length?places.length+" found":"No featured places found."} <button onClick={()=>setQuery("")}>Clear search</button></p>}
+        {gallery(places)}
+      </section>
+      <section className={s.play} tabIndex={-1} id="play">
+        <Picture hosted={hosted} index={4}/>
         <div>
-          <small><Users/> Trip Match · 2–8 players</small>
-          <h1>One crew.<br/>Where to?</h1>
-          <p>Swipe through five destinations. See where your friends agree once everyone picks.</p>
+          <small>Trip Match · 2–8 players</small>
+          <h2>One crew. Where to?</h2>
+          <p>Share a link. Everyone swipes on the same five places. Reveal your best matches after the last vote.</p>
+          {home?<div className={s.actions}><a className={s.primary} href="/match">Play Trip Match</a><a href="/register">Start planning</a></div>:<>
           <div className={s.launch}>
             {state&&"member" in state&&state.member ? <>
               <label><Users/><select aria-label="Players including you" value={seats} onChange={e=>setSeats(+e.target.value)}>
@@ -167,12 +209,8 @@ export default function Match({hosted}:{hosted:boolean}){
             <button disabled={busy||!state} onClick={()=>{setSolo(true);setError("");setState({host:false,count:0,seats:1,done:false});window.scrollTo(0,0)}}>Try solo</button>
           </div>
           {recent?<button className={s.resume} onClick={()=>{invite.current=recent;void act("read")}}>Resume last round</button>:<span>Guests play without an account · 48 hours to vote</span>}
+          </>}
         </div>
-      </section>
-      <section className={s.explore}>
-        <div className={s.row}><h2>{dna?"For the "+dna.title:"Meet the destinations"}</h2>
-          <button onClick={()=>open("quiz")}><Fingerprint/> {dna?"My Travel DNA":"Find my Travel DNA"}</button></div>
-        {gallery(order)}
       </section>
     </> : <div className={s.layout}>
       <section className={s.intro}>
@@ -194,7 +232,7 @@ export default function Match({hosted}:{hosted:boolean}){
        </div>}
     </div>}
     <footer>
-      <span>Gather · Trip Match</span>
+      {home?<a href="#cities">Explore the city directory ↓</a>:<span>Gather · Trip Match</span>}
       <details><summary>Privacy & photo credits</summary>
         <p>Saved places, quiz answers and badges stay on this browser. Shared rounds store player identifiers and choices. Access expires in 48 hours. End a round to clear the votes. Only share invites with your group.</p>
         <p>Nairobi skyline by <a href="https://commons.wikimedia.org/wiki/File:Nairobi_skyline_from_Gem_Hotel.jpg" target="_blank" rel="noreferrer">Daniel Case</a>, cropped under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>. Other scenes are AI illustrations.</p>
@@ -226,5 +264,5 @@ export default function Match({hosted}:{hosted:boolean}){
       </div>
     </dialog>
    </div>
-  </main>;
+  </Container>;
 }

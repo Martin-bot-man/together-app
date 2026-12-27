@@ -34,3 +34,10 @@ Owner-only persistence, edits and explicit conversion are implemented. Next add 
 2. Validate the optional Travelpayouts fare lookup against an approved account. Improve global city and airport matching, including duplicate city names.
 3. Before remote testing, add verified inbox delivery, reporting and moderation for community activity, and review access controls. Hosting requires separate approval.
 4. Pending product approval, consider a group swipe shortlist or a surprise destination based on shared interests.
+
+## After homepage discovery
+
+1. Interview mobile testers about finding a place, starting a round and returning via an invite. Collect their own wording before choosing the next layout revision.
+2. Expand the East African guides and licensed imagery independently of the five-card ballot. Version decks before changing the destinations in new rounds.
+3. Prototype a shared meeting map using the existing Anywhere estimates. Show data sources and distinguish estimates from bookable fares.
+4. Evaluate AI planning and live data integrations. Require consent for sharing preferences and moderation controls before introducing public profiles or community trips.

@@ -9,7 +9,7 @@ with sync_playwright() as pw:
         page = browser.new_page(viewport=dict(width=width, height=height),
                                 geolocation=dict(latitude=-1.286, longitude=36.817))
         page.goto(base)
-        expect(page.get_by_role("heading", level=1)).to_contain_text("One trip")
+        expect(page.get_by_role("heading", level=1)).to_contain_text("The group chat")
         page.wait_for_function("document.querySelector('figure img')?.naturalWidth > 0")
         page.screenshot(path=f"/tmp/pitch-{width}.png")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")

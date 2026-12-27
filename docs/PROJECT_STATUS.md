@@ -128,3 +128,9 @@ All 122 Django tests, lint, TypeScript, standard production build, isolated acco
 The Next route and the public beta share components/match. The six-question Travel DNA quiz reorders Explore locally. It leaves the five-card voting order unchanged. The new Must go preference breaks ties on likes. Solo shortlists and group results can be exported as JPEGs without invitations or player names. Bookmarks, badges, theme and quiz results belong to the browser profile and can be visible to anyone sharing it.
 
 Verified the Next build, ESLint, isolated account and voting flows, touch and keyboard input, mobile through desktop layouts, and the standalone preview. For repeatable checks see beta/README.md. Next research task is to observe whether invited players discover the star, finish voting and understand the reveal without coaching.
+
+## Discovery homepage
+
+The homepage and public beta share a manually controlled destination gallery, activity search and four mood filters. Searches run in the browser. The five featured guides and ballot order are unchanged. The full app also retains its separate city directory and opt-in location search. The public beta offers practice and group rounds without account registration.
+
+Tested at 320, 390, 768 and 1440 CSS pixels in Chromium. Browser regression checks include carousel navigation, filtering, keyboard submission, clearing an empty search, moving focus to Trip Match, private voting and postcard export.
