@@ -1,12 +1,13 @@
 "use client";
 /* eslint-disable @next/next/no-html-link-for-pages -- Shared with the standalone Worker, which has no Next router. */
 import {useEffect,useRef,useState} from "react";
+import Studio from "../memories/studio";
 import Postcards from "./postcards";
 import {recommend} from "./scout";
-import {Sparkles,ArrowRight,ChevronLeft,ChevronRight,Bookmark,Compass,Copy,Fingerprint,MapPin,Layers,Share2,Users,X,Trophy,Check,Sun,Moon} from "lucide-react";
+import {BookOpen,Sparkles,ArrowRight,ChevronLeft,ChevronRight,Bookmark,Compass,Copy,Fingerprint,MapPin,Layers,Share2,Users,X,Trophy,Check,Sun,Moon} from "lucide-react";
 import {guides,names,tags,ids,labels,moods as codes,countries,credits,readSaved} from "./catalog";
 import {failure} from "../../lib/anywhere";
-import {type Action,type Choice,type State,play,storage} from "./data";
+import {type Action,type Choice,type State,play,storage,photo} from "./data";
 import {Quiz,profile} from "./quiz";
 import {Deck,Picture,Reveal,Save} from "./deck";
 import {Postcard} from "./postcard";
@@ -38,6 +39,8 @@ function Invite({hosted,token}:{hosted:boolean;token:string}){
 
 export default function Match({hosted,home=false}:{hosted:boolean;home?:boolean}){
   const [state,setState]=useState<State>();
+  const [studio,setStudio]=useState(false);
+  const [spot,setSpot]=useState(56);
   const [query,setQuery]=useState("");
   const [mood,setMood]=useState("All");
   const [limit,setLimit]=useState(10);
@@ -116,6 +119,7 @@ export default function Match({hosted,home=false}:{hosted:boolean;home?:boolean}
     });
     queueMicrotask(()=>{
       if(!live)return;
+      setSpot([56,11,63,81,45,89][Math.floor(Date.now()/604800000)%6]);
       setSaved(readSaved(storage.read("match-saved")));
       setAnswers(storage.read("match-dna")||"");
       setDark(storage.read("match-theme")==="night");
@@ -169,7 +173,7 @@ export default function Match({hosted,home=false}:{hosted:boolean;home?:boolean}
     </article>)}</div>;
   }
   const Container=home?"section":"main";
-  return <Container className={s.page} data-dark={dark}>
+  return <><Container className={s.page} data-dark={dark}>
    <div className={s.shell}>
     <header>
       <a className={s.brand} href="/"><Compass/>gather.</a>
@@ -178,7 +182,7 @@ export default function Match({hosted,home=false}:{hosted:boolean;home?:boolean}
         <button onClick={()=>open("explore")}><MapPin/> Explore</button>
         <button onClick={()=>open("quiz")}><Fingerprint/> Travel DNA</button>
         <button onClick={()=>open("saved")}><Bookmark/> Saved{saved.length?" "+saved.length:""}</button>
-        <button onClick={()=>open("challenges")}><Trophy/> Badges</button>
+        {game?<button onClick={()=>open("challenges")}><Trophy/> Badges</button>:<button onClick={()=>setStudio(true)}><BookOpen/> Memories</button>}
       </nav>
       {!hosted&&<a href="/account">Account</a>}
       <button className={s.icon} aria-label="Dark mode" aria-pressed={dark} onClick={()=>{save("theme",dark?"day":"night");setDark(!dark)}}>{dark?<Sun/>:<Moon/>}</button>
@@ -188,13 +192,13 @@ export default function Match({hosted,home=false}:{hosted:boolean;home?:boolean}
     {!game ? <>
       <section className={s.hero}>
         {reel.length?<Postcards hosted={hosted} feature={feature} show={()=>open("detail",feature)} move={move}/>:<div className={s.miss}>
-          <Compass/><p>Scout couldn’t match that to our 100 guides.</p>
+          <Compass/><p>Scout couldn’t match that to our guides.</p>
           <button onClick={()=>ask("")}>Show all places</button>
         </div>}
         <div className={s.pitch}>
-          <small>Group travel · 100 destinations</small>
+          <small>Discover · Travel · Remember</small>
           <h1>The group chat<br/>deserves <em>a trip.</em></h1>
-          <p>Tell Scout what you love. Explore 100 places, from Watamu to Kyoto.</p>
+          <p>Tell Scout what you love. Explore places from Watamu to Kyoto.</p>
           <form role="search" className={s.search} onSubmit={event=>{
             event.preventDefault();
             if(query.trim()&&places.length===1)open("detail",places[0]);
@@ -224,11 +228,31 @@ export default function Match({hosted,home=false}:{hosted:boolean;home?:boolean}
           <button key={label} aria-pressed={label===mood&&!query} onClick={()=>{setOffset(0);setLimit(10);setScene(0);setQuery("");setMood(label)}}>{label}</button>)}</div>
         {query&&<p aria-live="polite">{places.length?"Scout’s pick · "+names[places[0]]+" — "+guides[places[0]].title:"No featured places found."} <button onClick={()=>ask("")}>Clear search</button></p>}
         <div className={s.collection}>
-          <span aria-live="polite">{places.length} {places.length===1?"place":"places"}{!query&&favorites.length?" · Inspired by your picks":""}</span>
+          <span aria-live="polite">{query?"Your search":favorites.length?"Inspired by your picks":"Handpicked escapes"}</span>
           {places.length>1&&<button onClick={generate}><Sparkles/> Generate my escape</button>}
         </div>
         {gallery(places.slice(0,limit))}
-        {limit<places.length&&<button className={s.more} onClick={()=>setLimit(limit+10)}>Show me more · {places.length-limit} left</button>}
+        {limit<places.length&&<button className={s.more} onClick={()=>setLimit(limit+10)}>Show me more</button>}
+      </section>
+      <section className={s.editorial} aria-label="Travel inspiration">
+        <article className={s.week}>
+          <Picture hosted={hosted} index={spot}/>
+          <small>Escape of the week</small>
+          <h2>{names[spot]}</h2>
+          <p>{guides[spot].ideas[0]}</p>
+          <button onClick={()=>open("detail",spot)}>Explore the guide <ArrowRight/></button>
+        </article>
+        <article className={s.memories}>
+          <div className={s.display} aria-hidden="true">
+            <div className={s.fabric}><Picture hosted={hosted} index={2}/></div>
+            <div className={s.album}><Picture hosted={hosted} index={0}/><em>Diani, with love</em></div>
+            <div className={s.cup}><Picture hosted={hosted} index={4}/></div>
+          </div>
+          <small><BookOpen/> Gather Memories</small>
+          <h2>Beyond the camera roll.</h2>
+          <p>Make a photobook, mug, towel or mat with your trip photos. Preview and download your designs.</p>
+          <button onClick={()=>setStudio(true)}>Create a keepsake <ArrowRight/></button>
+        </article>
       </section>
       <section className={s.play} tabIndex={-1} id="play">
         <Picture hosted={hosted} index={4}/>
@@ -270,8 +294,10 @@ export default function Match({hosted,home=false}:{hosted:boolean;home?:boolean}
     </div>}
     <footer>
       {home?<a href="#cities">Explore the city directory ↓</a>:<span>Gather · Trip Match</span>}
+      {!game&&<button onClick={()=>open("challenges")}><Trophy/> Badges</button>}
       <details><summary>Privacy & photo credits</summary>
-        <p>Scout ranks 100 guides in your browser. Searches aren’t sent to an AI service. It cannot check live prices.</p>
+        <p>Memories processes your images in this tab. Closing the studio discards the project. Checkout is simulated.</p>
+        <p>Scout ranks guides in your browser. Searches aren’t sent to an AI service. It cannot check live prices.</p>
         <p>Saved places, quiz answers and badges stay on this browser. Shared rounds store player identifiers and choices. Access expires in 48 hours. End a round to clear the votes. Only share invites with your group.</p>
         <p>Nairobi skyline by <a href="https://commons.wikimedia.org/wiki/File:Nairobi_skyline_from_Gem_Hotel.jpg" target="_blank" rel="noreferrer">Daniel Case</a>, cropped under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>. The other original Trip Match scenes are AI illustrations. Open the additional guides for individual Wikimedia Commons credits.</p>
       </details>
@@ -293,7 +319,7 @@ export default function Match({hosted,home=false}:{hosted:boolean;home?:boolean}
         {overlay==="detail"&&<>
           {index>=5?<div className={s.imageSwitch}><Picture hosted={hosted} index={index}/></div>:
           <button className={s.imageSwitch} aria-label="Next photo" onClick={()=>setSecond(!second)}>
-            <Picture hosted={hosted} index={index} second={second}/><span>Photo {second?2:1} / 2</span>
+            <Picture hosted={hosted} index={index} second={second}/><span>Switch photo</span>
           </button>}
           <div className={s.pad}><small>{countries[index]} · {tags[index].join(" · ")}</small><h2>{names[index]}</h2>
             {guides[index].ideas.map(x=><p key={x}>{x}</p>)}
@@ -304,5 +330,5 @@ export default function Match({hosted,home=false}:{hosted:boolean;home?:boolean}
       </div>
     </dialog>
    </div>
-  </Container>;
+  </Container>{studio&&<Studio sample={photo(hosted,0)} close={()=>setStudio(false)}/>}</>;
 }

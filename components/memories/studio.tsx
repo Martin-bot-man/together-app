@@ -1,0 +1,138 @@
+/* eslint-disable @next/next/no-img-element -- Thumbnails are locally decoded user images. */
+import {useEffect,useRef,useState} from "react";
+import {ArrowLeft,ArrowRight,Download,ImagePlus,ShoppingBag,X} from "lucide-react";
+import {artwork,book,frame,jpeg,localPhoto,mugPreview,products,type Frame,type Product} from "./art";
+import s from "./studio.module.css";
+
+type Draft={product:Product;title:string;data:Blob;thumbnail:string};
+function download(data:Blob,product:Product){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(data);
+  a.download="Gather-"+product+(product==="Photobook"?".pdf":".jpg");
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
+export default function Studio({sample,close}:{sample:string;close:()=>void}){
+  const dialog=useRef<HTMLDialogElement>(null);
+  const canvas=useRef<HTMLCanvasElement>(null);
+  const input=useRef<HTMLInputElement>(null);
+  const [product,setProduct]=useState<Product>("Photobook");
+  const [items,setItems]=useState<Frame[]>([]);
+  const [example,setExample]=useState<Frame>();
+  const [index,setIndex]=useState(0);
+  const [title,setTitle]=useState("Our getaway");
+  const [color,setColor]=useState("#104f48");
+  const [turn,setTurn]=useState(-12);
+  const [busy,setBusy]=useState(false);
+  const [note,setNote]=useState("");
+  const [cart,setCart]=useState<Draft[]>([]);
+  const [view,setView]=useState<"edit"|"bag"|"done">("edit");
+  const current=items[index]||example;
+  const isBook=product==="Photobook";
+  const caption=isBook&&index>0;
+  const label=caption?current?.caption||"":title;
+  useEffect(()=>{
+    const el=dialog.current!;
+    el.showModal();
+    const img=new Image();img.onload=()=>setExample(frame(img));img.src=sample;
+    const old=document.body.style.overflow;document.body.style.overflow="hidden";
+    return ()=>{img.onload=null;el.close();document.body.style.overflow=old};
+  },[sample]);
+  useEffect(()=>{
+    if(!canvas.current||!current)return;
+    if(product==="Mug"){
+      const flat=document.createElement("canvas");
+      artwork(flat,current,product,label,color);
+      mugPreview(canvas.current,flat,turn);
+    }else artwork(canvas.current,current,product,label,color);
+  },[product,current,label,color,view,turn]);
+  function leave(){
+    if(busy)return;
+    if((items.length||cart.length)&&!confirm("Discard this project and demo bag? Download your designs first to keep them."))return;
+    close();
+  }
+  async function add(files:File[]){
+    if(!files.length)return;
+    setBusy(true);
+    const next:Frame[]=[];
+    for(const file of files.slice(0,12-items.length)){
+      try{next.push(await localPhoto(file))}catch{/* Report all skipped files together below. */}
+    }
+    setItems([...items,...next]);
+    if(next.length)setIndex(items.length);
+    setNote(next.length===files.length?"":"Some files were skipped. Use up to 12 JPEG, PNG or WebP photos, each under 12 MB and 50 megapixels.");
+    setBusy(false);
+  }
+  function update(change:Partial<Frame>){
+    setItems(items.map((it,i)=>i===index?{...it,...change}:it));
+  }
+  function shift(by:number){
+    const next=items.slice();
+    [next[index],next[index+by]]=[next[index+by],next[index]];
+    setItems(next);setIndex(index+by);
+  }
+  async function exportDesign(bag:boolean){
+    if(!canvas.current||!items.length||busy)return;
+    setBusy(true);setNote("");
+    try{
+      const thumbnail=canvas.current.toDataURL("image/jpeg",.55);
+      const flat=document.createElement("canvas");
+      artwork(flat,items[index],product,title,color);
+      const data=isBook?await book(items,title,color):await jpeg(flat);
+      if(bag){setCart([...cart,{product,title,thumbnail,data}]);setView("bag")}
+      else download(data,product);
+    }catch{setNote("Couldn’t export this design. Try fewer photos.")}
+    finally{setBusy(false)}
+  }
+  return <dialog ref={dialog} className={s.studio} aria-label="Gather Memories" onCancel={e=>{e.preventDefault();leave()}}>
+    <div className={s.top}>
+      <strong>gather. <i>Memories</i></strong>
+      <button disabled={busy} onClick={()=>setView(view==="edit"?"bag":"edit")}>{view==="edit"?<><ShoppingBag/> Bag ({cart.length})</>:"Edit"}</button>
+      <button aria-label="Close studio" disabled={busy} onClick={leave}><X/></button>
+    </div>
+    {view==="edit"?<fieldset disabled={busy} className={s.grid}>
+      <div className={s.visual}>
+        <div className={s.stage}>
+          <div className={s.object} data-product={product} style={{transform:"rotateX("+(product==="Mat"?38:0)+"deg) rotateY("+(product==="Mug"?0:turn)+"deg)"}}>
+            <canvas key={product+"-"+index} aria-label={product+" preview" + (items.length?"":" with sample photo")} ref={canvas}/>
+          </div>
+        </div>
+        <label className={s.turn}>Rotate preview<input type="range" min="-55" max="55" value={turn} onChange={e=>setTurn(+e.target.value)}/></label>
+        {items.length>0?<div className={s.strip}>{items.map((f,i)=>
+          <button key={i} aria-label={"Select photo "+(i+1)} aria-pressed={i===index} onClick={()=>setIndex(i)}><img src={f.image.src} alt=""/></button>)}</div>:<p>Sample design · Add a trip photo to begin.</p>}
+      </div>
+      <div className={s.controls}>
+        <h2>Make it yours.</h2>
+        <div className={s.row}>{products.map(p=><button key={p} aria-pressed={p===product} onClick={()=>{setProduct(p);setNote("")}}>{p}</button>)}</div>
+        <p>{isBook?"The first photo is the cover. Each following photo gets its own page.":"A photo print using the selected picture. Download the flat design as a JPEG."}</p>
+        <input ref={input} type="file" hidden multiple accept="image/jpeg,image/png,image/webp" aria-label="Trip photos" onChange={e=>{void add(Array.from(e.target.files||[]));e.target.value=""}}/>
+        <button className={s.add} disabled={items.length>=12} onClick={()=>input.current?.click()}><ImagePlus/> Add photos</button>
+        <p>Private to this tab. Closing the studio or reloading clears your work. Up to 12 photos, 12 MB each.</p>
+        {items.length>0&&<div className={s.row}>
+          <button disabled={!index} onClick={()=>shift(-1)}><ArrowLeft/> Earlier</button>
+          <button disabled={index===items.length-1} onClick={()=>shift(1)}>Later <ArrowRight/></button>
+          <button onClick={()=>{setItems(items.filter((_,i)=>i!==index));setIndex(Math.max(0,index-1))}}>Remove</button>
+        </div>}
+        <label>{caption?"Page caption":"Trip title"}<input type="text" maxLength={52} value={label} onChange={e=>caption?update({caption:e.target.value}):setTitle(e.target.value)}/></label>
+        <label>Frame colour<select value={color} onChange={e=>setColor(e.target.value)}><option value="#104f48">Deep teal</option><option value="#943f32">Terracotta</option><option value="#2f3347">Midnight</option></select></label>
+        {!!items.length&&current&&<details><summary>Adjust crop</summary>
+          {(["zoom","x","y"] as const).map(k=><label key={k}>{k==="zoom"?"Zoom":k==="x"?"Horizontal":"Vertical"}<input type="range" min={k==="zoom"?1:0} max={k==="zoom"?3:100} step={k==="zoom" ? 0.05 : 1} value={current[k]} onChange={e=>update({[k]:+e.target.value})}/></label>)}
+        </details>}
+        <div className={s.row}>
+          <button disabled={!items.length} onClick={()=>exportDesign(false)}><Download/> {isBook?"PDF":"JPEG"}</button>
+          <button className={s.primary} disabled={!items.length||cart.length>=8} onClick={()=>exportDesign(true)}>Add to demo bag</button>
+        </div>
+        <p role="status">{busy?"Preparing your design…":note||"Preview only. No payments, printing or shipping."}</p>
+      </div>
+    </fieldset>:<div className={s.controls}>
+      <h2>{view==="done"?"Simulation complete":"Your demo bag"}</h2>
+      <p>{view==="done"?"No order was submitted. Nothing will be charged or shipped.":"Review your designs. This checkout is a simulation."}</p>
+      {!cart.length&&<p>Your bag is empty.</p>}
+      {cart.map((item,i)=><div className={s.line} key={i}><img alt="" src={item.thumbnail}/><span>{item.product} · {item.title}</span>
+        <button onClick={()=>download(item.data,item.product)}>Download</button>
+        <button onClick={()=>setCart(cart.filter((_,j)=>i!==j))}>Remove</button></div>)}
+      <div className={s.row}><button onClick={()=>setView("edit")}>Keep creating</button>
+      {view==="bag"&&<button className={s.primary} disabled={!cart.length} onClick={()=>setView("done")}>Simulate checkout</button>}</div>
+    </div>}
+  </dialog>;
+}

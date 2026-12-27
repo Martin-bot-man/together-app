@@ -20,8 +20,10 @@ Open http://127.0.0.1:3286. Start a round and copy the invitation into a differe
 - `drizzle/0000_rounds.sql` defines the initial schema. Keep existing migrations unchanged.
 - `build.mjs` uses the fixed five-card deck and the separate discovery catalogue of 100 guides. Keep card order stable across active rounds. Photo credits are in the game footer and [photography notes](../docs/PHOTOGRAPHY.md).
 
-Restart the preview after edits. Run `npm run beta:build` to generate the standalone Worker at `build/trip-match.mjs`. The source reproduces Sites revision `333a8b1`. The Sites deployment is managed separately. GitHub pushes do not publish to the live database or change the public site.
+Restart the preview after edits. Run `npm run beta:build` to generate the standalone Worker at `build/trip-match.mjs`. The source reproduces Sites revision `f510a52`. The Sites deployment is managed separately. GitHub pushes do not publish to the live database or change the public site.
 
 Keep invitation links, visitor IDs, databases and credentials out of commits and bug reports.
 
 With the preview running, use Python with Playwright installed and Chromium at /usr/bin/chromium to run `python tests/beta_browser.py`. This creates a three-player round, verifies discovery filters, search, the quiz, saved places, tie breaking and a downloadable postcard, then closes the test round. Leave BETA_URL unset for local checks.
+
+With the same local preview, run `python tests/memories_browser.py` to check the photo editor, exports and checkout simulation. The test uses Gather sample images and verifies that editing triggers no HTTP requests. The studio is client-only. Image data URLs are allowed by the image policy for local thumbnails, while scripts remain same-origin.

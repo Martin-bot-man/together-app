@@ -63,7 +63,7 @@ export function Deck({hosted,busy,saved,toggle,show,submit,blocked}:{
           onDoubleClick={e=>{if(!(e.target as Element).closest("button"))toggle(i)}}>
           <Picture hosted={hosted} index={i} second={second}/>
           <Save index={i} saved={saved.includes(i)} toggle={()=>toggle(i)}/>
-          <button className={s.photos} onClick={()=>setSecond(!second)} aria-label="Switch photo"><Images/>{second?2:1} / 2</button>
+          <button className={s.photos} onClick={()=>setSecond(!second)} aria-label="Switch photo"><Images/></button>
           {Math.abs(dx)>32&&<strong className={s.signal}>{dx>0?"LIKE":"SKIP"}</strong>}
           <div className={s.caption} aria-live="polite">
             <small>{i===3?"Spain":"Kenya"} · {tags[i].join(" & ")}</small>

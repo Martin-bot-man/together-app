@@ -6,7 +6,7 @@ export const deck = guides.map(g=>g.place);
 export const tags = [["Ocean","Slow days"],["Wildlife","City life"],["Hiking","Coffee"],["Culture","Food"],["History","Sailing"]];
 export const others = ["sailing.webp","karura.webp","coffee.webp","mosaic.webp","oldtown.webp"];
 export function photo(hosted:boolean,index:number,second=false){
-  if(index>=5)return "/escapes/"+(index-5)+".webp";
+  if(index>=5)return "/escapes/"+(index-5)+".webp?v=2";
   if(hosted) return "/photo"+(second?index+4:index)+".webp";
   return "/trips/"+(second?others[index]:guides[index].photo);
 }

@@ -12,6 +12,7 @@ const images = await Promise.all(files.map(async file => {
 }));
 const escapes = await Promise.all(Array.from({length:95},async (_,i)=>{
   const file=new URL("../public/escapes/"+i+".webp",import.meta.url);
+  if([51,6,58,76,40,84].includes(i))return (await readFile(file)).toString("base64");
   return (await sharp(await readFile(file)).resize({width:320,withoutEnlargement:true}).webp({quality:53}).toBuffer()).toString("base64");
 }));
 images.push(...escapes);

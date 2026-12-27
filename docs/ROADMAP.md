@@ -41,3 +41,9 @@ Owner-only persistence, edits and explicit conversion are implemented. Next add 
 2. Expand the East African guides and licensed imagery independently of the five-card ballot. Version decks before changing the destinations in new rounds.
 3. Prototype a shared meeting map using the existing Anywhere estimates. Show data sources and distinguish estimates from bookable fares.
 4. Evaluate AI planning and live data integrations. Require consent for sharing preferences and moderation controls before introducing public profiles or community trips.
+
+## Memories follow-up
+
+- Usability test the editor and exports with travellers. Evaluate optional local draft recovery and print quality warnings.
+- Design consent, access controls, storage limits and deletion for collaborative albums before introducing any server uploads.
+- Keep checkout simulated until fulfilment, pricing, delivery coverage and payments receive explicit approval.

@@ -146,3 +146,13 @@ The standalone browser test exercises natural-language matching, empty results, 
 Discovery includes 95 new photo guides and the original five destinations. Each additional guide includes two authored activity suggestions. Scout ranks locally with keyword matching, weighted text similarity and a multi-interest bonus. Saved places and Travel DNA influence the default order. Generate my escape opens successive ranked guides. Show me more adds ten at a time. The group ballot remains the original five, with no schema change. Bookmarks use a versioned format with legacy reads.
 
 The managed beta exposed D1 and R2 without a Workers AI binding. This milestone uses offline photo preparation and prewritten text. There is no hosted LLM or live availability lookup. The account biography is not sent to the public beta. Next test the catalogue with real travel prompts and design per-round destination lists with stable versioning.
+
+## Gather Memories studio
+
+The homepage has a weekly destination spotlight and a keepsake studio next to the group game. Catalogue totals and photo counters were removed. Voting progress remains visible.
+
+The studio uses browser memory, Canvas and CSS perspective. Add up to 12 JPEG, PNG or WebP files, each up to 12 MiB and 50 megapixels. It converts the selected image to a JPEG with a maximum side of 1600 pixels. The first photo is the cover, followed by one page per image. Crop, reorder, caption, select colours and export the book as a raster PDF or a flat mug, towel or mat design as JPEG. The curved mug and angled textile views are visual approximations. These files are digital previews with no printer-specific bleed, colour profile or resolution guarantee.
+
+Demo bag items are export snapshots, so removing an editor photo does not remove its bag snapshot. Remove each item or close the studio to discard them. Nothing is uploaded or persisted by Gather. Users retain their original files and any downloaded designs. Closing or reloading loses the current project. No purchases, payment details, printer integrations or fulfilment are enabled.
+
+Run tests/memories_browser.py with the beta preview running. The test uses only project artwork. It checks image validation, editing, downloads, screen widths and absence of HTTP requests while designing. Inspect the generated test book with pdfinfo. Test shared albums, persistence and actual ordering separately if later authorized.

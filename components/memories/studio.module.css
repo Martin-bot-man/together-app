@@ -1,0 +1,68 @@
+.studio{width:min(1000px,96vw);max-width:96vw;max-height:94dvh;padding:0;border:none;border-radius:24px;color:#123e36;background:#fffdf6;font:15px/1.45 Arial,sans-serif;overscroll-behavior:contain;color-scheme:light}
+.studio *{box-sizing:border-box}
+.studio::backdrop{background:#062b27be;backdrop-filter:blur(6px)}
+.studio button,.studio input,.studio select{font:inherit;color:inherit;accent-color:#07665a;min-width:0}
+.studio button,.studio select,.studio input[type=text]{min-height:44px;background:white;border:1px solid #b6c9bd;border-radius:13px;padding:9px 13px}
+.studio button{display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;font-size:14px;font-weight:bold}
+.studio svg{width:18px;height:18px}
+.studio button:disabled{opacity:.43;cursor:not-allowed}
+.studio button:hover:enabled{border-color:#075b51}
+.studio :focus-visible{outline:3px solid #de734c;outline-offset:2px}
+.top,.row,.line,.turn{display:flex;align-items:center;gap:8px}
+.top{position:sticky;top:0;z-index:4;background:#fffdf6;padding:14px 20px;border-bottom:1px solid #d1dfd6}
+.top strong{font:700 22px Arial;letter-spacing:-1px;margin-right:auto}
+.top i{font:italic 22px Georgia}
+.grid{display:grid;grid-template-columns:1fr 1fr;border:0;padding:0;margin:0;min-width:0}
+.grid>*{min-width:0}
+.visual{background:radial-gradient(ellipse at 30% 20%,#fff4d8,#d6bfa6);text-align:center;padding:24px;display:flex;flex-direction:column;justify-content:center}
+.stage{display:grid;place-items:center;perspective:1100px;height:clamp(275px,45vh,435px)}
+.object{position:relative;width:66%;transform-style:preserve-3d;transition:transform .2s}
+.object canvas{display:block;width:100%;border-radius:4px;box-shadow:7px 10px 0 #f2e7ce,10px 14px 0 #173d36,16px 28px 38px #37251955}
+.object:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0003,transparent 3%,#fff3 4%,#0002 5%,transparent 7%)}
+.object[data-product=Mug]{width:56%}
+.object[data-product=Mug] canvas{border-radius:50% / 10%;box-shadow:0 22px 20px -10px #38190055}
+.object[data-product=Mug]:before{content:"";position:absolute;right:-28%;top:23%;width:36%;height:54%;border:clamp(10px,1.5vw,21px) solid ivory;box-sizing:border-box;border-radius:45%;transform:translateZ(-15px);box-shadow:inset 0 5px 8px #44270c44,0 3px 4px #55352755}
+.object[data-product=Mug]:after{border-radius:50% / 10%;background:linear-gradient(90deg,#0005,transparent 12%,#fff4 28%,transparent 54%,#0003 91%,#fff5);box-shadow:inset 0 10px #fff9eb,inset 0 -7px #eee7d4}
+.object[data-product=Towel]{width:46%}
+.object[data-product=Mat]{width:90%}
+.object[data-product=Towel] canvas,.object[data-product=Mat] canvas{box-shadow:0 5px #685541,6px 15px 18px #3f2e2540}
+.object[data-product=Towel]:after,.object[data-product=Mat]:after{background:repeating-linear-gradient(90deg,#ffffff20,transparent 2px),repeating-linear-gradient(#0002,transparent 2px)}
+.turn{justify-content:center;margin:20px 0;font-size:14px}
+.strip{display:flex;gap:8px;overflow:auto;padding:6px}
+.strip button{padding:3px;flex:none}
+.strip img,.line img{width:50px;height:50px;object-fit:cover;border-radius:8px}
+.controls{padding:clamp(18px,3vw,35px);display:grid;align-content:start;gap:14px}
+.controls h2{margin:0;font:38px/1.05 Georgia;letter-spacing:-1.5px}
+.row,.line{flex-wrap:wrap}
+.row button{flex:auto}
+.studio p{font-size:14px;margin:0;color:#374e48}
+.controls label{display:grid;gap:4px;font-weight:600}
+.controls input,.controls select{width:100%}
+.controls summary{cursor:pointer;padding:4px 0}
+.studio button[aria-pressed=true],.studio .primary{background:#075f55;color:white}
+.studio .add{background:#ffad87;border-color:transparent;color:#372415}
+.line{padding:10px 0;border-block-end:1px solid #d0dbd2}
+.line span{flex:1;overflow-wrap:anywhere}
+@media(max-width:720px){
+ .grid{grid-template-columns:100%}
+ .stage{height:212px}
+ .object{width:146px}
+ .object[data-product=Mug]{width:158px}
+ .object[data-product=Towel]{width:104px}
+ .object[data-product=Mat]{width:min(245px,95%)}
+ .visual{padding:12px}
+ .top{padding:8px}
+ .top strong,.top i{font-size:18px}
+ .turn{margin:6px 0}
+ .row button{padding:7px;font-size:13px}
+ .controls{gap:10px}
+}
+@media(prefers-reduced-motion:reduce){.object{transition:none}}
+@media(prefers-reduced-motion:no-preference){
+ .object[data-product=Photobook] canvas{animation:turnPage .24s ease-out;transform-origin:left center}
+ @keyframes turnPage{from{transform:rotateY(-50deg);opacity:.55}to{transform:rotateY(0);opacity:1}}
+}
+@media(min-width:721px){
+ .object{max-width:calc(min(435px,max(275px,45vh)) * .8)}
+ .object[data-product=Towel]{max-width:calc(min(435px,max(275px,45vh)) * .54)}
+}

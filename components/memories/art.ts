@@ -1,0 +1,95 @@
+export const products=["Photobook","Mug","Towel","Mat"] as const;
+export type Product=typeof products[number];
+export type Frame={image:HTMLImageElement; caption:string; zoom:number; x:number; y:number};
+export function frame(image:HTMLImageElement):Frame{
+  return {image,caption:"",zoom:1,x:50,y:50};
+}
+export async function localPhoto(file:File){
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>12*1024*1024)throw Error();
+  const url=URL.createObjectURL(file);
+  try{
+    const source=new Image();
+    source.src=url;
+    await source.decode();
+    if(source.naturalHeight*source.naturalWidth>50000000)throw Error();
+    // Re-encode pixels only. Keep metadata and original filenames out of the project.
+    const ratio=Math.min(1,1600/Math.max(source.naturalWidth,source.naturalHeight));
+    const c=document.createElement("canvas");
+    c.width=Math.max(1,Math.round(source.naturalWidth*ratio));
+    c.height=Math.max(1,Math.round(source.naturalHeight*ratio));
+    const ctx=c.getContext("2d")!;
+    ctx.fillStyle="white";ctx.fillRect(0,0,c.width,c.height);
+    ctx.drawImage(source,0,0,c.width,c.height);
+    const image=new Image();
+    image.src=c.toDataURL("image/jpeg",.92);
+    await image.decode();
+    return frame(image);
+  }finally{URL.revokeObjectURL(url)}
+}
+
+export function artwork(c:HTMLCanvasElement,item:Frame,product:Product,text:string,color:string){
+  const {image,zoom,x,y}=item;
+  const [w,h]={Photobook:[1000,1200],Mug:[1000,880],Towel:[800,1440],Mat:[1440,900]}[product];
+  c.width=w;c.height=h;
+  const ctx=c.getContext("2d")!;
+  ctx.fillStyle=color;ctx.fillRect(0,0,w,h);
+  const pad=product==="Mug"?0:Math.round(w*.04);
+  const cw=w-2*pad,ch=h-pad*2-(text?Math.round(h*.14):0);
+  const scale=Math.max(cw/image.naturalWidth,ch/image.naturalHeight)*zoom;
+  const sw=cw/scale,sh=ch/scale;
+  ctx.drawImage(image,(image.naturalWidth-sw)*x/100,(image.naturalHeight-sh)*y/100,sw,sh,pad,pad,cw,ch);
+  ctx.fillStyle="#fffdf3";ctx.font="italic "+Math.min(w*.09,h*.085)+"px Georgia";
+  ctx.textAlign="center";ctx.textBaseline="middle";
+  if(text)ctx.fillText(text,w/2,(pad+ch+h)/2,w*.9);
+}
+export function jpeg(c:HTMLCanvasElement){
+  return new Promise<Blob>((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error()),"image/jpeg",.92));
+}
+
+// A raster-only PDF. User text is painted into each JPEG, never parsed as PDF syntax.
+export async function book(frames:Frame[],title:string,color:string){
+  const parts:BlobPart[]=[];
+  const offsets=[0];
+  let size=0;
+  function put(piece:string|Blob){
+    parts.push(piece);size+=typeof piece==="string"?piece.length:piece.size;
+  }
+  function object(id:number){
+    offsets[id]=size;put(id+" 0 obj\n");
+  }
+  put("%PDF-1.4\n");
+  object(1);put("<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+  object(2);put("<< /Type /Pages /Count "+frames.length+" /Kids ["+frames.map((_,i)=>(3+i*3)+" 0 R").join(" ")+"] >>\nendobj\n");
+  const canvas=document.createElement("canvas");
+  for(const [i,item] of frames.entries()){
+    artwork(canvas,item,"Photobook",i===0?title:item.caption,color);
+    const data=await jpeg(canvas);
+    const id=3+i*3;
+    object(id);
+    put("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 500 600] /Resources << /XObject << /Photo "+(id+1)+" 0 R >> >> /Contents "+(id+2)+" 0 R >>\nendobj\n");
+    object(id+1);
+    put("<< /Type /XObject /Subtype /Image /Width 1000 /Height 1200 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+data.size+" >>\nstream\n");
+    put(data);put("\nendstream\nendobj\n");
+    const draw="q 500 0 0 600 0 0 cm /Photo Do Q\n";
+    object(id+2);put("<< /Length "+draw.length+" >>\nstream\n"+draw+"endstream\nendobj\n");
+  }
+  const start=size;
+  put("xref\n0 "+offsets.length+"\n0000000000 65535 f \n");
+  for(const n of offsets.slice(1))put(String(n).padStart(10,"0")+" 00000 n \n");
+  put("trailer\n<< /Size "+offsets.length+" /Root 1 0 R >>\nstartxref\n"+start+"\n%%EOF");
+  return new Blob(parts,{type:"application/pdf"});
+}
+
+// Map the front print onto a cylindrical surface. Keep the flat export separate.
+export function mugPreview(canvas:HTMLCanvasElement,flat:HTMLCanvasElement,angle:number){
+  canvas.width=500;canvas.height=440;
+  const ctx=canvas.getContext("2d")!;
+  ctx.fillStyle="#faf6e8";ctx.fillRect(0,0,500,440);
+  for(let x=0;x<500;x++){
+    const theta=Math.asin((x+.5)/250-1);
+    const u=.5+(theta-angle*Math.PI/180)/Math.PI;
+    if(u<0||u>=1)continue;
+    const edge=1-Math.cos(theta);
+    ctx.drawImage(flat,Math.floor(998*u),0,2,880,x,24-21*edge,1,410-15*edge);
+  }
+}
