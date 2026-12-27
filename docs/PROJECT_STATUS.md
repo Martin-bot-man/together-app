@@ -78,3 +78,17 @@ Changed package.json, scripts/dev.mjs, components/account.tsx, lib/accounts.ts a
 Session recovery 7fd8dbd and backend 4025a7a are verified. Added app/my-trips/page.tsx and lib/trips.ts. Updated components/account.tsx, app/anywhere/polls.tsx, next.config.ts and tests/account_browser.py. Sign in and follow My private trips to add or edit destinations, dates, travel mode and notes. Confirming a winner closes an open poll and creates one private group plan. The demo stays separate.
 
 111 backend tests passed. Lint, TypeScript, production build, four demo scripts and integrated Chromium account, voting and trip tests passed. Inspected 390, 768 and 1440 pixel captures and checked the local server at port 3000. No live offers or booking integration. Next implement scoped membership invitations and RSVP with explicit consent. Ballot links do not grant trip access.
+
+## Public pitch and account recovery · 27 December 2026
+
+Starting points were frontend 0b4edbd and backend 4025a7a. Run `npm run dev` in together-app with local PostgreSQL available. The launcher starts Django if needed. Open http://localhost:3000. If a previously running API stops, restart the combined launcher and select Reconnect. For a presentation without dev tools use `npm run build` then `npm run start -- -H 127.0.0.1 -p 3491` while Django is running on 8000.
+
+1. Introduce the group problem at / and use /#cities to look up Nairobi. Only request device location with consent.
+2. Follow Start planning to /register with a fresh test address and a unique password of at least 12 characters. Sign in at /account. For a repeat attempt choose Sign in instead. Registration guidance avoids confirming account membership. Local email is console-only.
+3. Create a private plan at /my-trips. Show /anywhere with sample prices, share a poll in a separate local browser context and save the winner. The seeded workspace at /demo is browser-local and separate from real accounts.
+
+Changed the root layout, landing and catch-all pages, demo navigation, account form and client, private trip destination field, city finder, assets and browser tests. No backend schema changes. The proxy returned a signed-out JSON response after restarting a stopped API. Registration reproduced a 201 followed by a generic 400 on repeat submission. This does not establish the cause of any individual report.
+
+111 Django tests passed and no migration drift. After correcting a directory type annotation and reconnecting Django, lint, type check, default production build, isolated account and voting integration, pitch_browser.py, visual_review.py and all three smoke scripts passed. Inspected desktop, tablet and mobile screenshots. Location tests simulated coordinates and denial in Chromium. Physical device accuracy remains unverified.
+
+Next prioritize a verified mail sender and end-to-end inbox test, then an approved travel data provider with freshness labels. Public access requires separate deployment approval and HTTPS. Keep illustrative prices labeled and obtain evidence before adding customer counts or endorsements.

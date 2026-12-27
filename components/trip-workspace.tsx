@@ -695,7 +695,7 @@ export default function TripWorkspace({
   }
   return (
     <>
-      <Link href="/" className="back">
+      <Link href="/demo" className="back">
         <ArrowLeft size={17} /> All trips
       </Link>
       <section className={"trip-hero " + trip.color}>

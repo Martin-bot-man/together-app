@@ -6,7 +6,7 @@ with sync_playwright() as p:
  errors=[]
  page.on("pageerror",lambda error:errors.append(str(error)))
  url=os.environ.get("GATHER_URL","http://localhost:3000")
- page.goto(url)
+ page.goto(url+"/demo")
  expect(page.locator('.shell[data-ready="true"]:visible')).to_be_visible(timeout=15000)
  expect(page.get_by_role("heading",name="Your travel plans")).to_be_visible(timeout=15000)
  page.get_by_role("button",name="I'm in").click()
@@ -65,7 +65,7 @@ with sync_playwright() as p:
  page.get_by_label("Name",exact=True).filter(visible=True).fill("Martin Test")
  page.get_by_role("button",name="Save changes").click()
  expect(page.get_by_text("Profile updated.").filter(visible=True)).to_be_visible()
- page.goto(url)
+ page.goto(url+"/demo")
  expect(page.locator('.shell[data-ready="true"]:visible')).to_be_visible(timeout=15000)
  page.get_by_role("button",name="New trip",exact=True).click()
  for label,value in [("Trip name","Test adventure"),("Destination","Nairobi"),("When?","May 2027"),("What are you planning?","A holiday")]:page.get_by_label(label,exact=True).fill(value)
@@ -77,7 +77,7 @@ with sync_playwright() as p:
  print("Desktop workflow passed; runtime errors:",errors)
  assert not errors,errors
  mobile=b.new_page(viewport={"width":390,"height":844},is_mobile=True,has_touch=True)
- mobile.goto(url)
+ mobile.goto(url+"/demo")
  expect(mobile.get_by_role("heading", name="Your travel plans")).to_be_visible(timeout=15000)
  assert mobile.evaluate("document.documentElement.scrollWidth <= window.innerWidth"),"Mobile horizontal overflow"
  mobile.locator(".bottom-nav").get_by_role("link",name="Messages").click()

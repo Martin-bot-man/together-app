@@ -15,12 +15,13 @@ type Mode = keyof typeof titles;
 type Action = Parameters<typeof submitAccount>[0];
 
 export default function Account({ route }: { route: string }) {
-  const [mode, setMode] = useState<Mode>(route === "reset-password" ? route : "login");
+  const [mode, setMode] = useState<Mode>(route === "reset-password" || route === "register" ? route : "login");
   const [user, setUser] = useState<Member | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [offline, setOffline] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [verify, setVerify] = useState(route === "verify-email");
@@ -33,7 +34,7 @@ export default function Account({ route }: { route: string }) {
       history.replaceState(history.state, "", "/account");
     }
     const link = fragment.current;
-    if (route !== "account" && (!link.get("token") || (route === "reset-password" && !link.get("uid")))) {
+    if ((route === "verify-email" || route === "reset-password") && (!link.get("token") || (route === "reset-password" && !link.get("uid")))) {
       queueMicrotask(() => {
         if (!controller.signal.aborted) {
           setMode(route === "reset-password" ? "forgot-password" : "login");
@@ -56,6 +57,9 @@ export default function Account({ route }: { route: string }) {
   }, [route, attempt]);
 
   function change(next: Mode, note = "") {
+    if (route === "register" && next !== "register") {
+      history.replaceState(history.state, "", "/account");
+    }
     setMode(next);
     setError("");
     setMessage(note);
@@ -76,9 +80,10 @@ export default function Account({ route }: { route: string }) {
         setMessage("If eligible, you’ll receive a link. Allow a minute between requests.");
       } else {
         setUser(null);
+        if (action === "logout") setEmail("");
         if (action === "reset-password") fragment.current = new URLSearchParams();
         const notices: Partial<Record<Action, string>> = {
-          register: "Account created. Sign in, then open your verification link.",
+          register: "Account created. Sign in below with your new password.",
           logout: "Signed out.",
           "forgot-password": "If your account is eligible, check your email for a reset link.",
           "reset-password": "Password changed. Sign in with your new password.",
@@ -101,6 +106,9 @@ export default function Account({ route }: { route: string }) {
       fields.uid = fragment.current.get("uid") || "";
       fields.token = fragment.current.get("token") || "";
     }
+    for (const name of ["email", "first_name", "last_name"]) {
+      if (name in fields) fields[name] = fields[name].trim();
+    }
     void run(mode, fields);
   }
 
@@ -111,7 +119,7 @@ export default function Account({ route }: { route: string }) {
       <Image src="/trips/coast.webp" alt="A dhow sailing off Diani Beach" width={1536} height={1024}
         sizes="(max-width: 720px) 100vw, 48vw" className={styles.photo} />
       <section>
-        <Link href="/" aria-label="Gather demo home"><Brand /></Link>
+        <Link href="/" aria-label="Gather home"><Brand /></Link>
         {loading ? <p role="status">Checking your session…</p> : offline ? <>
           <h1>Account service unavailable</h1>
           <p role="alert">We couldn’t connect to Gather. Your account details haven’t changed.</p>
@@ -140,10 +148,11 @@ export default function Account({ route }: { route: string }) {
                 <label>Last name<input required name="last_name" autoComplete="family-name" maxLength={150} defaultValue={user?.last_name} /></label>
               </>}
               {user ? <label>Bio<textarea name="bio" maxLength={500} defaultValue={user.bio} /></label> :
-                !reset && <label>Email<input required type="email" name="email" autoComplete="email" maxLength={254} /></label>}
+                !reset && <label>Email<input required type="email" name="email" value={email} onChange={event => setEmail(event.target.value)} autoComplete={login ? "username" : "email"} maxLength={254} /></label>}
               {!user && mode !== "forgot-password" && <label>{reset ? "New password" : "Password"}
                 <input required type="password" name={reset ? "new_password" : "password"} minLength={login ? 1 : 12} maxLength={128} autoComplete={login ? "current-password" : "new-password"} />
               </label>}
+              {(mode === "register" || reset) && <small>Use at least 12 characters. Avoid common passwords and anything similar to your name or email.</small>}
               {reset && <label>Confirm password<input required type="password" name="confirm_password" autoComplete="new-password" maxLength={128} /></label>}
               <button className="primary">{busy ? "Please wait…" : user ? "Save profile" : titles[mode]}</button>
             </form>
@@ -152,11 +161,14 @@ export default function Account({ route }: { route: string }) {
                 login ? <>
                   <button className="text-btn" onClick={() => change("register")}>Create account</button>
                   <button className="text-btn" onClick={() => change("forgot-password")}>Forgot password?</button>
+                </> : mode === "register" ? <>
+                  <button className="text-btn" onClick={() => change("login")}>Sign in instead</button>
+                  <button className="text-btn" onClick={() => change("forgot-password")}>Forgot password?</button>
                 </> : <button className="text-btn" onClick={() => change(reset ? "forgot-password" : "login")}>{reset ? "Request another link" : "Back to sign in"}</button>}
             </div>
           </fieldset>
         </>}
-        <Link className="text-btn" href="/">Return to the travel demo</Link>
+        <Link className="text-btn" href="/demo">Explore the travel demo</Link>
       </section>
     </main>
   );

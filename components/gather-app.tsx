@@ -27,7 +27,7 @@ import { Avatar, Brand, Dialog, Empty, Tabs } from "./ui";
 import TripWorkspace, { FormFields } from "./trip-workspace";
 import { type Trip, createTrip, uid, now } from "../lib/model";
 const mainNav = [
-  { label: "Home", href: "/", icon: House },
+  { label: "Home", href: "/demo", icon: House },
   { label: "Messages", href: "/messages", icon: MessageCircle },
   { label: "Notifications", href: "/notifications", icon: Bell },
   { label: "Profile", href: "/profile", icon: UserRound },
@@ -601,7 +601,7 @@ export default function GatherApp({ screen }: { screen: string[] }) {
   const count = state.notices.filter((n) => !n.read).length;
   const messages = state.threads.reduce((s, t) => s + t.unread, 0);
   function navActive(href: string) {
-    return href === "/"
+    return href === "/demo"
       ? section === "home" || section === "trips"
       : "/" + section === href;
   }

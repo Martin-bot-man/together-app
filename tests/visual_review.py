@@ -13,7 +13,7 @@ with sync_playwright() as playwright:
     for width, height in [(1440, 960), (768, 1024), (820, 1080), (390, 844), (320, 740)]:
         page = browser.new_page(viewport={"width": width, "height": height})
         for name, path in [
-            ("home", "/"), ("trip", "/trips/forest"),
+            ("home", "/demo"), ("trip", "/trips/forest"),
             ("city", "/trips/barcelona"), ("beach", "/trips/coast"),
         ]:
             page.goto(base + path)

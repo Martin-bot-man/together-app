@@ -1,0 +1,7 @@
+.finder {display:grid;gap:6px;max-width:480px}
+.finder label {display:grid;gap:6px;font-weight:600}
+.finder input,.finder button {border:1px solid #98afa6;border-radius:12px;padding:12px;background:white;min-width:0;color:var(--ink);font-size:16px}
+.finder button {display:flex;align-items:center;gap:8px;color:var(--teal-dark);font-weight:600;min-height:44px}
+.finder button:hover {background:var(--mint)}
+.credit {font-size:13px;color:var(--muted)}
+.credit a {text-decoration:underline}

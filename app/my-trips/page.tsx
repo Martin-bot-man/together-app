@@ -1,5 +1,6 @@
 "use client";
 
+import CityFinder from "../../components/city-finder";
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowLeft, Plus } from "lucide-react";
@@ -77,7 +78,7 @@ export default function PrivateTrips() {
     {editing ? <form onSubmit={submit}>
       <fieldset className="stack-form" disabled={busy}>
         <h2>{current ? "Edit trip" : "New trip"}</h2>
-        <label>Destination<input name="destination" maxLength={120} required defaultValue={current?.destination}/></label>
+        <CityFinder destination={current?.destination ?? ""}/>
         <label>Travelers<select name="mode" defaultValue={current?.mode || "solo"}>
           <option value="solo">Solo</option><option value="group">Group</option>
         </select></label>

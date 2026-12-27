@@ -6,7 +6,7 @@ with sync_playwright() as p:
     errors = []
     page.on("pageerror",lambda e:errors.append(str(e)))
     url = os.environ.get("GATHER_URL","http://localhost:3000")
-    page.goto(url)
+    page.goto(url+"/demo")
     expect(page.locator('.shell[data-ready="true"]')).to_be_visible(timeout=15000)
     page.get_by_label("Find a trip").fill("Cabins")
     expect(page.locator(".trip-card")).to_have_count(1)

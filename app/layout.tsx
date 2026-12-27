@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { GatherProvider } from "../components/store";
 import "./globals.css";
 export const metadata: Metadata = {
   title: "Gather — Good plans start together",
-  description: "Plan meaningful adventures with your favorite people.",
+  description: "Compare destinations, vote with friends and plan a trip together.",
 };
 export default function RootLayout({
   children,
@@ -13,7 +12,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <GatherProvider>{children}</GatherProvider>
+        {children}
       </body>
     </html>
   );

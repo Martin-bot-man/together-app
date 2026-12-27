@@ -11,7 +11,7 @@ with sync_playwright() as playwright:
         localStorage.setItem('gather-demo-v1', '{');
         Storage.prototype.setItem = () => { throw new DOMException('QuotaExceededError') };
     """)
-    page.goto(os.getenv("GATHER_URL", "http://localhost:3000"))
+    page.goto(os.getenv("GATHER_URL", "http://localhost:3000")+"/demo")
     expect(page.locator('.shell[data-ready="true"]')).to_be_visible()
     expect(page.get_by_text("Browser storage unavailable.", exact=False)).to_be_visible()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")

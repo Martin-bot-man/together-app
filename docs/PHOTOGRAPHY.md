@@ -9,3 +9,5 @@ The three local WebP files in public/trips were generated for Gather with OpenAI
 | coast.webp | Dhow off Diani Beach |
 
 Keep user trips on a neutral cover until the traveler chooses an image. Record source, permitted use and required credit here for future editorial assets.
+
+The welcome page uses public/trips/sailing.webp, an AI-generated illustration of friends aboard a dhow, converted to WebP. It does not depict verified customers or imply endorsement.

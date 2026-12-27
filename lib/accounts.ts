@@ -36,8 +36,16 @@ async function request(action: Action | "csrf", init: RequestInit) {
   if (!response.ok) {
     if (action === "verify-email") throw new Error("This link is invalid or expired. Check the account or request a new link.");
     if (action === "reset-password" && data.detail) throw new Error("This link is invalid or expired. Request a new link.");
+    if (data.email) throw new Error("Enter a valid email address, including the domain.");
+    if (data.first_name) throw new Error("Enter your first name.");
+    if (data.last_name) throw new Error("Enter your last name.");
+    if (data.bio) throw new Error("Keep your bio under 501 characters.");
     const problem = data.password?.[0] || data.new_password?.[0] || data.confirm_password?.[0];
-    throw new Error(typeof problem === "string" ? problem : "Check the details and try again.");
+    if (typeof problem === "string") throw new Error(problem);
+    if (action === "register") {
+      throw new Error("We couldn’t create this account. If you’ve used this email before, sign in or reset your password.");
+    }
+    throw new Error("Couldn’t save your changes. Review the form and try again.");
   }
   if (!data || typeof data !== "object") throw new Error("Unexpected response. Please try again.");
   return data;
