@@ -140,3 +140,9 @@ Tested at 320, 390, 768 and 1440 CSS pixels in Chromium. Browser regression chec
 The homepage renders CSS 3D postcards with pointer tilt, horizontal drag, arrow controls and a reduced-motion fallback. Scout runs in the browser. It preserves direct guide matches, then ranks destinations by cosine similarity to ten hand-written activity examples with inverse document frequency weights. Travel DNA orders ties and personalizes suggestions. No API keys, inference charges or prompt storage. This is English-language retrieval across five guides, with no generative chat, booking, price or availability checks. It can miss synonyms and does not understand negation reliably.
 
 The standalone browser test exercises natural-language matching, empty results, motion preferences, drag interaction and multiplayer voting. Next evaluate relevance against real anonymized examples provided voluntarily by testers before expanding the catalogue.
+
+## 100-guide discovery
+
+Discovery includes 95 new photo guides and the original five destinations. Each additional guide includes two authored activity suggestions. Scout ranks locally with keyword matching, weighted text similarity and a multi-interest bonus. Saved places and Travel DNA influence the default order. Generate my escape opens successive ranked guides. Show me more adds ten at a time. The group ballot remains the original five, with no schema change. Bookmarks use a versioned format with legacy reads.
+
+The managed beta exposed D1 and R2 without a Workers AI binding. This milestone uses offline photo preparation and prewritten text. There is no hosted LLM or live availability lookup. The account biography is not sent to the public beta. Next test the catalogue with real travel prompts and design per-round destination lists with stable versioning.

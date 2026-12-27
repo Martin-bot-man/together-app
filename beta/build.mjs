@@ -8,8 +8,13 @@ if (guides.length !== 5) throw Error("Update the worker ballot length before cha
 const files = [...guides.map(g=>g.photo),"karura.webp","coffee.webp","mosaic.webp","oldtown.webp"];
 const images = await Promise.all(files.map(async file => {
   const bytes = await readFile(new URL("../public/trips/" + file, import.meta.url));
-  return (await sharp(bytes).resize({width:1200,withoutEnlargement:true}).webp({quality:83}).toBuffer()).toString("base64");
+  return (await sharp(bytes).resize({width:1024,withoutEnlargement:true}).webp({quality:77}).toBuffer()).toString("base64");
 }));
+const escapes = await Promise.all(Array.from({length:95},async (_,i)=>{
+  const file=new URL("../public/escapes/"+i+".webp",import.meta.url);
+  return (await sharp(await readFile(file)).resize({width:320,withoutEnlargement:true}).webp({quality:53}).toBuffer()).toString("base64");
+}));
+images.push(...escapes);
 const {outputFiles} = await build({
   entryPoints:["beta/client.js"], loader:{".js":"jsx"}, bundle:true, minify:true, jsx:"automatic",
   outdir:"build", write:false, define:{"process.env.NODE_ENV":'"production"'},

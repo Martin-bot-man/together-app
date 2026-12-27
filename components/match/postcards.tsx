@@ -1,6 +1,6 @@
 import {useRef} from "react";
 import {Picture} from "./deck";
-import {names} from "./data";
+import {names} from "./catalog";
 import s from "./postcards.module.css";
 
 export default function Postcards({hosted,feature,show,move}:{

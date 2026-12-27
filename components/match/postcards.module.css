@@ -13,3 +13,4 @@
  .stage .stack .front,.stack>*{border-width:5px}
 }
 @media(prefers-reduced-motion:reduce){.stack{transform:none;transition:none}}
+.stage .front span{overflow-wrap:anywhere}

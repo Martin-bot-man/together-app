@@ -1,0 +1,1332 @@
+[
+  {
+    "name": "Watamu",
+    "country": "Kenya",
+    "place": "Watamu, Kenya",
+    "moods": "C",
+    "ideas": [
+      "Watch the tide turn on Watamu Beach.",
+      "Paddle through Mida Creek with a guide."
+    ],
+    "credit": "Alsandro",
+    "source": "https://commons.wikimedia.org/wiki/File:Watamu_Beach,_Kenya.JPG",
+    "license": "CC BY-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  {
+    "name": "Lamu",
+    "country": "Kenya",
+    "place": "Lamu, Kenya",
+    "moods": "CH",
+    "ideas": [
+      "Walk the narrow lanes of Lamu Old Town.",
+      "Watch the dhows from the waterfront."
+    ],
+    "credit": "Almaddy2022",
+    "source": "https://commons.wikimedia.org/wiki/File:Lamu_Old_Town.jpg",
+    "license": "CC BY-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "name": "Malindi",
+    "country": "Kenya",
+    "place": "Malindi, Kenya",
+    "moods": "CH",
+    "ideas": [
+      "Look out to sea from the Vasco da Gama Pillar.",
+      "Explore the ruins of Gedi on a day trip."
+    ],
+    "credit": "I, Mgiganteus",
+    "source": "https://commons.wikimedia.org/wiki/File:Pillar_of_Vasco_da_Gama.jpg",
+    "license": "CC BY-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  {
+    "name": "Kilifi",
+    "country": "Kenya",
+    "place": "Kilifi, Kenya",
+    "moods": "C",
+    "ideas": [
+      "Follow the bends of Kilifi Creek by boat.",
+      "Share a picnic at Bofa Beach."
+    ],
+    "credit": "Kirtapa",
+    "source": "https://commons.wikimedia.org/wiki/File:Kilifi_bridge.jpg",
+    "license": "CC BY-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "name": "Lake Naivasha",
+    "country": "Kenya",
+    "place": "Lake Naivasha, Kenya",
+    "moods": "N",
+    "ideas": [
+      "Look for fish eagles on a guided lake cruise.",
+      "Explore Crescent Island on foot with a guide."
+    ],
+    "credit": "undeklinable from España",
+    "source": "https://commons.wikimedia.org/wiki/File:Naivasha_lake.jpg",
+    "license": "CC BY-SA 2.0",
+    "link": "https://creativecommons.org/licenses/by-sa/2.0"
+  },
+  {
+    "name": "Lake Nakuru",
+    "country": "Kenya",
+    "place": "Lake Nakuru, Kenya",
+    "moods": "N",
+    "ideas": [
+      "Scan the lake for pelicans.",
+      "Look for rhinos on a game drive."
+    ],
+    "credit": "Bjørn Christian Tørrissen",
+    "source": "https://commons.wikimedia.org/wiki/File:Lake-Nakuru-Baboon-Hill-View.JPG",
+    "license": "CC BY-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  {
+    "name": "Amboseli",
+    "country": "Kenya",
+    "place": "Amboseli National Park, Kenya",
+    "moods": "N",
+    "ideas": [
+      "Watch for elephants below Kilimanjaro.",
+      "Pack binoculars for the wetlands."
+    ],
+    "credit": "Amoghavarsha JS amoghavarsha.com",
+    "source": "https://commons.wikimedia.org/wiki/File:Elephants_at_Amboseli_national_park_against_Mount_Kilimanjaro.jpg",
+    "license": "CC BY-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  {
+    "name": "Maasai Mara",
+    "country": "Kenya",
+    "place": "Maasai Mara, Kenya",
+    "moods": "N",
+    "ideas": [
+      "Plan a sunrise safari across the grasslands.",
+      "Look for wildlife along the Mara River."
+    ],
+    "credit": "HasselbladWhisperer",
+    "source": "https://commons.wikimedia.org/wiki/File:Masai_Mara_Giraffe.jpg",
+    "license": "CC0",
+    "link": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+  },
+  {
+    "name": "Mount Kenya",
+    "country": "Kenya",
+    "place": "Mount Kenya, Kenya",
+    "moods": "A",
+    "ideas": [
+      "Plan a guided trek through alpine moorland.",
+      "Photograph the peaks from the foothills."
+    ],
+    "credit": "Don Elvis Muraya",
+    "source": "https://commons.wikimedia.org/wiki/File:MtKenya.jpg",
+    "license": "CC BY-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "name": "Tsavo East",
+    "country": "Kenya",
+    "place": "Tsavo East National Park, Kenya",
+    "moods": "N",
+    "ideas": [
+      "Watch for elephants dusted in red soil.",
+      "Pause at the Aruba Dam viewpoint."
+    ],
+    "credit": "R. Teuchner",
+    "source": "https://commons.wikimedia.org/wiki/File:TSAVO_East_Buchuma_Gate.JPG",
+    "license": "CC BY-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  {
+    "name": "Hell's Gate",
+    "country": "Kenya",
+    "place": "Hell's Gate National Park, Kenya",
+    "moods": "A",
+    "ideas": [
+      "Cycle beneath volcanic cliffs.",
+      "Look up for raptors near Fischer’s Tower."
+    ],
+    "credit": "Ninara from Helsinki, Finland",
+    "source": "https://commons.wikimedia.org/wiki/File:Hell%27s_Gate,_Kenya.jpg",
+    "license": "CC BY 2.0",
+    "link": "https://creativecommons.org/licenses/by/2.0"
+  },
+  {
+    "name": "Lake Turkana",
+    "country": "Kenya",
+    "place": "Lake Turkana, Kenya",
+    "moods": "A",
+    "ideas": [
+      "Photograph the jade water from the shore.",
+      "Visit the prehistoric sites around Koobi Fora."
+    ],
+    "credit": "AdamPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Lake_turkana.jpg",
+    "license": "CC BY-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  {
+    "name": "Kisumu",
+    "country": "Kenya",
+    "place": "Kisumu, Kenya",
+    "moods": "F",
+    "ideas": [
+      "Try grilled tilapia beside Lake Victoria.",
+      "Visit the Kisumu Museum."
+    ],
+    "credit": "Leo Hempstone",
+    "source": "https://commons.wikimedia.org/wiki/File:Kisumu_rooftop.jpg",
+    "license": "CC0",
+    "link": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+  },
+  {
+    "name": "Nanyuki",
+    "country": "Kenya",
+    "place": "Nanyuki, Kenya",
+    "moods": "A",
+    "ideas": [
+      "Cross the equator just outside town.",
+      "Plan a day in the Mount Kenya foothills."
+    ],
+    "credit": "I, ChriKo",
+    "source": "https://commons.wikimedia.org/wiki/File:Nanyuki_main_street.jpg",
+    "license": "CC BY-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  {
+    "name": "Samburu",
+    "country": "Kenya",
+    "place": "Samburu National Reserve, Kenya",
+    "moods": "N",
+    "ideas": [
+      "Look for reticulated giraffes.",
+      "Follow the Ewaso Ng’iro on a guided drive."
+    ],
+    "credit": "ninara",
+    "source": "https://commons.wikimedia.org/wiki/File:Samburu_National_Reserve,_Kenya-26December2012.jpg",
+    "license": "CC BY 2.0",
+    "link": "https://creativecommons.org/licenses/by/2.0"
+  },
+  {
+    "name": "Mount Longonot",
+    "country": "Kenya",
+    "place": "Mount Longonot, Kenya",
+    "moods": "A",
+    "ideas": [
+      "Hike to the volcanic crater rim.",
+      "Take in views of the Rift Valley."
+    ],
+    "credit": "Hansueli Krapf This   file was uploaded  with Commonist .",
+    "source": "https://commons.wikimedia.org/wiki/File:2013-01-23_07-24-03_Kenya_Rift_Valley_-_Kijabe.jpg",
+    "license": "CC BY-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "name": "Lake Baringo",
+    "country": "Kenya",
+    "place": "Lake Baringo, Kenya",
+    "moods": "N",
+    "ideas": [
+      "Look for kingfishers on a guided boat ride.",
+      "Watch the evening light change over the islands."
+    ],
+    "credit": "User:Doron",
+    "source": "https://commons.wikimedia.org/wiki/File:LakeBaringo.jpg",
+    "license": "CC BY-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  {
+    "name": "Shimba Hills",
+    "country": "Kenya",
+    "place": "Shimba Hills National Reserve, Kenya",
+    "moods": "N",
+    "ideas": [
+      "Watch for sable antelope.",
+      "Ask a ranger about the trail to Sheldrick Falls."
+    ],
+    "credit": "AdamPG at the English-language Wikipedia",
+    "source": "https://commons.wikimedia.org/wiki/File:Elephants_at_shimba.jpg",
+    "license": "CC BY-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  {
+    "name": "Lake Bogoria",
+    "country": "Kenya",
+    "place": "Lake Bogoria, Kenya",
+    "moods": "N",
+    "ideas": [
+      "Look for flamingos along the shore.",
+      "See the hot springs from marked viewpoints."
+    ],
+    "credit": "Own work - photo made by Bob Walker in Kenya",
+    "source": "https://commons.wikimedia.org/wiki/File:LakeBogoria.jpg",
+    "license": "CC BY-SA 2.5",
+    "link": "https://creativecommons.org/licenses/by-sa/2.5"
+  },
+  {
+    "name": "Aberdare",
+    "country": "Kenya",
+    "place": "Aberdare National Park, Kenya",
+    "moods": "A",
+    "ideas": [
+      "Explore the highland forests with a guide.",
+      "Plan a stop at Karuru Falls."
+    ],
+    "credit": "GeGki",
+    "source": "https://commons.wikimedia.org/wiki/File:Lake_in_Aberdare_National_Park.jpg",
+    "license": "CC BY-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "name": "Zanzibar",
+    "country": "Tanzania",
+    "place": "Zanzibar, Tanzania",
+    "moods": "CF",
+    "ideas": [
+      "Take a spice farm tour.",
+      "Watch the sunset from Kendwa Beach."
+    ],
+    "credit": "Prof. Chen Hualin",
+    "source": "https://commons.wikimedia.org/wiki/File:A_bird%27s_view_of_the_stone_city_in_Zanzibar.jpg",
+    "license": "CC BY-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "name": "Stone Town",
+    "country": "Tanzania",
+    "place": "Stone Town, Tanzania",
+    "moods": "HF",
+    "ideas": [
+      "Look for carved wooden doors.",
+      "Taste grilled seafood at Forodhani Gardens."
+    ],
+    "credit": "Mbz1 (presumed)",
+    "source": "https://commons.wikimedia.org/wiki/File:Zanzibar_sultan_palace.jpg",
+    "license": "CC BY-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  {
+    "name": "Serengeti",
+    "country": "Tanzania",
+    "place": "Serengeti National Park, Tanzania",
+    "moods": "N",
+    "ideas": [
+      "Head out early for a grassland safari.",
+      "Look for lions near granite outcrops."
+    ],
+    "credit": "Bjørn Christian Tørrissen",
+    "source": "https://commons.wikimedia.org/wiki/File:Serengeti-Landscape-2012.JPG",
+    "license": "CC BY-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  {
+    "name": "Ngorongoro",
+    "country": "Tanzania",
+    "place": "Ngorongoro Conservation Area, Tanzania",
+    "moods": "N",
+    "ideas": [
+      "Descend into the crater with a licensed guide.",
+      "Look for zebras near the lake."
+    ],
+    "credit": "Grahampurse",
+    "source": "https://commons.wikimedia.org/wiki/File:Ngorongoro-1001-2.jpg",
+    "license": "CC BY-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "name": "Mount Kilimanjaro",
+    "country": "Tanzania",
+    "place": "Mount Kilimanjaro, Tanzania",
+    "moods": "A",
+    "ideas": [
+      "Plan a guided trek through the rainforest.",
+      "Allow time for acclimatisation on a summit route."
+    ],
+    "credit": "© Sergey Pesterev / Wikimedia Commons",
+    "source": "https://commons.wikimedia.org/wiki/File:Kilimanjaro_from_Amboseli.jpg",
+    "license": "CC BY-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "name": "Arusha",
+    "country": "Tanzania",
+    "place": "Arusha, Tanzania",
+    "moods": "F",
+    "ideas": [
+      "Try local coffee near Mount Meru.",
+      "Browse the Central Market."
+    ],
+    "credit": "Halidtz",
+    "source": "https://commons.wikimedia.org/wiki/File:Arusha_City_view.jpg",
+    "license": "CC BY-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "name": "Dar es Salaam",
+    "country": "Tanzania",
+    "place": "Dar es Salaam, Tanzania",
+    "moods": "CF",
+    "ideas": [
+      "Sample grilled fish near the waterfront.",
+      "Spend a day on the beaches of Kigamboni."
+    ],
+    "credit": "David Stanley from Nanaimo, Canada",
+    "source": "https://commons.wikimedia.org/wiki/File:St_Joseph%27s_Catholic_Cathedral_(34895613805).jpg",
+    "license": "CC BY 2.0",
+    "link": "https://creativecommons.org/licenses/by/2.0"
+  },
+  {
+    "name": "Lake Manyara",
+    "country": "Tanzania",
+    "place": "Lake Manyara National Park, Tanzania",
+    "moods": "N",
+    "ideas": [
+      "Explore the groundwater forest.",
+      "Look for birds along the lake."
+    ],
+    "credit": "Gaurav Pandit",
+    "source": "https://commons.wikimedia.org/wiki/File:Lake_Manyara_Wildlife.jpg",
+    "license": "CC BY-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  {
+    "name": "Tarangire",
+    "country": "Tanzania",
+    "place": "Tarangire National Park, Tanzania",
+    "moods": "N",
+    "ideas": [
+      "Photograph the baobabs.",
+      "Look for elephants along the Tarangire River."
+    ],
+    "credit": "xorge",
+    "source": "https://commons.wikimedia.org/wiki/File:Tarangine_(62).jpg",
+    "license": "CC BY-SA 2.0",
+    "link": "https://creativecommons.org/licenses/by-sa/2.0"
+  },
+  {
+    "name": "Mafia Island",
+    "country": "Tanzania",
+    "place": "Mafia Island, Tanzania",
+    "moods": "C",
+    "ideas": [
+      "Plan a guided snorkel in Chole Bay.",
+      "Explore the island’s mangroves by boat."
+    ],
+    "credit": "Nina R from Africa",
+    "source": "https://commons.wikimedia.org/wiki/File:Mafia_Island_(51554991378).jpg",
+    "license": "CC BY 2.0",
+    "link": "https://creativecommons.org/licenses/by/2.0"
+  },
+  {
+    "name": "Kampala",
+    "country": "Uganda",
+    "place": "Kampala, Uganda",
+    "moods": "HF",
+    "ideas": [
+      "Tour the Kasubi Tombs.",
+      "Try a freshly made rolex in town."
+    ],
+    "credit": "Chapelle musa",
+    "source": "https://commons.wikimedia.org/wiki/File:Urban_Rising,_KAMPALA,_Uganda.jpg",
+    "license": "CC BY-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "name": "Jinja",
+    "country": "Uganda",
+    "place": "Jinja, Uganda, Uganda",
+    "moods": "A",
+    "ideas": [
+      "Watch the Nile from a riverfront café.",
+      "Book a guided rafting excursion."
+    ],
+    "credit": "Ilona1001",
+    "source": "https://commons.wikimedia.org/wiki/File:Uganda_Jinja_Streetview.JPG",
+    "license": "CC BY-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  {
+    "name": "Bwindi",
+    "country": "Uganda",
+    "place": "Bwindi Impenetrable National Park, Uganda",
+    "moods": "N",
+    "ideas": [
+      "Plan a permitted gorilla trek.",
+      "Walk a forest trail with a guide."
+    ],
+    "credit": "tajai from malaysia",
+    "source": "https://commons.wikimedia.org/wiki/File:Bwindi_mountains.jpg",
+    "license": "CC BY 2.0",
+    "link": "https://creativecommons.org/licenses/by/2.0"
+  },
+  {
+    "name": "Lake Bunyonyi",
+    "country": "Uganda",
+    "place": "Lake Bunyonyi, Uganda",
+    "moods": "N",
+    "ideas": [
+      "Paddle between islands with a local guide.",
+      "Watch the sunrise over terraced hills."
+    ],
+    "credit": "Carine06 from UK",
+    "source": "https://commons.wikimedia.org/wiki/File:Lake_Bunyonyi_(8146148093).jpg",
+    "license": "CC BY-SA 2.0",
+    "link": "https://creativecommons.org/licenses/by-sa/2.0"
+  },
+  {
+    "name": "Kigali",
+    "country": "Rwanda",
+    "place": "Kigali, Rwanda",
+    "moods": "HF",
+    "ideas": [
+      "Visit the Kigali Genocide Memorial.",
+      "Explore the stalls at Kimironko Market."
+    ],
+    "credit": "Emmanuelkwizera",
+    "source": "https://commons.wikimedia.org/wiki/File:High_Angle_View_Of_Kigali_City_Street_on_November_29,_2018._Emmanuel_Kwizera.jpg",
+    "license": "CC BY-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "name": "Lake Kivu",
+    "country": "Rwanda",
+    "place": "Lake Kivu, Rwanda",
+    "moods": "A",
+    "ideas": [
+      "Take a boat trip from Kibuye.",
+      "Walk a section of the Congo Nile Trail."
+    ],
+    "credit": "Steve Evans from Citizen of the World",
+    "source": "https://commons.wikimedia.org/wiki/File:Lake_Kivu,_boats.jpg",
+    "license": "CC BY 2.0",
+    "link": "https://creativecommons.org/licenses/by/2.0"
+  },
+  {
+    "name": "Volcanoes NP",
+    "country": "Rwanda",
+    "place": "Volcanoes National Park, Rwanda",
+    "moods": "N",
+    "ideas": [
+      "Arrange a permitted mountain gorilla trek.",
+      "Ask about guided golden monkey walks."
+    ],
+    "credit": "Volcanoes National Park",
+    "source": "https://commons.wikimedia.org/wiki/File:Volcanoes_National_Park_Banner_Image.gif",
+    "license": "CC BY-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "name": "Addis Ababa",
+    "country": "Ethiopia",
+    "place": "Addis Ababa, Ethiopia",
+    "moods": "HF",
+    "ideas": [
+      "Share injera and stews.",
+      "Visit the National Museum of Ethiopia."
+    ],
+    "credit": "Abshewaga",
+    "source": "https://commons.wikimedia.org/wiki/File:Addis_in_night.jpg",
+    "license": "CC BY-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "name": "Lalibela",
+    "country": "Ethiopia",
+    "place": "Lalibela, Ethiopia",
+    "moods": "H",
+    "ideas": [
+      "Visit the rock-hewn churches with a guide.",
+      "Look for the cross-shaped Church of Saint George."
+    ],
+    "credit": "Sailko",
+    "source": "https://commons.wikimedia.org/wiki/File:Lalibela,_san_giorgio,_esterno_24.jpg",
+    "license": "CC BY 3.0",
+    "link": "https://creativecommons.org/licenses/by/3.0"
+  },
+  {
+    "name": "Simien Mountains",
+    "country": "Ethiopia",
+    "place": "Simien Mountains, Ethiopia",
+    "moods": "A",
+    "ideas": [
+      "Trek along the escarpment with a guide.",
+      "Watch for geladas in the grassland."
+    ],
+    "credit": "Florian Fell",
+    "source": "https://commons.wikimedia.org/wiki/File:Bwahit,_view_onto_Kidis_Yared_4453m.JPG",
+    "license": "CC BY-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  {
+    "name": "Cape Town",
+    "country": "South Africa",
+    "place": "Cape Town, South Africa",
+    "moods": "CA",
+    "ideas": [
+      "Ride up Table Mountain in clear weather.",
+      "Walk the promenade at Sea Point."
+    ],
+    "credit": "Der Berzerker from Washington, DC, USA",
+    "source": "https://commons.wikimedia.org/wiki/File:Camps_bay_(53460319478)_(cropped).jpg",
+    "license": "CC BY-SA 2.0",
+    "link": "https://creativecommons.org/licenses/by-sa/2.0"
+  },
+  {
+    "name": "Johannesburg",
+    "country": "South Africa",
+    "place": "Johannesburg, South Africa",
+    "moods": "H",
+    "ideas": [
+      "Visit the Apartheid Museum.",
+      "Explore the street art in Maboneng."
+    ],
+    "credit": "Mark Hillary",
+    "source": "https://commons.wikimedia.org/wiki/File:Johannesburg_skyline_2017.jpg",
+    "license": "CC BY 2.0",
+    "link": "https://creativecommons.org/licenses/by/2.0"
+  },
+  {
+    "name": "Durban",
+    "country": "South Africa",
+    "place": "Durban, South Africa",
+    "moods": "CF",
+    "ideas": [
+      "Walk the Golden Mile.",
+      "Try a Durban bunny chow."
+    ],
+    "credit": "Dennis Sylvester Hurd",
+    "source": "https://commons.wikimedia.org/wiki/File:Durban_from_the_Balcony_(Dennis_Sylvester_Hurd)_1.jpg",
+    "license": "CC BY 2.0",
+    "link": "https://creativecommons.org/licenses/by/2.0"
+  },
+  {
+    "name": "Kruger",
+    "country": "South Africa",
+    "place": "Kruger National Park, South Africa",
+    "moods": "N",
+    "ideas": [
+      "Plan an early game drive.",
+      "Look for hippos from designated overlooks."
+    ],
+    "credit": "Nithin bolar k",
+    "source": "https://commons.wikimedia.org/wiki/File:Kruger_Zebra.JPG",
+    "license": "CC BY-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  {
+    "name": "Victoria Falls",
+    "country": "Zambia & Zimbabwe",
+    "place": "Victoria Falls, Zambia & Zimbabwe",
+    "moods": "A",
+    "ideas": [
+      "Follow the rainforest viewpoints.",
+      "Watch spray rise over the Zambezi."
+    ],
+    "credit": "Diego Delso",
+    "source": "https://commons.wikimedia.org/wiki/File:Cataratas_Victoria,_Zambia-Zimbabue,_2018-07-27,_DD_04.jpg",
+    "license": "CC BY-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "name": "Chobe",
+    "country": "Botswana",
+    "place": "Chobe National Park, Botswana",
+    "moods": "N",
+    "ideas": [
+      "Watch elephants along the Chobe River.",
+      "Join a sunset wildlife cruise."
+    ],
+    "credit": "Gorgo",
+    "source": "https://commons.wikimedia.org/wiki/File:Gnus_zebras_chobe_national_park.jpg",
+    "license": "Public domain",
+    "link": "https://commons.wikimedia.org/wiki/File:Gnus_zebras_chobe_national_park.jpg"
+  },
+  {
+    "name": "Okavango Delta",
+    "country": "Botswana",
+    "place": "Okavango Delta, Botswana",
+    "moods": "N",
+    "ideas": [
+      "Explore reed-lined channels by mokoro.",
+      "Look for herons and water lilies."
+    ],
+    "credit": "Joachim Huber",
+    "source": "https://commons.wikimedia.org/wiki/File:Okavango_Delta,_Botswana1.jpg",
+    "license": "CC BY-SA 2.0",
+    "link": "https://creativecommons.org/licenses/by-sa/2.0"
+  },
+  {
+    "name": "Sossusvlei",
+    "country": "Namibia",
+    "place": "Sossusvlei, Namibia",
+    "moods": "A",
+    "ideas": [
+      "Climb a dune in the cool morning.",
+      "Photograph the camel thorn trees of Deadvlei."
+    ],
+    "credit": "image taken by NASA",
+    "source": "https://commons.wikimedia.org/wiki/File:Sossusvlei_LandSat7.jpg",
+    "license": "Public domain",
+    "link": "https://commons.wikimedia.org/wiki/File:Sossusvlei_LandSat7.jpg"
+  },
+  {
+    "name": "Swakopmund",
+    "country": "Namibia",
+    "place": "Swakopmund, Namibia",
+    "moods": "CA",
+    "ideas": [
+      "Walk the Atlantic waterfront.",
+      "Take a guided tour of the coastal dunes."
+    ],
+    "credit": "Olga Ernst",
+    "source": "https://commons.wikimedia.org/wiki/File:Mole,_Jetty_and_Lighthouse_Swakopmund,_Namibia.jpg",
+    "license": "CC BY-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "name": "Bazaruto Archipelago",
+    "country": "Mozambique",
+    "place": "Bazaruto Archipelago, Mozambique",
+    "moods": "C",
+    "ideas": [
+      "Explore the islands on a guided dhow trip.",
+      "Plan a reef snorkel with a local operator."
+    ],
+    "credit": "FrogsLegs71",
+    "source": "https://commons.wikimedia.org/wiki/File:A_boat_on_Bazaruto_Island_Mozambique.jpg",
+    "license": "CC BY-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  {
+    "name": "Mauritius",
+    "country": "Mauritius",
+    "place": "Mauritius, Mauritius",
+    "moods": "CA",
+    "ideas": [
+      "Hike in Black River Gorges.",
+      "Watch the sunset at Flic en Flac."
+    ],
+    "credit": "Adamina",
+    "source": "https://commons.wikimedia.org/wiki/File:Black_River_Gorges_National_Park,_Mauritius.jpg",
+    "license": "CC BY 2.0",
+    "link": "https://creativecommons.org/licenses/by/2.0"
+  },
+  {
+    "name": "Seychelles",
+    "country": "Seychelles",
+    "place": "Seychelles, Seychelles",
+    "moods": "C",
+    "ideas": [
+      "Explore the granite coves of La Digue.",
+      "Swim at Anse Lazio in calm conditions."
+    ],
+    "credit": "Svein-Magne Tunli - tunliweb.no",
+    "source": "https://commons.wikimedia.org/wiki/File:Anse_Lazio_beach_Praslin_Seychelles.jpg",
+    "license": "CC BY-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "name": "Nosy Be",
+    "country": "Madagascar",
+    "place": "Nosy Be, Madagascar",
+    "moods": "CN",
+    "ideas": [
+      "Visit Lokobe Reserve with a guide.",
+      "Watch the boats at sunset on the west coast."
+    ],
+    "credit": "Fox-Talbot at English Wikipedia",
+    "source": "https://commons.wikimedia.org/wiki/File:Black_Lemurs.JPG",
+    "license": "Public domain",
+    "link": "https://commons.wikimedia.org/wiki/File:Black_Lemurs.JPG"
+  },
+  {
+    "name": "Réunion",
+    "country": "France",
+    "place": "Réunion, France",
+    "moods": "A",
+    "ideas": [
+      "Explore the mountain town of Cilaos.",
+      "Plan a hike near Piton de la Fournaise."
+    ],
+    "credit": "PKRU3867",
+    "source": "https://commons.wikimedia.org/wiki/File:Grand_Anse_Beach_Reunion_Island.jpg",
+    "license": "CC BY-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "name": "Accra",
+    "country": "Ghana",
+    "place": "Accra, Ghana",
+    "moods": "HF",
+    "ideas": [
+      "Browse art at the Artists Alliance Gallery.",
+      "Try waakye for breakfast."
+    ],
+    "credit": "Amoat7",
+    "source": "https://commons.wikimedia.org/wiki/File:Acca.jpg",
+    "license": "CC BY-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "name": "Cape Coast",
+    "country": "Ghana",
+    "place": "Cape Coast, Ghana",
+    "moods": "CH",
+    "ideas": [
+      "Tour Cape Coast Castle with a guide.",
+      "Walk along the Atlantic shore."
+    ],
+    "credit": "Own work",
+    "source": "https://commons.wikimedia.org/wiki/File:Cape_Coast_Montage.jpg",
+    "license": "CC BY-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  {
+    "name": "Dakar",
+    "country": "Senegal",
+    "place": "Dakar, Senegal",
+    "moods": "HF",
+    "ideas": [
+      "Visit the Museum of Black Civilisations.",
+      "Try thieboudienne near the coast."
+    ],
+    "credit": "mostroneddo",
+    "source": "https://commons.wikimedia.org/wiki/File:Dakar-Ind%C3%A9pendance.jpg",
+    "license": "CC BY 2.0",
+    "link": "https://creativecommons.org/licenses/by/2.0"
+  },
+  {
+    "name": "Lagos",
+    "country": "Nigeria",
+    "place": "Lagos, Nigeria",
+    "moods": "HF",
+    "ideas": [
+      "Explore Nike Art Gallery.",
+      "Share suya with friends."
+    ],
+    "credit": "FrankvEck",
+    "source": "https://commons.wikimedia.org/wiki/File:Lagos-centre-from-executive-lounge-Continental-hotel-2026-IMG_7970.jpg",
+    "license": "CC BY-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "name": "Marrakesh",
+    "country": "Morocco",
+    "place": "Marrakesh, Morocco",
+    "moods": "HF",
+    "ideas": [
+      "Browse the souks off Jemaa el-Fnaa.",
+      "Share a tagine in the medina."
+    ],
+    "credit": "Holger Uwe Schmitt",
+    "source": "https://commons.wikimedia.org/wiki/File:%22Ein_lebendiger_Ort,_der_von_Touristen_und_Einheimischen_gleicherma%C3%9Fen_gesch%C3%A4tzt_wird%22._08.jpg",
+    "license": "CC BY-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "name": "Chefchaouen",
+    "country": "Morocco",
+    "place": "Chefchaouen, Morocco",
+    "moods": "H",
+    "ideas": [
+      "Walk the blue lanes of the medina.",
+      "Look out over the rooftops from the hills."
+    ],
+    "credit": "Badr Rachadi",
+    "source": "https://commons.wikimedia.org/wiki/File:Chefchaouen-the-blue-city-of-morocco-with-palm-trees-and-the-mountain-view-in-the-backrgound.jpg",
+    "license": "CC BY-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "name": "Fez",
+    "country": "Morocco",
+    "place": "Fez, Morocco, Morocco",
+    "moods": "H",
+    "ideas": [
+      "Enter the medina through Bab Bou Jeloud.",
+      "Seek out traditional ceramic workshops."
+    ],
+    "credit": "Timothy A. Gonsalves",
+    "source": "https://commons.wikimedia.org/wiki/File:Bab_Bou_Jeloud_Frame_Minaret_Fes_Nov25_A7CR_09127-8_HDR3.jpg",
+    "license": "CC BY-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "name": "Cairo",
+    "country": "Egypt",
+    "place": "Cairo, Egypt",
+    "moods": "H",
+    "ideas": [
+      "Explore the Egyptian Museum.",
+      "Walk the lanes of Islamic Cairo."
+    ],
+    "credit": "Wael El Sisi",
+    "source": "https://commons.wikimedia.org/wiki/File:Cairo_From_Tower_(cropped).jpg",
+    "license": "CC BY-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  {
+    "name": "Luxor",
+    "country": "Egypt",
+    "place": "Luxor, Egypt",
+    "moods": "H",
+    "ideas": [
+      "Explore the columns of Karnak.",
+      "Cross the Nile for the Valley of the Kings."
+    ],
+    "credit": "Roland Unger",
+    "source": "https://commons.wikimedia.org/wiki/File:LuxorHotelsIbnWalidSt.jpg",
+    "license": "CC BY-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  {
+    "name": "Aswan",
+    "country": "Egypt",
+    "place": "Aswan, Egypt",
+    "moods": "H",
+    "ideas": [
+      "Visit Philae Temple by boat.",
+      "Take a felucca ride on the Nile."
+    ],
+    "credit": "© Vyacheslav Argenberg",
+    "source": "https://commons.wikimedia.org/wiki/File:Panoramic_view_of_Aswan,_Egypt.jpg",
+    "license": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0"
+  },
+  {
+    "name": "Tunis",
+    "country": "Tunisia",
+    "place": "Tunis, Tunisia",
+    "moods": "HF",
+    "ideas": [
+      "Explore the medina on foot.",
+      "Stop for mint tea in a courtyard café."
+    ],
+    "credit": "Dacoslett",
+    "source": "https://commons.wikimedia.org/wiki/File:TunisAveHabibBourguiba.jpg",
+    "license": "CC0",
+    "link": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+  },
+  {
+    "name": "Istanbul",
+    "country": "Türkiye",
+    "place": "Istanbul, Türkiye",
+    "moods": "HF",
+    "ideas": [
+      "Take a ferry across the Bosphorus.",
+      "Sample street food in Kadıköy."
+    ],
+    "credit": "Hunanuk",
+    "source": "https://commons.wikimedia.org/wiki/File:Historical_peninsula_and_modern_skyline_of_Istanbul.jpg",
+    "license": "CC0",
+    "link": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+  },
+  {
+    "name": "Dubai",
+    "country": "UAE",
+    "place": "Dubai, UAE",
+    "moods": "H",
+    "ideas": [
+      "Cross Dubai Creek by abra.",
+      "Explore the lanes of Al Fahidi."
+    ],
+    "credit": "Norlando Pobre",
+    "source": "https://commons.wikimedia.org/wiki/File:Dubai_Marina_Skyline.jpg",
+    "license": "CC BY 2.0",
+    "link": "https://creativecommons.org/licenses/by/2.0"
+  },
+  {
+    "name": "Muscat",
+    "country": "Oman",
+    "place": "Muscat, Oman",
+    "moods": "CH",
+    "ideas": [
+      "Walk the Mutrah Corniche.",
+      "Browse the stalls of Mutrah Souq."
+    ],
+    "credit": "Tristan",
+    "source": "https://commons.wikimedia.org/wiki/File:Al_Alam_Palace.jpg",
+    "license": "CC BY 2.0",
+    "link": "https://creativecommons.org/licenses/by/2.0"
+  },
+  {
+    "name": "Petra",
+    "country": "Jordan",
+    "place": "Petra, Jordan",
+    "moods": "AH",
+    "ideas": [
+      "Walk the Siq to the Treasury.",
+      "Allow time for the climb to the Monastery."
+    ],
+    "credit": "Azurfrog",
+    "source": "https://commons.wikimedia.org/wiki/File:Al_Deir_Petra.JPG",
+    "license": "CC BY-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  {
+    "name": "Maldives",
+    "country": "Maldives",
+    "place": "Maldives, Maldives",
+    "moods": "C",
+    "ideas": [
+      "Explore a lagoon with a local snorkel guide.",
+      "Plan a sunset cruise between islands."
+    ],
+    "credit": "Gzzz",
+    "source": "https://commons.wikimedia.org/wiki/File:Bathala_(Maldives)_8.JPG",
+    "license": "CC BY-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "name": "Bali",
+    "country": "Indonesia",
+    "place": "Bali, Indonesia",
+    "moods": "CH",
+    "ideas": [
+      "Visit the water temple at Lake Bratan.",
+      "Explore the rice terraces near Ubud."
+    ],
+    "credit": "© CEphoto, Uwe Aranas",
+    "source": "https://commons.wikimedia.org/wiki/File:Bratan_Bali_Indonesia_Balinese-family-after-Puja-01.jpg",
+    "license": "CC BY-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  {
+    "name": "Bangkok",
+    "country": "Thailand",
+    "place": "Bangkok, Thailand",
+    "moods": "HF",
+    "ideas": [
+      "Visit Wat Pho.",
+      "Taste street food in Chinatown."
+    ],
+    "credit": "Ninara from Helsinki, Finland",
+    "source": "https://commons.wikimedia.org/wiki/File:4Y1A1159_Bangkok_(33536795515).jpg",
+    "license": "CC BY 2.0",
+    "link": "https://creativecommons.org/licenses/by/2.0"
+  },
+  {
+    "name": "Chiang Mai",
+    "country": "Thailand",
+    "place": "Chiang Mai, Thailand",
+    "moods": "HF",
+    "ideas": [
+      "Explore the temples of the old city.",
+      "Try a bowl of khao soi."
+    ],
+    "credit": "Nawit science",
+    "source": "https://commons.wikimedia.org/wiki/File:0020-%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%AA%E0%B8%B4%E0%B8%87%E0%B8%AB%E0%B9%8C%E0%B8%A7%E0%B8%A3%E0%B8%A1%E0%B8%AB%E0%B8%B2%E0%B8%A7%E0%B8%B4%E0%B8%AB%E0%B8%B2%E0%B8%A3.jpg",
+    "license": "CC BY-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "name": "Phuket Island",
+    "country": "Thailand",
+    "place": "Phuket Island, Thailand",
+    "moods": "C",
+    "ideas": [
+      "Walk the streets of Phuket Old Town.",
+      "Spend an afternoon on Kata Beach."
+    ],
+    "credit": "Bennypc",
+    "source": "https://commons.wikimedia.org/wiki/File:Phuket_Aerial.jpg",
+    "license": "CC BY-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "name": "Singapore",
+    "country": "Singapore",
+    "place": "Singapore, Singapore",
+    "moods": "HF",
+    "ideas": [
+      "Walk around Marina Bay.",
+      "Sample hawker dishes at Maxwell Food Centre."
+    ],
+    "credit": "Ray in Manila",
+    "source": "https://commons.wikimedia.org/wiki/File:Marina_Bay,_Financial_District_and_Singapore_River_(35622190292).jpg",
+    "license": "CC BY 2.0",
+    "link": "https://creativecommons.org/licenses/by/2.0"
+  },
+  {
+    "name": "Kuala Lumpur",
+    "country": "Malaysia",
+    "place": "Kuala Lumpur, Malaysia",
+    "moods": "F",
+    "ideas": [
+      "Explore the stalls of Jalan Alor.",
+      "Watch the skyline from KLCC Park."
+    ],
+    "credit": "Renek78",
+    "source": "https://commons.wikimedia.org/wiki/File:Bukit_Bintang_Junction_in_2023.jpg",
+    "license": "CC0",
+    "link": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+  },
+  {
+    "name": "Kyoto",
+    "country": "Japan",
+    "place": "Kyoto, Japan",
+    "moods": "H",
+    "ideas": [
+      "Walk the paths of Fushimi Inari.",
+      "Visit Kiyomizu-dera early in the day."
+    ],
+    "credit": "Martin Falbisoner",
+    "source": "https://commons.wikimedia.org/wiki/File:Kiyomizu-dera,_Kyoto,_November_2016_-02.jpg",
+    "license": "CC BY-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "name": "Tokyo",
+    "country": "Japan",
+    "place": "Tokyo, Japan",
+    "moods": "HF",
+    "ideas": [
+      "Browse the food stalls around Tsukiji.",
+      "Explore the side streets of Yanaka."
+    ],
+    "credit": "Morio",
+    "source": "https://commons.wikimedia.org/wiki/File:Skyscrapers_of_Shinjuku_2009_January.jpg",
+    "license": "CC BY-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  {
+    "name": "Seoul",
+    "country": "South Korea",
+    "place": "Seoul, South Korea",
+    "moods": "HF",
+    "ideas": [
+      "Tour Gyeongbokgung Palace.",
+      "Try market snacks at Gwangjang."
+    ],
+    "credit": "Eunmi Park",
+    "source": "https://commons.wikimedia.org/wiki/File:%EC%A4%91%ED%99%94%EC%A0%84%EC%9D%98_%EB%82%AE.jpg",
+    "license": "CC BY-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "name": "Ha Long Bay",
+    "country": "Vietnam",
+    "place": "Ha Long Bay, Vietnam",
+    "moods": "CA",
+    "ideas": [
+      "Cruise past limestone towers.",
+      "Kayak with a guide in sheltered waters."
+    ],
+    "credit": "Taewangkorea",
+    "source": "https://commons.wikimedia.org/wiki/File:Ha_Long_Bay_in_2019.jpg",
+    "license": "CC BY-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "name": "Lisbon",
+    "country": "Portugal",
+    "place": "Lisbon, Portugal",
+    "moods": "HF",
+    "ideas": [
+      "Walk the hills of Alfama.",
+      "Try a custard tart in Belém."
+    ],
+    "credit": "Deensel",
+    "source": "https://commons.wikimedia.org/wiki/File:Lisbon_(36831596786)_(cropped).jpg",
+    "license": "CC BY 2.0",
+    "link": "https://creativecommons.org/licenses/by/2.0"
+  },
+  {
+    "name": "Paris",
+    "country": "France",
+    "place": "Paris, France",
+    "moods": "HF",
+    "ideas": [
+      "Spend a morning at the Musée d’Orsay.",
+      "Visit a bakery on a walk along the Seine."
+    ],
+    "credit": "Yann Caradec from Paris, France",
+    "source": "https://commons.wikimedia.org/wiki/File:La_Tour_Eiffel_vue_de_la_Tour_Saint-Jacques,_Paris_ao%C3%BBt_2014_(2).jpg",
+    "license": "CC BY-SA 2.0",
+    "link": "https://creativecommons.org/licenses/by-sa/2.0"
+  },
+  {
+    "name": "Rome",
+    "country": "Italy",
+    "place": "Rome, Italy",
+    "moods": "HF",
+    "ideas": [
+      "Explore the Roman Forum.",
+      "Share a plate of pasta in Testaccio."
+    ],
+    "credit": "© Anil Öztas",
+    "source": "https://commons.wikimedia.org/wiki/File:Rom_(IT),_Kolosseum_--_2024_--_0610.jpg",
+    "license": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0"
+  },
+  {
+    "name": "Athens",
+    "country": "Greece",
+    "place": "Athens, Greece",
+    "moods": "H",
+    "ideas": [
+      "Climb to the Acropolis.",
+      "Walk the lanes of Plaka."
+    ],
+    "credit": "Andrew Parlette",
+    "source": "https://commons.wikimedia.org/wiki/File:Athens_Acropolis_at_Daybreak.jpg",
+    "license": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0"
+  },
+  {
+    "name": "Santorini",
+    "country": "Greece",
+    "place": "Santorini, Greece",
+    "moods": "C",
+    "ideas": [
+      "Walk through Oia.",
+      "Watch the caldera change colour at dusk."
+    ],
+    "credit": "Κλέαρχος Π. Καπούτσης",
+    "source": "https://commons.wikimedia.org/wiki/File:Firostefani.jpg",
+    "license": "Attribution",
+    "link": "https://commons.wikimedia.org/wiki/File:Firostefani.jpg"
+  },
+  {
+    "name": "Amsterdam",
+    "country": "Netherlands",
+    "place": "Amsterdam, Netherlands",
+    "moods": "H",
+    "ideas": [
+      "Follow the canals through the Jordaan.",
+      "Explore the Rijksmuseum."
+    ],
+    "credit": "Andrés Barrios",
+    "source": "https://commons.wikimedia.org/wiki/File:Imagen_de_los_canales_conc%C3%A9ntricos_en_%C3%81msterdam.png",
+    "license": "CC BY-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "name": "Vienna",
+    "country": "Austria",
+    "place": "Vienna, Austria",
+    "moods": "HF",
+    "ideas": [
+      "Visit the Belvedere.",
+      "Pause for cake at a traditional coffeehouse."
+    ],
+    "credit": "Kasa Fue",
+    "source": "https://commons.wikimedia.org/wiki/File:Palais_Schwarzenberg_Wien_Sept_2020_1.jpg",
+    "license": "CC BY-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "name": "Prague",
+    "country": "Czechia",
+    "place": "Prague, Czechia",
+    "moods": "H",
+    "ideas": [
+      "Cross Charles Bridge early.",
+      "Explore the courtyards of Prague Castle."
+    ],
+    "credit": "Moyan Brenn from Italy",
+    "source": "https://commons.wikimedia.org/wiki/File:Prague_(6365119737).jpg",
+    "license": "CC BY 2.0",
+    "link": "https://creativecommons.org/licenses/by/2.0"
+  },
+  {
+    "name": "London",
+    "country": "United Kingdom",
+    "place": "London, United Kingdom",
+    "moods": "HF",
+    "ideas": [
+      "Browse Borough Market.",
+      "Follow the Thames along the South Bank."
+    ],
+    "credit": "Ilya Grigorik",
+    "source": "https://commons.wikimedia.org/wiki/File:London_Skyline_(125508655).jpeg",
+    "license": "CC BY-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  {
+    "name": "Reykjavík",
+    "country": "Iceland",
+    "place": "Reykjavík, Iceland",
+    "moods": "A",
+    "ideas": [
+      "Walk the waterfront to the Sun Voyager.",
+      "Plan a day trip along the Golden Circle."
+    ],
+    "credit": "Olga Ernst",
+    "source": "https://commons.wikimedia.org/wiki/File:Reykjav%C3%ADk,_view_from_Hallgr%C3%ADmskirkja_(2).jpg",
+    "license": "CC BY-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "name": "New York City",
+    "country": "United States",
+    "place": "New York City, United States",
+    "moods": "HF",
+    "ideas": [
+      "Walk the High Line.",
+      "Explore the food stalls of Queens."
+    ],
+    "credit": "Dllu",
+    "source": "https://commons.wikimedia.org/wiki/File:View_of_Empire_State_Building_from_Rockefeller_Center_New_York_City_dllu_(cropped).jpg",
+    "license": "CC BY-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "name": "Rio de Janeiro",
+    "country": "Brazil",
+    "place": "Rio de Janeiro, Brazil",
+    "moods": "CA",
+    "ideas": [
+      "Watch the waves at Ipanema.",
+      "Take the cable car up Sugarloaf Mountain."
+    ],
+    "credit": "Rafael Rabello de Barros",
+    "source": "https://commons.wikimedia.org/wiki/File:Cidade_Maravilhosa.jpg",
+    "license": "CC BY-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  {
+    "name": "Cusco",
+    "country": "Peru",
+    "place": "Cusco, Peru",
+    "moods": "H",
+    "ideas": [
+      "Explore the stone streets of San Blas.",
+      "Allow time to adjust to the altitude."
+    ],
+    "credit": "tomscoffin",
+    "source": "https://commons.wikimedia.org/wiki/File:Vista_Calle_Suecia.jpg",
+    "license": "CC BY 2.0",
+    "link": "https://creativecommons.org/licenses/by/2.0"
+  },
+  {
+    "name": "Sydney",
+    "country": "Australia",
+    "place": "Sydney, Australia",
+    "moods": "C",
+    "ideas": [
+      "Take the ferry to Manly.",
+      "Walk the harbour from Circular Quay."
+    ],
+    "credit": "Benh LIEU SONG ( Flickr )",
+    "source": "https://commons.wikimedia.org/wiki/File:Sydney_Opera_House_and_Harbour_Bridge_Dusk_(2)_2019-06-21.jpg",
+    "license": "CC BY-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "name": "Vancouver",
+    "country": "Canada",
+    "place": "Vancouver, Canada",
+    "moods": "A",
+    "ideas": [
+      "Cycle the Stanley Park seawall.",
+      "Explore trails on the North Shore."
+    ],
+    "credit": "Quintin Soloviev",
+    "source": "https://commons.wikimedia.org/wiki/File:Skyline_of_Vancouver,_Canada.jpg",
+    "license": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0"
+  }
+]

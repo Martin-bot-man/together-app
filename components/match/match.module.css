@@ -257,3 +257,14 @@
 .miss p,.miss button{margin:10px auto}
 .miss button{text-decoration:underline}
 @media(max-width:800px){.miss{top:55px;right:10%;width:80%}}
+.page .collection{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;margin:0 0 14px;color:var(--muted);font-size:14px}
+.page .collection button,.page .more{border-radius:32px;background:var(--pale);color:var(--ink);padding:10px 16px}
+.page .more{margin:24px auto}
+.page .gallery b,.page .front span{overflow-wrap:anywhere}
+.page .credit{font-size:13px;overflow-wrap:anywhere}
+.page .credit a{display:inline;font-size:inherit;text-decoration:underline;padding:0}
+@media(max-width:610px){.page .gallery b{font-size:21px}.page .collection button{font-size:13px;padding:10px}.page .collection{gap:8px}}
+@media(max-width:610px){
+ .filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .filters button{padding-inline:2px}
+}

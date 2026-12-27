@@ -1,6 +1,7 @@
 import {useState, useEffect, useRef} from "react";
 import {Bookmark,Heart,Images,RotateCcw,Star,X} from "lucide-react";
 import {guides} from "../../lib/guides";
+import {names as destinations} from "./catalog";
 import {names,tags,photo,type Choice,type Game} from "./data";
 import s from "./match.module.css";
 
@@ -13,7 +14,7 @@ export function Picture({hosted,index,second=false}:{hosted:boolean;index:number
 type Props={hosted:boolean; index:number; saved:boolean; toggle:()=>void};
 export function Save({index,saved,toggle}:Omit<Props,"hosted">){
   return <button className={s.bookmark} aria-pressed={saved} onClick={toggle}
-    aria-label={(saved?"Unsave ":"Save ")+names[index]}><Bookmark fill={saved?"currentColor":"none"}/></button>;
+    aria-label={(saved?"Unsave ":"Save ")+destinations[index]}><Bookmark fill={saved?"currentColor":"none"}/></button>;
 }
 
 export function Deck({hosted,busy,saved,toggle,show,submit,blocked}:{

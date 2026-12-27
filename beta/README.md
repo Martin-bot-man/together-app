@@ -18,9 +18,9 @@ Open http://127.0.0.1:3286. Start a round and copy the invitation into a differe
 - `client.js` mounts the shared React interface in `components/match`. `page.html` provides the shell.
 - `server.mjs` handles the HTTP API and expects a D1 binding named DB. `preview.mjs` implements the subset it uses locally.
 - `drizzle/0000_rounds.sql` defines the initial schema. Keep existing migrations unchanged.
-- `build.mjs` uses the shared five destinations, match CSS and photos. Keep card order stable across active rounds. Photo credits are in the game footer and [photography notes](../docs/PHOTOGRAPHY.md).
+- `build.mjs` uses the fixed five-card deck and the separate discovery catalogue of 100 guides. Keep card order stable across active rounds. Photo credits are in the game footer and [photography notes](../docs/PHOTOGRAPHY.md).
 
-Restart the preview after edits. Run `npm run beta:build` to generate the standalone Worker at `build/trip-match.mjs`. The source reproduces Sites revision `56dd6b4`. The Sites deployment is managed separately. GitHub pushes do not publish to the live database or change the public site.
+Restart the preview after edits. Run `npm run beta:build` to generate the standalone Worker at `build/trip-match.mjs`. The source reproduces Sites revision `333a8b1`. The Sites deployment is managed separately. GitHub pushes do not publish to the live database or change the public site.
 
 Keep invitation links, visitor IDs, databases and credentials out of commits and bug reports.
 

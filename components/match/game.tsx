@@ -4,16 +4,16 @@ import {useEffect,useRef,useState} from "react";
 import Postcards from "./postcards";
 import {recommend} from "./scout";
 import {Sparkles,ArrowRight,ChevronLeft,ChevronRight,Bookmark,Compass,Copy,Fingerprint,MapPin,Layers,Share2,Users,X,Trophy,Check,Sun,Moon} from "lucide-react";
-import {guides} from "../../lib/guides";
+import {guides,names,tags,ids,labels,moods as codes,countries,credits,readSaved} from "./catalog";
 import {failure} from "../../lib/anywhere";
-import {type Action,type Choice,type State,play,storage,names,tags} from "./data";
+import {type Action,type Choice,type State,play,storage} from "./data";
 import {Quiz,profile} from "./quiz";
 import {Deck,Picture,Reveal,Save} from "./deck";
 import {Postcard} from "./postcard";
 import s from "./match.module.css";
 
 type Overlay="quiz"|"saved"|"detail"|"postcard"|"challenges"|"explore";
-const all=names.map((_,i)=>i);
+const all=ids.slice(0,5);
 const tasks=[
   ["Know your style","Finish the Travel DNA quiz."],
   ["Dream list","Save three destinations."],
@@ -40,6 +40,8 @@ export default function Match({hosted,home=false}:{hosted:boolean;home?:boolean}
   const [state,setState]=useState<State>();
   const [query,setQuery]=useState("");
   const [mood,setMood]=useState("All");
+  const [limit,setLimit]=useState(10);
+  const [offset,setOffset]=useState(0);
   const [scene,setScene]=useState(0);
 
   const [seats,setSeats]=useState(3);
@@ -59,16 +61,31 @@ export default function Match({hosted,home=false}:{hosted:boolean;home?:boolean}
   const invite=useRef("");
   const game=state&&"host" in state?state:null;
   const dna=profile(answers);
-  const order=dna?.order||all;
-  const moods:Record<string,number[]>={All:all,Coast:[0,4],Nature:[1,2],Food:[0,3,4],Culture:[1,3,4]};
+  const favorites=[...saved,...(dna?.order.slice(0,2)||[])];
+  const affinity=(i:number)=>favorites.reduce((score,j)=>score+Number([...codes[i]].some(m=>codes[j].includes(m))),0);
+  const highlights=[5,11,56,63,81]; // Watamu, Amboseli, Seychelles, Marrakesh, Kyoto
+  const ranked=[...highlights,...ids.slice(5).filter(i=>!highlights.includes(i))].sort((a,b)=>affinity(b)-affinity(a));
+  const order=[...(dna?.order||all).flatMap((id,i)=>[id,ranked[i]]),...ranked.slice(5)];
+  const moods:Record<string,number[]>={All:order};
+  for(const [code,label] of Object.entries(labels))moods[label]=order.filter(i=>codes[i].includes(code));
   const prompts=["Quiet beach","City wildlife","Hiking & coffee","Art & tapas","Swahili food"];
-  const suggested=dna?order.slice(0,3):[0,2,3];
-  const places=recommend(query,order.filter(i=>moods[mood].includes(i)));
-  const reel=query.trim()||mood!=="All"||dna?places:[0,2,3,4,1];
+  const suggested=dna?dna.order.slice(0,3):[0,2,3];
+  const results=recommend(query,moods[mood]);
+  const places=results.slice(offset).concat(results.slice(0,offset));
+  function generate(){
+    if(results.length<2)return;
+    const count=results.length;
+    const next=(offset+1)%count;
+    setOffset(next);
+    open("detail",results[next]);
+    setLimit(10);setScene(0);
+  }
+
+  const reel=query.trim()||mood!=="All"||dna||offset?places:[0,2,3,4,1,...ranked];
   const feature=reel.length?reel[scene%reel.length]:0;
   const move=(by:number)=>setScene(n=>(n+by+reel.length)%(reel.length||1));
   function ask(value:string){
-    setScene(0);setQuery(value);setMood("All");
+    setOffset(0);setLimit(10);setScene(0);setQuery(value);setMood("All");
   }
   const won=[!!dna,saved.length>=3,badges.includes("g"),badges.includes("w")];
   const root=hosted||home?"/":"/match";
@@ -78,7 +95,7 @@ export default function Match({hosted,home=false}:{hosted:boolean;home?:boolean}
   }
   function toggle(i:number){
     const list=saved.includes(i)?saved.filter(n=>n!==i):[...saved,i];
-    setSaved(list);save("saved",list.join(""));
+    setSaved(list);save("saved","v2:"+list.join(","));
   }
   useEffect(()=>{
     if(overlay)dialog.current?.showModal();else dialog.current?.close();
@@ -99,7 +116,7 @@ export default function Match({hosted,home=false}:{hosted:boolean;home?:boolean}
     });
     queueMicrotask(()=>{
       if(!live)return;
-      setSaved(all.filter(n=>storage.read("match-saved")?.includes(String(n))));
+      setSaved(readSaved(storage.read("match-saved")));
       setAnswers(storage.read("match-dna")||"");
       setDark(storage.read("match-theme")==="night");
       setBadges(storage.read("match-badges")||"");
@@ -171,13 +188,13 @@ export default function Match({hosted,home=false}:{hosted:boolean;home?:boolean}
     {!game ? <>
       <section className={s.hero}>
         {reel.length?<Postcards hosted={hosted} feature={feature} show={()=>open("detail",feature)} move={move}/>:<div className={s.miss}>
-          <Compass/><p>Scout couldn’t match that to our five guides.</p>
+          <Compass/><p>Scout couldn’t match that to our 100 guides.</p>
           <button onClick={()=>ask("")}>Show all places</button>
         </div>}
         <div className={s.pitch}>
-          <small>Group travel · 5 featured places</small>
+          <small>Group travel · 100 destinations</small>
           <h1>The group chat<br/>deserves <em>a trip.</em></h1>
-          <p>Scout matches your mood to five guides. Vote privately with friends.</p>
+          <p>Tell Scout what you love. Explore 100 places, from Watamu to Kyoto.</p>
           <form role="search" className={s.search} onSubmit={event=>{
             event.preventDefault();
             if(query.trim()&&places.length===1)open("detail",places[0]);
@@ -196,7 +213,7 @@ export default function Match({hosted,home=false}:{hosted:boolean;home?:boolean}
         </div>
         {!!reel.length&&<div className={s.scenes}>
           <button disabled={reel.length<2} aria-label="Previous destination" onClick={()=>move(-1)}><ChevronLeft/></button>
-          <button aria-live="polite" onClick={()=>open("detail",feature)}>{names[feature]} · {feature===3?"Spain":"Kenya"}</button>
+          <button aria-live="polite" onClick={()=>open("detail",feature)}>{names[feature]} · {countries[feature]}</button>
           <button disabled={reel.length<2} aria-label="Next destination" onClick={()=>move(1)}><ChevronRight/></button>
         </div>}
       </section>
@@ -204,9 +221,14 @@ export default function Match({hosted,home=false}:{hosted:boolean;home?:boolean}
         <div className={s.row}><h2>{dna?"For the "+dna.title:"What’s your kind of escape?"}</h2>
           <button onClick={()=>open("quiz")}><Fingerprint/> {dna?"My Travel DNA":"Find my Travel DNA"}</button></div>
         <div className={s.filters}>{Object.keys(moods).map(label=>
-          <button key={label} aria-pressed={label===mood&&!query} onClick={()=>{setScene(0);setQuery("");setMood(label)}}>{label}</button>)}</div>
+          <button key={label} aria-pressed={label===mood&&!query} onClick={()=>{setOffset(0);setLimit(10);setScene(0);setQuery("");setMood(label)}}>{label}</button>)}</div>
         {query&&<p aria-live="polite">{places.length?"Scout’s pick · "+names[places[0]]+" — "+guides[places[0]].title:"No featured places found."} <button onClick={()=>ask("")}>Clear search</button></p>}
-        {gallery(places)}
+        <div className={s.collection}>
+          <span aria-live="polite">{places.length} {places.length===1?"place":"places"}{!query&&favorites.length?" · Inspired by your picks":""}</span>
+          {places.length>1&&<button onClick={generate}><Sparkles/> Generate my escape</button>}
+        </div>
+        {gallery(places.slice(0,limit))}
+        {limit<places.length&&<button className={s.more} onClick={()=>setLimit(limit+10)}>Show me more · {places.length-limit} left</button>}
       </section>
       <section className={s.play} tabIndex={-1} id="play">
         <Picture hosted={hosted} index={4}/>
@@ -249,9 +271,9 @@ export default function Match({hosted,home=false}:{hosted:boolean;home?:boolean}
     <footer>
       {home?<a href="#cities">Explore the city directory ↓</a>:<span>Gather · Trip Match</span>}
       <details><summary>Privacy & photo credits</summary>
-        <p>Scout ranks five guides in your browser. Searches aren’t sent to an AI service. It cannot check live prices.</p>
+        <p>Scout ranks 100 guides in your browser. Searches aren’t sent to an AI service. It cannot check live prices.</p>
         <p>Saved places, quiz answers and badges stay on this browser. Shared rounds store player identifiers and choices. Access expires in 48 hours. End a round to clear the votes. Only share invites with your group.</p>
-        <p>Nairobi skyline by <a href="https://commons.wikimedia.org/wiki/File:Nairobi_skyline_from_Gem_Hotel.jpg" target="_blank" rel="noreferrer">Daniel Case</a>, cropped under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>. Other scenes are AI illustrations.</p>
+        <p>Nairobi skyline by <a href="https://commons.wikimedia.org/wiki/File:Nairobi_skyline_from_Gem_Hotel.jpg" target="_blank" rel="noreferrer">Daniel Case</a>, cropped under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>. The other original Trip Match scenes are AI illustrations. Open the additional guides for individual Wikimedia Commons credits.</p>
       </details>
     </footer>
     <dialog ref={dialog} aria-label="Trip Match details" onCancel={()=>setOverlay(undefined)}
@@ -269,13 +291,15 @@ export default function Match({hosted,home=false}:{hosted:boolean;home?:boolean}
             {won[i]?<Check aria-label="Earned"/>:<Trophy/>}<div><b>{title}</b><p>{task}</p></div>
           </div>)}</div>}
         {overlay==="detail"&&<>
+          {index>=5?<div className={s.imageSwitch}><Picture hosted={hosted} index={index}/></div>:
           <button className={s.imageSwitch} aria-label="Next photo" onClick={()=>setSecond(!second)}>
             <Picture hosted={hosted} index={index} second={second}/><span>Photo {second?2:1} / 2</span>
-          </button>
-          <div className={s.pad}><small>{tags[index].join(" · ")}</small><h2>{names[index]}</h2>
+          </button>}
+          <div className={s.pad}><small>{countries[index]} · {tags[index].join(" · ")}</small><h2>{names[index]}</h2>
             {guides[index].ideas.map(x=><p key={x}>{x}</p>)}
             <div className={s.actions}><button className={s.primary} onClick={()=>toggle(index)}><Bookmark/>{saved.includes(index)?"Unsave":"Save place"}</button>
               <a href={"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(guides[index].place)} target="_blank" rel="noreferrer">View map</a></div>
+            {index>=5&&<p className={s.credit}>Photo by <a target="_blank" rel="noreferrer" href={credits[index-5].source}>{credits[index-5].credit}</a> · resized and cropped · <a href={credits[index-5].link} target="_blank" rel="noreferrer">{credits[index-5].license}</a></p>}
           </div></>}
       </div>
     </dialog>
