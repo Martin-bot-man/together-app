@@ -37,7 +37,7 @@ function Invite({hosted,token}:{hosted:boolean;token:string}){
   </div>;
 }
 
-export default function Match({hosted,home=false}:{hosted:boolean;home?:boolean}){
+export default function Match({hosted,home=false,children}:{hosted:boolean;home?:boolean;children?:React.ReactNode}){
   const [state,setState]=useState<State>();
   const [studio,setStudio]=useState(false);
   const [spot,setSpot]=useState(56);
@@ -175,9 +175,9 @@ export default function Match({hosted,home=false}:{hosted:boolean;home?:boolean}
   const Container=home?"section":"main";
   return <><Container className={s.page} data-dark={dark}>
    <div className={s.shell}>
-    <header>
+    <header className={s.mast}>
       <a className={s.brand} href="/"><Compass/>gather.</a>
-      <nav aria-label="Trip Match">
+      <nav aria-label="Gather">
         <button onClick={()=>{setOverlay(undefined);(document.getElementById("play")||document.body).scrollIntoView()}}><Layers/> Match</button>
         <button onClick={()=>open("explore")}><MapPin/> Explore</button>
         <button onClick={()=>open("quiz")}><Fingerprint/> Travel DNA</button>
@@ -250,7 +250,7 @@ export default function Match({hosted,home=false}:{hosted:boolean;home?:boolean}
           </div>
           <small><BookOpen/> Gather Memories</small>
           <h2>Beyond the camera roll.</h2>
-          <p>Make a photobook, mug, towel or mat with your trip photos. Preview and download your designs.</p>
+          <p>Make a photo calendar, book, mug, towel or mat with your trip photos. Preview and download your designs.</p>
           <button onClick={()=>setStudio(true)}>Create a keepsake <ArrowRight/></button>
         </article>
       </section>
@@ -258,9 +258,9 @@ export default function Match({hosted,home=false}:{hosted:boolean;home?:boolean}
         <Picture hosted={hosted} index={4}/>
         <div>
           <small>Trip Match · 2–8 players</small>
-          <h2>One crew. Where to?</h2>
-          <p>Share a link. Everyone swipes on the same five places. Reveal your best matches after the last vote.</p>
-          {home?<div className={s.actions}><a className={s.primary} href="/match">Play Trip Match</a><a href="/register">Start planning</a></div>:<>
+          <h2>Where will your crew go?</h2>
+          <p>Send a link, swipe in private and reveal the places you all love.</p>
+          {home?<div className={s.actions}><a className={s.primary} href="/match">Play Trip Match <ArrowRight/></a><a href="/register">Start planning</a></div>:<>
           <div className={s.launch}>
             {state&&"member" in state&&state.member ? <>
               <label><Users/><select aria-label="Players including you" value={seats} onChange={e=>setSeats(+e.target.value)}>
@@ -292,8 +292,9 @@ export default function Match({hosted,home=false}:{hosted:boolean;home?:boolean}
         <button disabled={busy} onClick={()=>act("read")}>Refresh results</button>
        </div>}
     </div>}
+    {!game&&children}
     <footer>
-      {home?<a href="#cities">Explore the city directory ↓</a>:<span>Gather · Trip Match</span>}
+      {home?<a href="#cities">Find a city ↑</a>:<span>Gather · Trip Match</span>}
       {!game&&<button onClick={()=>open("challenges")}><Trophy/> Badges</button>}
       <details><summary>Privacy & photo credits</summary>
         <p>Memories processes your images in this tab. Closing the studio discards the project. Checkout is simulated.</p>

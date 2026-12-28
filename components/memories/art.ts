@@ -1,4 +1,5 @@
-export const products=["Photobook","Mug","Towel","Mat"] as const;
+export const months=["January","February","March","April","May","June","July","August","September","October","November","December"];
+export const products=["Photobook","Calendar","Mug","Towel","Mat"] as const;
 export type Product=typeof products[number];
 export type Frame={image:HTMLImageElement; caption:string; zoom:number; x:number; y:number};
 export function frame(image:HTMLImageElement):Frame{
@@ -27,17 +28,39 @@ export async function localPhoto(file:File){
   }finally{URL.revokeObjectURL(url)}
 }
 
-export function artwork(c:HTMLCanvasElement,item:Frame,product:Product,text:string,color:string){
+export function artwork(c:HTMLCanvasElement,item:Frame,product:Product,text:string,color:string,year=2027,month=0){
   const {image,zoom,x,y}=item;
-  const [w,h]={Photobook:[1000,1200],Mug:[1000,880],Towel:[800,1440],Mat:[1440,900]}[product];
+  const [w,h]={Photobook:[1000,1200],Calendar:[1000,1200],Mug:[1000,880],Towel:[800,1440],Mat:[1440,900]}[product];
   c.width=w;c.height=h;
   const ctx=c.getContext("2d")!;
   ctx.fillStyle=color;ctx.fillRect(0,0,w,h);
   const pad=product==="Mug"?0:Math.round(w*.04);
-  const cw=w-2*pad,ch=h-pad*2-(text?Math.round(h*.14):0);
+  const cw=w-2*pad,ch=product==="Calendar"?495:h-pad*2-(text?Math.round(h*.14):0);
   const scale=Math.max(cw/image.naturalWidth,ch/image.naturalHeight)*zoom;
   const sw=cw/scale,sh=ch/scale;
   ctx.drawImage(image,(image.naturalWidth-sw)*x/100,(image.naturalHeight-sh)*y/100,sw,sh,pad,pad,cw,ch);
+  if(product==="Calendar"){
+    ctx.fillStyle="#fffcf3";
+    ctx.fillRect(0,575,w,h-575);
+    ctx.fillStyle=color;
+    ctx.font="58px Georgia";
+    ctx.fillText(months[month]+" "+year,52,651);
+    ctx.font="italic 32px Georgia";
+    ctx.textAlign="right";
+    ctx.fillText(text,948,648,355);
+    ctx.textAlign="center";ctx.font="bold 24px Arial";
+    ["MON","TUE","WED","THU","FRI","SAT","SUN"].forEach((day,i)=>ctx.fillText(day,107+131*i,725));
+    ctx.fillRect(52,748,896,2);
+    const offset=(new Date(Date.UTC(year,month,1)).getUTCDay()+6)%7;
+    const days=new Date(Date.UTC(year,month+1,0)).getUTCDate();
+    ctx.font="36px Georgia";
+    for(let day=1;day<=days;day++){
+      const cell=offset+day-1;
+      ctx.fillStyle=cell%7<5?color:"#a54529";
+      ctx.fillText(String(day),107+131*(cell%7),803+69*Math.floor(cell/7));
+    }
+    return;
+  }
   ctx.fillStyle="#fffdf3";ctx.font="italic "+Math.min(w*.09,h*.085)+"px Georgia";
   ctx.textAlign="center";ctx.textBaseline="middle";
   if(text)ctx.fillText(text,w/2,(pad+ch+h)/2,w*.9);
@@ -47,7 +70,7 @@ export function jpeg(c:HTMLCanvasElement){
 }
 
 // A raster-only PDF. User text is painted into each JPEG, never parsed as PDF syntax.
-export async function book(frames:Frame[],title:string,color:string){
+export async function book(frames:Frame[],title:string,color:string,year?:number){
   const parts:BlobPart[]=[];
   const offsets=[0];
   let size=0;
@@ -62,7 +85,8 @@ export async function book(frames:Frame[],title:string,color:string){
   object(2);put("<< /Type /Pages /Count "+frames.length+" /Kids ["+frames.map((_,i)=>(3+i*3)+" 0 R").join(" ")+"] >>\nendobj\n");
   const canvas=document.createElement("canvas");
   for(const [i,item] of frames.entries()){
-    artwork(canvas,item,"Photobook",i===0?title:item.caption,color);
+    if(year)artwork(canvas,item,"Calendar",title,color,year,i);
+    else artwork(canvas,item,"Photobook",i===0?title:item.caption,color);
     const data=await jpeg(canvas);
     const id=3+i*3;
     object(id);

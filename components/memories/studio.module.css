@@ -66,3 +66,18 @@
  .object{max-width:calc(min(435px,max(275px,45vh)) * .8)}
  .object[data-product=Towel]{max-width:calc(min(435px,max(275px,45vh)) * .54)}
 }
+.dates{display:flex;justify-content:center;gap:8px;margin:12px 0}
+.object[data-product=Calendar]:after{background:repeating-linear-gradient(90deg,transparent 0 6px,#ddd 6px 8px);height:9px;top:-3px}
+.object[data-product=Calendar] canvas{box-shadow:0 3px ivory,0 4px #ccc,0 7px white,6px 16px 23px #44271644}
+@media(max-width:720px){.object[data-product=Calendar]{width:169px}}
+.products{display:grid;grid-template-columns:repeat(5,auto);gap:5px}
+.studio .products button{padding-inline:5px;font-size:13px}
+@media(max-width:900px){
+ .products{grid-template-columns:repeat(6,1fr)}
+ .products button{grid-column:span 2}
+ .products button:nth-child(-n+2){grid-column:span 3}
+}
+@media(max-width:720px){
+ .stage:has([data-product=Calendar]){height:260px}
+ .object[data-product=Calendar]{width:204px}
+}

@@ -1,14 +1,14 @@
 /* eslint-disable @next/next/no-img-element -- Thumbnails are locally decoded user images. */
 import {useEffect,useRef,useState} from "react";
 import {ArrowLeft,ArrowRight,Download,ImagePlus,ShoppingBag,X} from "lucide-react";
-import {artwork,book,frame,jpeg,localPhoto,mugPreview,products,type Frame,type Product} from "./art";
+import {artwork,book,months,frame,jpeg,localPhoto,mugPreview,products,type Frame,type Product} from "./art";
 import s from "./studio.module.css";
 
 type Draft={product:Product;title:string;data:Blob;thumbnail:string};
 function download(data:Blob,product:Product){
   const a=document.createElement("a");
   a.href=URL.createObjectURL(data);
-  a.download="Gather-"+product+(product==="Photobook"?".pdf":".jpg");
+  a.download="Gather-"+product+(product==="Photobook"||product==="Calendar"?".pdf":".jpg");
   a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 }
@@ -19,7 +19,17 @@ export default function Studio({sample,close}:{sample:string;close:()=>void}){
   const [product,setProduct]=useState<Product>("Photobook");
   const [items,setItems]=useState<Frame[]>([]);
   const [example,setExample]=useState<Frame>();
-  const [index,setIndex]=useState(0);
+  const [selected,setIndex]=useState(0);
+  const [month,setMonth]=useState(0);
+  const [year,setYear]=useState(()=>new Date().getFullYear()+1);
+  const [assigned,setAssigned]=useState<Record<number,HTMLImageElement>>({});
+  const calendar=product==="Calendar";
+  const pages=months.map((_,m)=>items.find(item=>item.image===assigned[m])||items[m%items.length]);
+  const index=calendar&&items.length?items.indexOf(pages[month]):selected;
+  function remove(){
+    setAssigned(Object.fromEntries(Object.entries(assigned).filter(([,image])=>image!==items[index].image)));
+    setItems(items.filter((_,i)=>i!==index));setIndex(Math.max(0,index-1));
+  }
   const [title,setTitle]=useState("Our getaway");
   const [color,setColor]=useState("#104f48");
   const [turn,setTurn]=useState(-12);
@@ -44,8 +54,8 @@ export default function Studio({sample,close}:{sample:string;close:()=>void}){
       const flat=document.createElement("canvas");
       artwork(flat,current,product,label,color);
       mugPreview(canvas.current,flat,turn);
-    }else artwork(canvas.current,current,product,label,color);
-  },[product,current,label,color,view,turn]);
+    }else artwork(canvas.current,current,product,label,color,year,month);
+  },[product,current,label,color,view,turn,year,month]);
   function leave(){
     if(busy)return;
     if((items.length||cart.length)&&!confirm("Discard this project and demo bag? Download your designs first to keep them."))return;
@@ -77,9 +87,9 @@ export default function Studio({sample,close}:{sample:string;close:()=>void}){
     try{
       const thumbnail=canvas.current.toDataURL("image/jpeg",.55);
       const flat=document.createElement("canvas");
-      artwork(flat,items[index],product,title,color);
-      const data=isBook?await book(items,title,color):await jpeg(flat);
-      if(bag){setCart([...cart,{product,title,thumbnail,data}]);setView("bag")}
+      if(!isBook&&!calendar)artwork(flat,items[index],product,title,color);
+      const data=calendar?await book(pages,title,color,year):isBook?await book(items,title,color):await jpeg(flat);
+      if(bag){setCart([...cart,{product,title:calendar?title+" · "+year:title,thumbnail,data}]);setView("bag")}
       else download(data,product);
     }catch{setNote("Couldn’t export this design. Try fewer photos.")}
     finally{setBusy(false)}
@@ -93,25 +103,32 @@ export default function Studio({sample,close}:{sample:string;close:()=>void}){
     {view==="edit"?<fieldset disabled={busy} className={s.grid}>
       <div className={s.visual}>
         <div className={s.stage}>
-          <div className={s.object} data-product={product} style={{transform:"rotateX("+(product==="Mat"?38:0)+"deg) rotateY("+(product==="Mug"?0:turn)+"deg)"}}>
-            <canvas key={product+"-"+index} aria-label={product+" preview" + (items.length?"":" with sample photo")} ref={canvas}/>
+          <div className={s.object} data-product={product} style={{transform:"rotateX("+(product==="Mat"?38:0)+"deg) rotateY("+(product==="Mug"||calendar?0:turn)+"deg)"}}>
+            <canvas key={product+"-"+index+"-"+month} aria-label={(calendar?months[month]+" "+year+" ":"")+product+" preview" + (items.length?"":" with sample photo")} ref={canvas}/>
           </div>
         </div>
-        <label className={s.turn}>Rotate preview<input type="range" min="-55" max="55" value={turn} onChange={e=>setTurn(+e.target.value)}/></label>
+        {calendar?<div className={s.dates}>
+          <select aria-label="Preview month" value={month} onChange={e=>setMonth(+e.target.value)}>
+            {months.map((name,m)=><option value={m} key={name}>{name}</option>)}
+          </select>
+          <select aria-label="Calendar year" value={year} onChange={e=>setYear(+e.target.value)}>
+            {Array.from({length:21},(_,i)=>new Date().getFullYear()-5+i).map(y=><option key={y}>{y}</option>)}
+          </select>
+        </div>:<label className={s.turn}>Rotate preview<input type="range" min="-55" max="55" value={turn} onChange={e=>setTurn(+e.target.value)}/></label>}
         {items.length>0?<div className={s.strip}>{items.map((f,i)=>
-          <button key={i} aria-label={"Select photo "+(i+1)} aria-pressed={i===index} onClick={()=>setIndex(i)}><img src={f.image.src} alt=""/></button>)}</div>:<p>Sample design · Add a trip photo to begin.</p>}
+          <button key={i} aria-label={"Select photo "+(i+1)} aria-pressed={i===index} onClick={()=>calendar?setAssigned({...assigned,[month]:f.image}):setIndex(i)}><img src={f.image.src} alt=""/></button>)}</div>:<p>Sample design · Add a trip photo to begin.</p>}
       </div>
       <div className={s.controls}>
         <h2>Make it yours.</h2>
-        <div className={s.row}>{products.map(p=><button key={p} aria-pressed={p===product} onClick={()=>{setProduct(p);setNote("")}}>{p}</button>)}</div>
-        <p>{isBook?"The first photo is the cover. Each following photo gets its own page.":"A photo print using the selected picture. Download the flat design as a JPEG."}</p>
+        <div className={s.products}>{products.map(p=><button key={p} aria-pressed={p===product} onClick={()=>{setProduct(p);setNote("")}}>{p}</button>)}</div>
+        <p>{calendar?"Pick a month, then tap its photo below the preview. Unassigned months cycle through your photos. Export all 12 months as a PDF.":isBook?"The first photo is the cover. Each following photo gets its own page.":"A photo print using the selected picture. Download the flat design as a JPEG."}</p>
         <input ref={input} type="file" hidden multiple accept="image/jpeg,image/png,image/webp" aria-label="Trip photos" onChange={e=>{void add(Array.from(e.target.files||[]));e.target.value=""}}/>
         <button className={s.add} disabled={items.length>=12} onClick={()=>input.current?.click()}><ImagePlus/> Add photos</button>
         <p>Private to this tab. Closing the studio or reloading clears your work. Up to 12 photos, 12 MB each.</p>
         {items.length>0&&<div className={s.row}>
           <button disabled={!index} onClick={()=>shift(-1)}><ArrowLeft/> Earlier</button>
           <button disabled={index===items.length-1} onClick={()=>shift(1)}>Later <ArrowRight/></button>
-          <button onClick={()=>{setItems(items.filter((_,i)=>i!==index));setIndex(Math.max(0,index-1))}}>Remove</button>
+          <button onClick={remove}>Remove</button>
         </div>}
         <label>{caption?"Page caption":"Trip title"}<input type="text" maxLength={52} value={label} onChange={e=>caption?update({caption:e.target.value}):setTitle(e.target.value)}/></label>
         <label>Frame colour<select value={color} onChange={e=>setColor(e.target.value)}><option value="#104f48">Deep teal</option><option value="#943f32">Terracotta</option><option value="#2f3347">Midnight</option></select></label>
@@ -119,7 +136,7 @@ export default function Studio({sample,close}:{sample:string;close:()=>void}){
           {(["zoom","x","y"] as const).map(k=><label key={k}>{k==="zoom"?"Zoom":k==="x"?"Horizontal":"Vertical"}<input type="range" min={k==="zoom"?1:0} max={k==="zoom"?3:100} step={k==="zoom" ? 0.05 : 1} value={current[k]} onChange={e=>update({[k]:+e.target.value})}/></label>)}
         </details>}
         <div className={s.row}>
-          <button disabled={!items.length} onClick={()=>exportDesign(false)}><Download/> {isBook?"PDF":"JPEG"}</button>
+          <button disabled={!items.length} onClick={()=>exportDesign(false)}><Download/> {isBook||calendar?"PDF":"JPEG"}</button>
           <button className={s.primary} disabled={!items.length||cart.length>=8} onClick={()=>exportDesign(true)}>Add to demo bag</button>
         </div>
         <p role="status">{busy?"Preparing your design…":note||"Preview only. No payments, printing or shipping."}</p>

@@ -156,3 +156,11 @@ The studio uses browser memory, Canvas and CSS perspective. Add up to 12 JPEG, P
 Demo bag items are export snapshots, so removing an editor photo does not remove its bag snapshot. Remove each item or close the studio to discard them. Nothing is uploaded or persisted by Gather. Users retain their original files and any downloaded designs. Closing or reloading loses the current project. No purchases, payment details, printer integrations or fulfilment are enabled.
 
 Run tests/memories_browser.py with the beta preview running. The test uses only project artwork. It checks image validation, editing, downloads, screen widths and absence of HTTP requests while designing. Inspect the generated test book with pdfinfo. Test shared albums, persistence and actual ordering separately if later authorized.
+
+## Pinned navigation and photo calendars
+
+The main homepage puts City Finder and the planning shortcuts before the footer. Both interfaces keep the header pinned, with scroll margins for keyboard focus. The desktop Trip Match buttons size to content.
+
+Memories now exports a Monday-first January–December calendar as a 12-page PDF. The preview and export share the same UTC date calculations. Select a year and month and tap a thumbnail to assign it. Unassigned months reuse the photo list in order. Crop settings follow the source photo. All work remains in tab memory and the demo bag is simulated.
+
+Run tests/scroll_calendar.py against a running preview with BETA_URL set to its origin. It checks header position down the page, responsive controls, photo assignment and the PDF page count. The 2028 sample covers leap day and a six-row October.
