@@ -18,6 +18,7 @@ with sync_playwright() as p:
         start.locator("../..").screenshot(path=f"/tmp/memory-home-{width}.png")
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
         start.click()
+        page.get_by_role("button",name="Classic studio").click()
         editor = page.get_by_role("dialog", name="Gather Memories")
         def click(name):
             editor.get_by_role("button", name=name, exact=True).click()
@@ -72,6 +73,7 @@ with sync_playwright() as p:
         assert not requests,requests
         page.reload()
         start.click()
+        page.get_by_role("button",name="Classic studio").click()
         click("Restore draft")
         expect(editor.get_by_role("status")).to_contain_text("Draft restored")
         expect(editor.get_by_label("Trip title")).to_have_value("Diani in December")

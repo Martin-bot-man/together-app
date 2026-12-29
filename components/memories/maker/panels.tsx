@@ -1,0 +1,156 @@
+/* eslint-disable @next/next/no-img-element -- Locally decoded uploads and bundled artwork. */
+import {useRef} from "react";
+import {AlignCenter,AlignLeft,AlignRight,BookOpen,CalendarDays,Check,CloudCheck,Coffee,Eye,Grid2X2,ImagePlus,Images,Layers,PaintBucket,Pencil,Redo2,ShoppingBag,ShoppingCart,Sparkles,Sticker,Type,Undo2,UploadCloud,X} from "lucide-react";
+import {fonts,productIds,products,slot,tools,type Page} from "./model";
+import {useMaker} from "./project";
+
+export function TopBar({close}:{close:()=>void}){
+  const m=useMaker();
+  const count=m.project.cart.reduce((sum,c)=>sum+c.quantity,0);
+  return <header className="mm-bar flex items-center">
+    <button aria-label="Close studio" onClick={close}><X/></button>
+    <strong className="mm-brand">gather<span>.</span><small>MemoryMaker</small></strong>
+    <label className="mm-title flex items-center min-w-0">
+      <input aria-label="Project title" value={m.project.title} maxLength={60} placeholder="Untitled project"
+        onChange={e=>m.edit({title:e.target.value},"title")}/><Pencil size={14}/>
+    </label>
+    <div className="flex items-center mm-history">
+      <button aria-label="Undo" title="Undo" disabled={!m.canUndo} onClick={()=>m.history()}><Undo2/></button>
+      <button aria-label="Redo" title="Redo" disabled={!m.canRedo} onClick={()=>m.history(true)}><Redo2/></button>
+    </div>
+    <span className="mm-save flex items-center"><CloudCheck size={17}/>{m.saved}</span>
+    <button className="mm-outline" aria-label="Preview" onClick={()=>{m.setInline(false);m.setModal("preview")}}><Eye/><span>Preview</span></button>
+    <button className="mm-action" onClick={m.addCart}>Add to cart</button>
+    <button className="mm-bag relative" aria-label={"Cart, "+count+" items"} onClick={()=>m.setModal("cart")}><ShoppingCart/><b>{count}</b></button>
+  </header>;
+}
+
+export function ProductSwitcher(){
+  const m=useMaker();
+  return <nav className="mm-products flex items-center" aria-label="Choose a product">
+    {productIds.map((id,i)=>{
+      const Icon=[BookOpen,Coffee,CalendarDays,ShoppingBag][i];
+      return <button key={id} aria-pressed={id===m.product} onClick={()=>m.switchTo(id)}><Icon/>{products[id].name}</button>;
+    })}
+  </nav>;
+}
+
+export function ToolRail(){
+  const m=useMaker();
+  return <nav className="mm-rail flex flex-col" aria-label="Design tools">
+    {tools.map((tool,i)=>{
+      const Icon=[Images,Grid2X2,PaintBucket,Type,Sticker][i];
+      return <button key={tool} aria-label={tool} aria-pressed={m.tool===tool}
+        onClick={()=>{
+          m.setTool(tool);m.setInline(false);
+          if(innerWidth<=700)requestAnimationFrame(()=>document.querySelector(".mm-assets")?.scrollIntoView({block:"start"}));
+        }}><Icon/><span>{i===4?"Decor":tool}</span></button>;
+    })}
+  </nav>;
+}
+
+function Photos(){
+  const m=useMaker(), input=useRef<HTMLInputElement>(null);
+  const current=m.current.slots[m.selected];
+  const used=new Set(m.design.pages.flatMap(p=>p.slots.map(s=>s.id)));
+  return <>
+    <input ref={input} type="file" multiple hidden aria-label="Upload photos" accept="image/png,image/jpeg,image/webp"
+      onChange={e=>{void m.upload(Array.from(e.target.files||[]));e.target.value=""}}/>
+    <button className="mm-drop flex-col" aria-label="Add photos" onClick={()=>input.current?.click()}
+      onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();void m.upload(Array.from(e.dataTransfer.files))}}>
+      <UploadCloud/> {m.busy?"Adding…":"Add photos"}<small>or drop images here · up to 12 MB</small>
+    </button>
+    <button className="mm-smart w-full" onClick={m.fill}><Sparkles/>Smart layout</button>
+    <p>Drag a photo to a frame. Smart layout fills empty frames, then replaces starter photos.</p>
+    <div className="mm-gallery">
+      {[m.project.uploads,m.ids.slice(m.project.uploads.length)].map((ids,i)=>!!ids.length&&<div key={i}>
+        <h3>{i?"Sample photos":"Your uploads"} · {ids.length}</h3>
+        <div className="mm-thumbs grid">{ids.map((id,n)=>
+          <button key={id} className="relative overflow-hidden" draggable aria-label={(i?"Sample photo ":"Uploaded photo ")+(n+1)}
+            aria-pressed={current.id===id} onDragStart={e=>{e.dataTransfer.setData("application/x-gather-photo",id);e.dataTransfer.effectAllowed="copy"}}
+            onClick={()=>m.place(id)}>
+            {m.images[id]&&<img src={m.images[id].src} draggable={false} alt=""/>}{used.has(id)&&<Check/>}
+          </button>)}</div>
+      </div>)}
+    </div>
+    <p>Autosaved on this browser. Anyone using this profile can reopen your photos.</p>
+  </>;
+}
+
+function Layouts(){
+  const m=useMaker();
+  return <>
+    <p>Apply to the selected {m.product==="calendar"?"month":"page"}. Choose a frame to replace its photo.</p>
+    {[1,2,4].map((count,i)=><button className="mm-template" key={count} aria-pressed={count===m.current.slots.length}
+      onClick={()=>{
+        m.update({slots:Array.from({length:count},(_,n)=>m.current.slots[n]||slot()),border:count===1?"None":m.current.border});
+        m.select(m.active);
+      }}>
+      <span className="grid" data-count={count}>{Array.from({length:count},(_,n)=><i key={n}/>)}</span>
+      {["Full bleed","Split pair","Grid collage"][i]}
+    </button>)}
+    <button className="mm-smart" onClick={m.fill}><Sparkles/>Smart layout</button>
+    {m.product==="book"&&<button className="mm-outline" disabled={m.design.pages.length>=40} onClick={m.addPages}><Layers/>Add spread</button>}
+  </>;
+}
+
+function Backgrounds(){
+  const m=useMaker();
+  const colors=["#ffffff","#fffbf1","#fce4d6","#e4ede8","#e1e9fa","#173e38","#24324a","#f9dab3/#ffebe8","#bbd5ec/#fdf4dd","#d7ebdd/#ecdcfa"];
+  return <>
+    <h3>Paper & gradients</h3>
+    <div className="mm-swatches grid">{colors.map(bg=><button key={bg} aria-label={"Background "+bg}
+      style={{background:bg.includes("/")?"linear-gradient(135deg,"+bg.replace("/",",")+")":bg}}
+      onClick={()=>m.update({bg,color:["#173e38","#24324a"].includes(bg)?"#ffffff":"#183b36",border:m.current.border==="None"?"Inset":m.current.border})}>
+      {m.current.bg===bg&&<Check/>}</button>)}</div>
+    <h3>Border style</h3>
+    {(["None","Inset","Double"] as const).map(border=><button className="mm-outline" aria-pressed={m.current.border===border} key={border} onClick={()=>m.update({border})}>{border}</button>)}
+    <button className="mm-smart" onClick={()=>m.pages(m.design.pages.map(p=>({...p,bg:m.current.bg,border:m.current.border,color:m.current.color})))}>Apply theme to all</button>
+  </>;
+}
+
+function TextPanel(){
+  const m=useMaker(),p=m.current;
+  return <>
+    <label>Caption<textarea rows={4} maxLength={320} value={p.text} placeholder="This was our trip to Zanzibar…"
+      onChange={e=>m.update({text:e.target.value},m.active,"caption")}/></label>
+    <button className="mm-outline" onClick={()=>{m.setInline(true);document.querySelector(".mm-body")?.scrollTo({top:0})}}><Pencil/>Edit on canvas</button>
+    <label>Font<select value={p.font} onChange={e=>m.update({font:e.target.value as Page["font"]})}>
+      {Object.keys(fonts).map(name=><option key={name}>{name}</option>)}</select></label>
+    <label>Size · {p.size}<input aria-label="Font size" type="range" min={26} max={90} value={p.size} onChange={e=>m.update({size:+e.target.value},m.active,"size")}/></label>
+    <label>Text color<input type="color" value={p.color} onChange={e=>m.update({color:e.target.value},m.active,"color")}/></label>
+    <div className="flex">{(["left","center","right"] as const).map((align,i)=>{
+      const Icon=[AlignLeft,AlignCenter,AlignRight][i];
+      return <button key={align} aria-label={"Align "+align} aria-pressed={p.align===align} onClick={()=>m.update({align})}><Icon/></button>;
+    })}</div>
+    <p>Long captions shrink to fit. Choose a different page to write another story.</p>
+  </>;
+}
+
+export function AssetPanel({classic}:{classic:()=>void}){
+  const m=useMaker();
+  return <aside className="mm-assets flex flex-col">
+    <h2>{m.tool}</h2>
+    {m.tool==="Photos"?<Photos/>:m.tool==="Layouts"?<Layouts/>:m.tool==="Backgrounds"?<Backgrounds/>:m.tool==="Text"?<TextPanel/>:<>
+      <p>Choose a stamp for the selected page.</p>
+      <div className="mm-marks grid">{["✦","♥","☀","✈","✿","☾","⚓","★","❄"].map(mark=><button key={mark} aria-pressed={m.current.mark===mark} onClick={()=>m.update({mark})}>{mark}</button>)}</div>
+      <button className="mm-outline" onClick={()=>m.update({mark:""})}>Remove stamp</button>
+    </>}
+    <div className="mm-foot">
+      <button onClick={classic}>Classic studio</button>
+      <button onClick={m.clear}>Clear project</button>
+    </div>
+  </aside>;
+}
+
+export function CropBar(){
+  const m=useMaker(),p=m.current.slots[m.selected];
+  return <div className="mm-crop flex items-center justify-center flex-wrap">
+    {p.id?<>
+      {(["zoom","x","y"] as const).map((k,i)=><label key={k}>{["Scale","Pan X","Pan Y"][i]}
+        <input type="range" min={i?0:1} max={i?100:4} step={i?1:.05} value={p[k]} onChange={e=>m.crop({[k]:+e.target.value})}/></label>)}
+      <button onClick={()=>{m.setTool("Photos");m.notify("Choose another photo to swap it in.")}}><ImagePlus/>Swap</button>
+      <button onClick={()=>m.crop(slot())}>Remove</button>
+    </>:<button onClick={()=>m.setTool("Photos")}><ImagePlus/>Choose a photo for this frame</button>}
+  </div>;
+}

@@ -26,6 +26,7 @@ with sync_playwright() as p:
             assert page.locator("#cities").bounding_box()["y"]<page.locator("footer").bounding_box()["y"]
             if w>800:assert page.get_by_text("Play Trip Match").first.bounding_box()["width"]<280
         page.get_by_role("button",name="Memories",exact=True).click()
+        page.get_by_role("button",name="Classic studio").click()
         editor=page.get_by_role("dialog",name="Gather Memories")
         editor.get_by_role("button",name="Calendar",exact=True).click()
         editor.locator("input[type=file]").set_input_files(["public/trips/sailing.webp","public/trips/forest.webp"])

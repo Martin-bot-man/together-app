@@ -63,6 +63,6 @@ const worker={async fetch(req,env){
     return new Response(data,{headers:{"Content-Type":"image/webp","Cache-Control":"public,max-age=86400"}});
   }
   if(path!=="/")return new Response("Not found",{status:404});
-  return new Response(page,{headers:{"Content-Type":"text/html; charset=utf-8","Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff","Content-Security-Policy":"default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"}});
+  return new Response(page,{headers:{"Content-Type":"text/html; charset=utf-8","Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff","Content-Security-Policy":"default-src 'self'; img-src 'self' blob: data:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"}});
 }};
 export default worker;

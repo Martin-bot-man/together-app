@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import {build} from "esbuild";
+import {compile} from "tailwindcss";
 import sharp from "sharp";
 import { guides } from "../build/guides.js";
 
@@ -17,10 +18,16 @@ const escapes = await Promise.all(Array.from({length:95},async (_,i)=>{
 }));
 images.push(...escapes);
 const {outputFiles} = await build({
-  entryPoints:["beta/client.js"], loader:{".js":"jsx"}, bundle:true, minify:true, jsx:"automatic",
+  plugins:[{name:"studio-tailwind",setup(builder){
+    builder.onLoad({filter:/maker\/utilities\.css$/},async ({path})=>{
+      const css=await compile(await readFile(path,"utf8"));
+      return {contents:css.build([]),loader:"css"};
+    });
+  }}],
+  entryPoints:["beta/client.js"], loader:{".js":"jsx",".woff2":"dataurl"}, bundle:true, minify:true, jsx:"automatic",
   outdir:"build", write:false, define:{"process.env.NODE_ENV":'"production"'},
 });
-const page = (await read("page.html")).replace("__STYLE__",()=>outputFiles.find(f=>f.path.endsWith(".css")).text);
+const page = (await read("page.html")).replace("<head>","<head><!-- "+(await read("../public/inter-license.txt")).replaceAll("--","—")+" -->").replace("__STYLE__",()=>outputFiles.find(f=>f.path.endsWith(".css")).text);
 const script = outputFiles.find(f=>f.path.endsWith(".js")).text;
 const source = await read("server.mjs") + "\nconst page=" + JSON.stringify(page) +
   ";\nconst images=" + JSON.stringify(images) + ";\nconst script="+JSON.stringify(script)+";\n";

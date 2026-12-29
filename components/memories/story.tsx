@@ -23,7 +23,7 @@ export function Writing({story=defaults,change}:{story?:Story;change:(value:Stor
 }
 
 // Keep the drag active even when the pointer crosses the page edge.
-export function usePageTurn(turn:(step:number)=>void,calendar:boolean){
+export function usePageTurn(turn:(step:number)=>void,calendar:boolean,editing=false){
   const start=useRef<{x:number;y:number}|null>(null);
   const wheel=useRef({time:0,distance:0,turned:false});
   function finish(x:number,y:number,box:DOMRect,mouse=false){
@@ -34,7 +34,7 @@ export function usePageTurn(turn:(step:number)=>void,calendar:boolean){
     const vertical=calendar && mouse && Math.abs(dy)>Math.abs(dx);
     const distance=vertical?dy:dx;
     if(Math.abs(distance)>28 && (vertical || Math.abs(dx)>Math.abs(dy)))turn(distance<0?1:-1);
-    else if(Math.abs(dx)<8 && Math.abs(dy)<8)turn(x<box.left+box.width/2?-1:1);
+    else if(!editing && Math.abs(dx)<8 && Math.abs(dy)<8)turn(x<box.left+box.width/2?-1:1);
   }
   function clear(el:HTMLElement){
     el.style.removeProperty("--drag-angle");
@@ -44,19 +44,21 @@ export function usePageTurn(turn:(step:number)=>void,calendar:boolean){
   return {
     onPointerDown(e:React.PointerEvent<HTMLElement>){
       if(e.pointerType==="touch" || !e.isPrimary || e.button!==0)return;
-      e.currentTarget.setPointerCapture(e.pointerId);
+      if(e.target instanceof HTMLTextAreaElement)return;
+      const target=editing && e.target instanceof Element ? e.target : e.currentTarget;
+      target.setPointerCapture(e.pointerId);
       e.currentTarget.dataset.dragging="true";
       start.current={x:e.clientX,y:e.clientY};
     },
     onPointerMove(e:React.PointerEvent<HTMLElement>){
-      if(!start.current || !e.currentTarget.hasPointerCapture(e.pointerId) || e.pointerType==="touch")return;
+      if(!start.current || !(e.target as Element).hasPointerCapture(e.pointerId) || e.pointerType==="touch")return;
       const dx=e.clientX-start.current.x,dy=e.clientY-start.current.y;
       const distance=calendar && Math.abs(dy)>Math.abs(dx)?dy:dx;
       const angle=Math.max(-65,Math.min(65,distance*.18));
       e.currentTarget.style.setProperty("--drag-angle",angle+"deg");
     },
     onPointerUp(e:React.PointerEvent<HTMLElement>){
-      if(e.pointerType==="touch" || !e.currentTarget.hasPointerCapture(e.pointerId))return;
+      if(e.pointerType==="touch" || !(e.target as Element).hasPointerCapture(e.pointerId))return;
       finish(e.clientX,e.clientY,e.currentTarget.getBoundingClientRect(),true);
       clear(e.currentTarget);
     },
@@ -75,6 +77,7 @@ export function usePageTurn(turn:(step:number)=>void,calendar:boolean){
       }
     },
     onTouchStart(e:React.TouchEvent){
+      if(e.target instanceof HTMLTextAreaElement)return;
       const point=e.touches[0];
       start.current=e.touches.length===1?{x:point.clientX,y:point.clientY}:null;
     },

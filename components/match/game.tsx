@@ -1,13 +1,13 @@
 "use client";
 /* eslint-disable @next/next/no-html-link-for-pages -- Shared with the standalone Worker, which has no Next router. */
 import {useEffect,useRef,useState} from "react";
-import Studio from "../memories/studio";
+import Studio from "../memories/maker";
 import Postcards from "./postcards";
 import {recommend} from "./scout";
 import {BookOpen,Sparkles,ArrowRight,ChevronLeft,ChevronRight,Bookmark,Compass,Copy,Fingerprint,MapPin,Layers,Share2,Users,X,Trophy,Check,Sun,Moon} from "lucide-react";
 import {guides,names,tags,ids,labels,moods as codes,countries,credits,readSaved} from "./catalog";
 import {failure} from "../../lib/anywhere";
-import {type Action,type Choice,type State,play,storage,photo} from "./data";
+import {type Action,type Choice,type State,play,storage} from "./data";
 import {Quiz,profile} from "./quiz";
 import {Deck,Picture,Reveal,Save} from "./deck";
 import {Postcard} from "./postcard";
@@ -126,6 +126,7 @@ export default function Match({hosted,home=false,summary,children}:{hosted:boole
       setDark(storage.read("match-theme")==="night");
       setBadges(storage.read("match-badges")||"");
       if(hosted)setRecent(storage.read("recent")||"");
+      if(location.search==="?memories"&&!invite.current)setStudio(true);
       if(location.search==="?dna"&&!invite.current)setOverlay("quiz");
     });
     return ()=>{live=false;window.removeEventListener("hashchange",changed)};
@@ -252,7 +253,7 @@ export default function Match({hosted,home=false,summary,children}:{hosted:boole
           </div>
           <small><BookOpen/> Gather Memories</small>
           <h2>Beyond the camera roll.</h2>
-          <p>Make a photo calendar, book, mug, towel or mat with your trip photos. Preview and download your designs.</p>
+          <p>Design a photo book, mug, wall calendar or tote with your trip photos. Preview and download your designs.</p>
           <button onClick={()=>setStudio(true)}>Create a keepsake <ArrowRight/></button>
         </article>
       </section>
@@ -299,7 +300,7 @@ export default function Match({hosted,home=false,summary,children}:{hosted:boole
       {home?<a href="#cities">Find a city ↑</a>:<span>Gather · Trip Match</span>}
       {!game&&<button onClick={()=>open("challenges")}><Trophy/> Badges</button>}
       <details><summary>Privacy & photo credits</summary>
-        <p>Memories processes your images in this tab. Only drafts you choose to save stay in this browser. Checkout is simulated.</p>
+        <p>Memories autosaves your designs and photos in this browser. Clear your project on shared devices. Checkout is simulated.</p>
         <p>Scout ranks guides in your browser. Searches aren’t sent to an AI service. It cannot check live prices.</p>
         <p>Saved places, quiz answers and badges stay on this browser. Shared rounds store player identifiers and choices. Access expires in 48 hours. End a round to clear the votes. Only share invites with your group.</p>
         <p>Nairobi skyline by <a href="https://commons.wikimedia.org/wiki/File:Nairobi_skyline_from_Gem_Hotel.jpg" target="_blank" rel="noreferrer">Daniel Case</a>, cropped under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>. The other original Trip Match scenes are AI illustrations. Open the additional guides for individual Wikimedia Commons credits.</p>
@@ -333,5 +334,5 @@ export default function Match({hosted,home=false,summary,children}:{hosted:boole
       </div>
     </dialog>
    </div>
-  </Container>{studio&&<Studio sample={photo(hosted,0)} close={()=>setStudio(false)}/>}</>;
+  </Container>{studio&&<Studio hosted={hosted} close={()=>{setStudio(false);if(location.search==="?memories")history.replaceState(history.state,"",location.pathname)}}/>}</>;
 }

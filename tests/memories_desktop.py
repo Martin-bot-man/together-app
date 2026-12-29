@@ -9,6 +9,7 @@ with sync_playwright() as pw:
         page.set_default_timeout(7000)
         page.goto(os.getenv("BETA_URL","http://127.0.0.1:3000"))
         page.get_by_text("Create a keepsake").click()
+        page.get_by_role("button",name="Classic studio").click()
         studio = page.get_by_role("dialog",name="Gather Memories")
         if product=="calendar":
             studio.get_by_role("button",name="Calendar",exact=True).click()

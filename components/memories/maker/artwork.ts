@@ -1,0 +1,78 @@
+import {months} from "../art";
+import {fonts,type Product,type Images,type Page} from "./model";
+
+export const height=(product:Product)=>product==="mug"?880:1200;
+export function layout(p:Page,product:Product){
+  const h=height(product), calendar=product==="calendar";
+  const margin=p.border==="None"?0:45;
+  const gap=12;
+  const textHeight=p.text?Math.min(calendar?220:390,Math.max(120,Math.ceil(p.text.length/(1540/p.size)+p.text.split("\n").length-1)*p.size*1.25+40)):0;
+  const bottom=calendar?590:h-margin;
+  const rows=p.slots.length===4?2:1,cols=p.slots.length>1?2:1;
+  const width=(1000-2*margin-gap*(cols-1))/cols;
+  const size=(bottom-margin-textHeight-gap*(rows-1))/rows;
+  const boxes=p.slots.map((_,i)=>({x:margin+i%cols*(width+gap),y:margin+Math.floor(i/cols)*(size+gap),width,height:size}));
+  return {boxes,text:{x:margin,y:bottom-textHeight,width:1000-margin*2,height:textHeight}};
+}
+export function render(canvas:HTMLCanvasElement,p:Page,product:Product,images:Images,year:number,index:number){
+  const h=height(product);
+  canvas.width=1000;canvas.height=h;
+  const ctx=canvas.getContext("2d")!;
+  const [first,second]=p.bg.split("/");
+  const gradient=ctx.createLinearGradient(0,0,1000,h);
+  gradient.addColorStop(0,first);gradient.addColorStop(1,second||first);
+  ctx.fillStyle=gradient;ctx.fillRect(0,0,1000,h);
+  const {boxes,text}=layout(p,product);
+  boxes.forEach((box,i)=>{
+    const slot=p.slots[i], img=images[slot.id];
+    if(!img?.naturalWidth)return;
+    const scale=Math.max(box.width/img.naturalWidth,box.height/img.naturalHeight)*slot.zoom;
+    const w=box.width/scale,sh=box.height/scale;
+    ctx.drawImage(img,(img.naturalWidth-w)*slot.x/100,(img.naturalHeight-sh)*slot.y/100,w,sh,box.x,box.y,box.width,box.height);
+  });
+  ctx.fillStyle=p.color;
+  if(p.text){
+    let lines:string[]=[],size=p.size;
+    for(;size>8;size-=2){
+      ctx.font=size+"px "+fonts[p.font];
+      lines=[];
+      for(const para of p.text.split("\n")){
+        let line="";
+        for(const word of para.split(/(\s+)/)){
+          if(line&&ctx.measureText(line+word).width>text.width-52){lines.push(line.trimEnd());line=""}
+          for(const char of word){
+            if(ctx.measureText(line+char).width>text.width-52){lines.push(line);line=""}
+            line+=char;
+          }
+        }
+        lines.push(line.trimEnd());
+      }
+      if(lines.length*size*1.18<text.height-12)break;
+    }
+    ctx.textAlign=p.align;ctx.textBaseline="middle";
+    const x=p.align==="left"?text.x+26:p.align==="right"?974-text.x:500;
+    lines.forEach((line,i)=>ctx.fillText(line,x,text.y+text.height/2+(i-(lines.length-1)/2)*size*1.18,text.width-52));
+  }
+  if(product==="calendar"){
+    ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.font="52px Georgia";ctx.fillText(months[index]+" "+year,500,651);
+    ctx.font="bold 24px Arial";
+    ["MON","TUE","WED","THU","FRI","SAT","SUN"].forEach((day,i)=>ctx.fillText(day,110+130*i,722));
+    const offset=(new Date(Date.UTC(year,index,1)).getUTCDay()+6)%7;
+    const days=new Date(Date.UTC(year,index+1,0)).getUTCDate();
+    ctx.font="36px Georgia";
+    for(let d=1;d<=days;d++){
+      const cell=offset+d-1;
+      ctx.fillText(String(d),110+130*(cell%7),795+65*Math.floor(cell/7));
+    }
+  }
+  if(p.border==="Double"){
+    ctx.strokeStyle=p.color;ctx.lineWidth=3;
+    for(const margin of [16,28])ctx.strokeRect(margin,margin,1000-2*margin,h-2*margin);
+  }
+  if(p.mark){
+    ctx.fillStyle=gradient;ctx.beginPath();ctx.arc(853,142,68,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=p.color;ctx.font="76px Georgia";ctx.textBaseline="middle";ctx.textAlign="center";
+    ctx.fillText(p.mark,853,145);
+  }
+}

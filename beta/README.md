@@ -31,3 +31,7 @@ With the same local preview, run `python tests/memories_browser.py` to check the
 ## Phone testing
 
 On a trusted Wi-Fi network set GATHER_PREVIEW_HOST to this computer’s private IPv4 address when starting npm run beta. Open the printed HTTP address on the phone while the server stays running. This mode serves only GET requests for the bundled preview and pictures. Use sample artwork to try Memories. Multiplayer requires the normal preview. Browser drafts belong to each device and origin. Restart after rebuilding the standalone bundle.
+
+## MemoryMaker
+
+Open /?memories for a direct studio link. With the preview running, run tests/memory_maker.py with BETA_URL set to its origin. The new studio automatically keeps photo data in IndexedDB and project details in localStorage for this browser profile. On shared devices choose Clear project when you finish. The earlier photo editor and saved draft remain accessible from Classic studio. The demo cart has no payment or order integration.

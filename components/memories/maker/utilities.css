@@ -1,0 +1,2 @@
+@tailwind utilities source(none);
+@source inline("flex grid flex-col flex-wrap items-center justify-center justify-between grow shrink-0 min-w-0 relative absolute overflow-hidden text-center truncate w-full h-full cursor-pointer");

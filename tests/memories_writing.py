@@ -11,6 +11,7 @@ with sync_playwright() as pw:
         page.goto(base)
         start = page.get_by_text("Create a keepsake")
         start.click()
+        page.get_by_role("button",name="Classic studio").click()
         studio = page.get_by_role("dialog",name="Gather Memories")
         def click(name):
             studio.get_by_role("button",name=name,exact=True).click()
@@ -59,6 +60,7 @@ with sync_playwright() as pw:
         expect(studio.get_by_role("status")).to_contain_text("Draft saved")
         page.reload()
         start.click()
+        page.get_by_role("button",name="Classic studio").click()
         click("Restore draft")
         expect(studio.get_by_label("Page story")).to_have_value("January on the island")
         click("Photobook")

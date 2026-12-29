@@ -9,6 +9,7 @@ with sync_playwright() as pw:
         page.set_default_timeout(8000)
         page.goto(os.getenv("BETA_URL", "http://127.0.0.1:3286/"))
         page.get_by_text("Create a keepsake").click()
+        page.get_by_role("button",name="Classic studio").click()
         editor = page.get_by_role("dialog", name="Gather Memories")
         editor.locator("input[type=file]").set_input_files(["public/trips/sailing.webp", "public/trips/forest.webp"])
         editor.get_by_label("Select photo 2", exact=True).click()

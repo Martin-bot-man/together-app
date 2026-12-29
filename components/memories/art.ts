@@ -113,6 +113,14 @@ export function jpeg(c:HTMLCanvasElement){
 
 // A raster-only PDF. User text is painted into each JPEG, never parsed as PDF syntax.
 export async function book(frames:Frame[],title:string,color:string,year?:number){
+  return pagePDF(frames.length,(canvas,i)=>{
+    const item=frames[i];
+    if(year)artwork(canvas,item,"Calendar",title,color,year,i);
+    else artwork(canvas,item,"Photobook",i===0?title:item.caption,color);
+  });
+}
+
+export async function pagePDF(count:number,paint:(canvas:HTMLCanvasElement,index:number)=>void){
   const parts:BlobPart[]=[];
   const offsets=[0];
   let size=0;
@@ -124,11 +132,10 @@ export async function book(frames:Frame[],title:string,color:string,year?:number
   }
   put("%PDF-1.4\n");
   object(1);put("<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
-  object(2);put("<< /Type /Pages /Count "+frames.length+" /Kids ["+frames.map((_,i)=>(3+i*3)+" 0 R").join(" ")+"] >>\nendobj\n");
+  object(2);put("<< /Type /Pages /Count "+count+" /Kids ["+Array.from({length:count}).map((_,i)=>(3+i*3)+" 0 R").join(" ")+"] >>\nendobj\n");
   const canvas=document.createElement("canvas");
-  for(const [i,item] of frames.entries()){
-    if(year)artwork(canvas,item,"Calendar",title,color,year,i);
-    else artwork(canvas,item,"Photobook",i===0?title:item.caption,color);
+  for(let i=0;i<count;i++){
+    paint(canvas,i);
     const data=await jpeg(canvas);
     const id=3+i*3;
     object(id);
