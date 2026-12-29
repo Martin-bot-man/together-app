@@ -3,6 +3,7 @@ import {useEffect,useRef,useState} from "react";
 import {ArrowLeft,ArrowRight,Download,ImagePlus,ShoppingBag,X} from "lucide-react";
 import {artwork,book,months,frame,jpeg,localPhoto,mugPreview,products,type Frame,type Product} from "./art";
 import {draft} from "./draft";
+import Reader from "./reader";
 import s from "./studio.module.css";
 
 type Draft={product:Product;title:string;data:Blob;thumbnail:string};
@@ -35,6 +36,7 @@ export default function Studio({sample,close}:{sample:string;close:()=>void}){
   const [color,setColor]=useState("#104f48");
   const [turn,setTurn]=useState(-12);
   const [busy,setBusy]=useState(false);
+  const [reading,setReading]=useState(false);
   const [note,setNote]=useState("");
   const [cart,setCart]=useState<Draft[]>([]);
   const [view,setView]=useState<"edit"|"bag"|"done">("edit");
@@ -134,6 +136,7 @@ export default function Studio({sample,close}:{sample:string;close:()=>void}){
       <button disabled={busy} onClick={()=>setView(view==="edit"?"bag":"edit")}>{view==="edit"?<><ShoppingBag/> Bag ({cart.length})</>:"Edit"}</button>
       <button aria-label="Close studio" disabled={busy} onClick={leave}><X/></button>
     </div>
+    {reading&&<Reader frames={calendar?pages:items} title={title} color={color} year={calendar?year:undefined} close={()=>setReading(false)}/>}
     {view==="edit"?<fieldset disabled={busy} className={s.grid}>
       <div className={s.visual}>
         <div className={s.stage}>
@@ -141,6 +144,7 @@ export default function Studio({sample,close}:{sample:string;close:()=>void}){
             <canvas key={product+"-"+index+"-"+month} aria-label={(calendar?months[month]+" "+year+" ":"")+product+" preview" + (items.length?"":" with sample photo")} ref={canvas}/>
           </div>
         </div>
+        {(isBook||calendar)&&<button className={s.openReader} disabled={!items.length} onClick={()=>setReading(true)}>{calendar?"Open calendar":"Open photobook"}</button>}
         {calendar?<div className={s.dates}>
           <select aria-label="Preview month" value={month} onChange={e=>setMonth(+e.target.value)}>
             {months.map((name,m)=><option value={m} key={name}>{name}</option>)}

@@ -81,3 +81,19 @@
  .stage:has([data-product=Calendar]){height:260px}
  .object[data-product=Calendar]{width:204px}
 }
+.studio .openReader {background:#075b51;color:white;border:0;align-self:center;margin:16px auto 4px;padding-inline:22px}
+.reader {width:min(96vw,850px);max-width:96vw;max-height:96dvh;margin:auto;padding:0;border:0;border-radius:20px;background:#fbf7ed;color:#123e36}
+.reader::backdrop {background:#061f1eee}
+.readerHead,.pager {display:flex;align-items:center;justify-content:space-between;padding:10px 16px}
+.readerHead strong {font:24px Georgia,serif}
+.sheet {overflow:clip;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:20px;background:radial-gradient(ellipse at top,#f3e5ca,#c6af92);perspective:1400px;touch-action:pan-y pinch-zoom}
+.sheet canvas {width:min(100%,max(130px,calc((96dvh - 190px) / 1.2)));min-width:0;box-shadow:4px 5px #fff8e9,6px 8px #264339,9px 14px 22px #46311c55}
+.sheet[data-calendar=true] canvas {box-shadow:0 4px white,0 6px #ae9e87,0 11px 18px #46311c55}
+.pager {text-align:center;font-weight:bold}
+.pager small {display:block;font-weight:400}
+.reader button {width:46px;border-radius:50%}
+@media(prefers-reduced-motion:no-preference){
+ .sheet canvas {animation:turnPage .25s ease-out;transform-origin:left center}
+ .sheet[data-calendar=true] canvas {animation-name:turnMonth;transform-origin:top center}
+ @keyframes turnMonth {from{transform:rotateX(40deg);opacity:.5}to{transform:rotateX(0);opacity:1}}
+}

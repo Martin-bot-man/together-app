@@ -172,3 +172,9 @@ Use the full app with backend migration trips 0003. The homepage shows the signe
 Memories now supports one optional IndexedDB draft per browser origin. Save again to update it. Restore after reload or delete on a shared device. The demo bag remains temporary. Drafts are accessible to anyone using the browser profile.
 
 Verified lint, TypeScript, production build, isolated account and multiplayer journeys, demo workflows, solo and beta rounds, calendar export and draft save, reload, restore and deletion at four widths. Next steps include separate guest availability input and individually revocable invitations.
+
+## Memories reader
+
+After adding photos, select Open photobook or Open calendar. The reader starts at the cover or January and follows PDF order. Use the on-screen arrows, horizontal swipes, Left and Right, Home or End. Escape or the close button returns to the same edit selection. The reader draws one page at a time locally and respects reduced motion.
+
+Run tests/memories_reader.py with BETA_URL pointing to the main site or the standalone preview. Chromium covered page limits, captions, keyboard navigation, swipes and all twelve months at 320, 390, 768 and 1440 pixels.
