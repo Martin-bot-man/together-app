@@ -1,8 +1,9 @@
-import type {Frame,Product} from "./art";
+import type {Frame,Product,Story} from "./art";
 
 type Project = {
   items: (Omit<Frame,"image"> & {image:string})[];
   assigned: number[];
+  stories?:Record<number,Story>;
   product:Product;
   title:string;
   year:number;

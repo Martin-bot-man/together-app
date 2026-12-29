@@ -178,3 +178,9 @@ Verified lint, TypeScript, production build, isolated account and multiplayer jo
 After adding photos, select Open photobook or Open calendar. The reader starts at the cover or January and follows PDF order. Use the on-screen arrows, horizontal swipes, Left and Right, Home or End. Escape or the close button returns to the same edit selection. The reader draws one page at a time locally and respects reduced motion.
 
 Run tests/memories_reader.py with BETA_URL pointing to the main site or the standalone preview. Chromium covered page limits, captions, keyboard navigation, swipes and all twelve months at 320, 390, 768 and 1440 pixels.
+
+## Writing on Memories pages
+
+Try sample photobook opens two editable pages without uploading photos. Add page with this photo creates another page when only one image is available. Both the studio and reader support taps, drags, swipes and buttons. Inside the reader choose Write to edit the current story. Text appears below the photo with independent font, size and color per photo page or calendar month. Stories support 320 characters and up to eleven explicit lines. The rendered size shrinks to fit. Reusing an image on the calendar keeps each month’s story independent.
+
+Save draft stores these settings on the device. PDF export renders the text into the page image. Chromium tests in tests/memories_writing.py cover text styling, page turns, recovery and export. Checked a rendered two-page PDF and touch gestures on both local servers. The standalone preview must be restarted after rebuilding because it loads the bundle at startup.

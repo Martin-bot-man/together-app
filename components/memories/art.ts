@@ -1,7 +1,36 @@
 export const months=["January","February","March","April","May","June","July","August","September","October","November","December"];
 export const products=["Photobook","Calendar","Mug","Towel","Mat"] as const;
 export type Product=typeof products[number];
-export type Frame={image:HTMLImageElement; caption:string; zoom:number; x:number; y:number};
+export const fonts={Classic:"Georgia, serif",Modern:"Arial, sans-serif",Typewriter:"monospace",Handwritten:"cursive"};
+export type Story={text:string;font:keyof typeof fonts;ink:string;size:number};
+export const defaults:Story={text:"",font:"Classic",ink:"#173f38",size:43};
+
+function layout(ctx:CanvasRenderingContext2D,story:Story,maxHeight:number){
+  let size=story.size;
+  let lines:string[]=[];
+  for(;size>=12;size--){
+    ctx.font=size+"px "+fonts[story.font];
+    lines=[];
+    for(const paragraph of story.text.split("\n")){
+      let line="";
+      for(const part of paragraph.split(/(\s+)/)){
+        if(line && ctx.measureText(line+part).width>850){
+          lines.push(line.trimEnd());
+          line="";
+        }
+        for(const char of part){
+          if(ctx.measureText(line+char).width>850){lines.push(line);line=""}
+          line+=char;
+        }
+      }
+      lines.push(line.trimEnd());
+    }
+    if(lines.length*size*1.22<=maxHeight)break;
+  }
+  const step=Math.min(size*1.22,maxHeight/lines.length);
+  return {lines,step,height:Math.ceil(step*lines.length)+40};
+}
+export type Frame={story?:Story;image:HTMLImageElement; caption:string; zoom:number; x:number; y:number};
 export function frame(image:HTMLImageElement):Frame{
   return {image,caption:"",zoom:1,x:50,y:50};
 }
@@ -35,10 +64,23 @@ export function artwork(c:HTMLCanvasElement,item:Frame,product:Product,text:stri
   const ctx=c.getContext("2d")!;
   ctx.fillStyle=color;ctx.fillRect(0,0,w,h);
   const pad=product==="Mug"?0:Math.round(w*.04);
-  const cw=w-2*pad,ch=product==="Calendar"?495:h-pad*2-(text?Math.round(h*.14):0);
+  const story=(product==="Photobook"||product==="Calendar")?item.story:undefined;
+  const block=story?.text.trim()?layout(ctx,story,product==="Calendar"?245:510):undefined;
+  const cw=w-2*pad,ch=(product==="Calendar"?495:h-pad*2-(text?Math.round(h*.14):0))-(block?.height||0);
   const scale=Math.max(cw/image.naturalWidth,ch/image.naturalHeight)*zoom;
   const sw=cw/scale,sh=ch/scale;
   ctx.drawImage(image,(image.naturalWidth-sw)*x/100,(image.naturalHeight-sh)*y/100,sw,sh,pad,pad,cw,ch);
+  if(block&&story){
+    const top=pad+ch;
+    const rgb=parseInt(story.ink.slice(1),16);
+    const brightness=((rgb>>16)*299+((rgb>>8)&255)*587+(rgb&255)*114)/1000;
+    ctx.fillStyle=brightness>145?"#132622":"#fffcf3";
+    ctx.fillRect(pad,top,cw,block.height);
+    ctx.fillStyle=story.ink;
+    ctx.textBaseline="middle";
+    block.lines.forEach((line,i)=>ctx.fillText(line,74,top+20+(i+.5)*block.step,850));
+    ctx.textBaseline="alphabetic";
+  }
   if(product==="Calendar"){
     ctx.fillStyle="#fffcf3";
     ctx.fillRect(0,575,w,h-575);
@@ -63,7 +105,7 @@ export function artwork(c:HTMLCanvasElement,item:Frame,product:Product,text:stri
   }
   ctx.fillStyle="#fffdf3";ctx.font="italic "+Math.min(w*.09,h*.085)+"px Georgia";
   ctx.textAlign="center";ctx.textBaseline="middle";
-  if(text)ctx.fillText(text,w/2,(pad+ch+h)/2,w*.9);
+  if(text)ctx.fillText(text,w/2,(pad+ch+(block?.height||0)+h)/2,w*.9);
 }
 export function jpeg(c:HTMLCanvasElement){
   return new Promise<Blob>((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error()),"image/jpeg",.92));

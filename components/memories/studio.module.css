@@ -97,3 +97,15 @@
  .sheet[data-calendar=true] canvas {animation-name:turnMonth;transform-origin:top center}
  @keyframes turnMonth {from{transform:rotateX(40deg);opacity:.5}to{transform:rotateX(0);opacity:1}}
 }
+.flip {display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0 6px}
+.visual .flip+p {margin:0 auto 8px}
+.stage[data-paged=true],.sheet {cursor:pointer;touch-action:pan-y pinch-zoom;user-select:none}
+.reader .write {width:auto;margin-left:auto;margin-right:8px;border-radius:12px;background:#075b51;color:white}
+.writing {display:grid;gap:10px;border-radius:14px;background:#edf3ef;padding:12px;min-width:0;text-align:left}
+.writing label {display:grid;gap:4px;min-width:0;font-size:14px;font-weight:600}
+.writing textarea {width:100%;min-width:0;font-size:16px;color:#16342f;background:white;border:1px solid #b6c9bd;border-radius:10px;padding:10px;resize:vertical}
+.writing>div {display:grid;grid-template-columns:1.35fr 1.1fr .9fr;gap:6px}
+.writing select,.writing input {width:100%;min-width:0;height:44px;padding:4px;font-size:14px}
+.reader[data-writing=true] .sheet canvas {width:min(100%,max(105px,calc((96dvh - 452px) / 1.2)))}
+.reader .writing {margin:0 12px 12px}
+@media (max-width:400px){.writing>div{grid-template-columns:1fr 1fr}.writing>div label:last-child{display:flex;grid-column:1/-1;align-items:center}.writing input{width:58px}}

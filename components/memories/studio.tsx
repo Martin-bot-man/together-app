@@ -1,8 +1,9 @@
 /* eslint-disable @next/next/no-img-element -- Thumbnails are locally decoded user images. */
 import {useEffect,useRef,useState} from "react";
 import {ArrowLeft,ArrowRight,Download,ImagePlus,ShoppingBag,X} from "lucide-react";
-import {artwork,book,months,frame,jpeg,localPhoto,mugPreview,products,type Frame,type Product} from "./art";
+import {artwork,book,months,frame,jpeg,localPhoto,mugPreview,products,type Frame,type Story,type Product} from "./art";
 import {draft} from "./draft";
+import {Writing,usePageTurn} from "./story";
 import Reader from "./reader";
 import s from "./studio.module.css";
 
@@ -25,9 +26,23 @@ export default function Studio({sample,close}:{sample:string;close:()=>void}){
   const [month,setMonth]=useState(0);
   const [year,setYear]=useState(()=>new Date().getFullYear()+1);
   const [assigned,setAssigned]=useState<Record<number,HTMLImageElement>>({});
+  const [stories,setStories]=useState<Record<number,Story>>({});
   const calendar=product==="Calendar";
   const pages=months.map((_,m)=>items.find(item=>item.image===assigned[m])||items[m%items.length]);
   const index=calendar&&items.length?items.indexOf(pages[month]):selected;
+  const calendarPages=pages.map((photo,m)=>({...photo,story:stories[m]}));
+  function write(page:number,story:Story){
+    if(calendar)setStories({...stories,[page]:story});
+    else setItems(items.map((item,i)=>i===page?{...item,story}:item));
+  }
+  const position=calendar?month:selected;
+  const total=calendar?12:items.length;
+  function flip(step:number){
+    const next=Math.max(0,Math.min(total-1,position+step));
+    if(calendar)setMonth(next);
+    else setIndex(next);
+  }
+  const gestures=usePageTurn(flip);
   function remove(){
     setAssigned(Object.fromEntries(Object.entries(assigned).filter(([,image])=>image!==items[index].image)));
     setItems(items.filter((_,i)=>i!==index));setIndex(Math.max(0,index-1));
@@ -57,8 +72,8 @@ export default function Studio({sample,close}:{sample:string;close:()=>void}){
       const flat=document.createElement("canvas");
       artwork(flat,current,product,label,color);
       mugPreview(canvas.current,flat,turn);
-    }else artwork(canvas.current,current,product,label,color,year,month);
-  },[product,current,label,color,view,turn,year,month]);
+    }else artwork(canvas.current,calendar?{...current,story:stories[month]}:current,product,label,color,year,month);
+  },[product,current,label,color,view,turn,year,month,calendar,stories]);
   async function manage(action:"save"|"read"|"delete"){
     if(action==="save"&&!confirm("Save photos and settings in this browser, replacing any previous draft? Anyone using this browser profile can open it."))return;
     if(action==="delete"&&!confirm("Delete the saved draft from this browser?"))return;
@@ -66,7 +81,7 @@ export default function Studio({sample,close}:{sample:string;close:()=>void}){
     setBusy(true);
     try {
       if(action==="save"){
-        await draft(action,{product,title,year,month,color,turn,selected,
+        await draft(action,{product,title,year,month,color,turn,selected,stories,
           items:items.map(f=>({...f,image:f.image.src})),
           assigned:months.map((_,i)=>items.findIndex(f=>f.image===assigned[i]))});
         setNote("Draft saved in this browser.");
@@ -83,7 +98,7 @@ export default function Studio({sample,close}:{sample:string;close:()=>void}){
           await image.decode();
           return {...f,image};
         }));
-        setItems(photos);
+        setItems(photos);setStories(saved.stories||{});
         setAssigned(Object.fromEntries(saved.assigned.flatMap((i,m)=>photos[i]?[[m,photos[i].image]]:[])));
         setProduct(saved.product);setTitle(saved.title);setYear(saved.year);setMonth(saved.month);
         setColor(saved.color);setTurn(saved.turn);setIndex(saved.selected);
@@ -109,6 +124,27 @@ export default function Studio({sample,close}:{sample:string;close:()=>void}){
     setNote(next.length===files.length?"":"Some files were skipped. Use up to 12 JPEG, PNG or WebP photos, each under 12 MB and 50 megapixels.");
     setBusy(false);
   }
+  async function trySample(){
+    if(!example)return;
+    setBusy(true);
+    try{
+      const c=document.createElement("canvas");
+      c.width=example.image.naturalWidth;
+      c.height=example.image.naturalHeight;
+      c.getContext("2d")!.drawImage(example.image,0,0);
+      const src=c.toDataURL("image/jpeg",.92);
+      const photos=await Promise.all([1,1.55].map(async zoom=>{
+        const image=new Image();
+        image.src=src;
+        await image.decode();
+        return {...frame(image),zoom};
+      }));
+      setItems(photos);
+      setIndex(0);
+      setReading(true);
+    }catch{setNote("Could not load the sample. Try adding your own photos.")}
+    finally{setBusy(false)}
+  }
   function update(change:Partial<Frame>){
     setItems(items.map((it,i)=>i===index?{...it,...change}:it));
   }
@@ -124,7 +160,7 @@ export default function Studio({sample,close}:{sample:string;close:()=>void}){
       const thumbnail=canvas.current.toDataURL("image/jpeg",.55);
       const flat=document.createElement("canvas");
       if(!isBook&&!calendar)artwork(flat,items[index],product,title,color);
-      const data=calendar?await book(pages,title,color,year):isBook?await book(items,title,color):await jpeg(flat);
+      const data=calendar?await book(calendarPages,title,color,year):isBook?await book(items,title,color):await jpeg(flat);
       if(bag){setCart([...cart,{product,title:calendar?title+" · "+year:title,thumbnail,data}]);setView("bag")}
       else download(data,product);
     }catch{setNote("Couldn’t export this design. Try fewer photos.")}
@@ -136,15 +172,39 @@ export default function Studio({sample,close}:{sample:string;close:()=>void}){
       <button disabled={busy} onClick={()=>setView(view==="edit"?"bag":"edit")}>{view==="edit"?<><ShoppingBag/> Bag ({cart.length})</>:"Edit"}</button>
       <button aria-label="Close studio" disabled={busy} onClick={leave}><X/></button>
     </div>
-    {reading&&<Reader frames={calendar?pages:items} title={title} color={color} year={calendar?year:undefined} close={()=>setReading(false)}/>}
+    {reading&&<Reader change={write} frames={calendar?calendarPages:items} title={title} color={color} year={calendar?year:undefined} close={()=>setReading(false)}/>}
     {view==="edit"?<fieldset disabled={busy} className={s.grid}>
       <div className={s.visual}>
-        <div className={s.stage}>
+        <div className={s.stage} data-paged={(isBook||calendar)&&items.length>0}
+          {...((isBook||calendar)&&items.length?gestures:{})}>
           <div className={s.object} data-product={product} style={{transform:"rotateX("+(product==="Mat"?38:0)+"deg) rotateY("+(product==="Mug"||calendar?0:turn)+"deg)"}}>
             <canvas key={product+"-"+index+"-"+month} aria-label={(calendar?months[month]+" "+year+" ":"")+product+" preview" + (items.length?"":" with sample photo")} ref={canvas}/>
           </div>
         </div>
-        {(isBook||calendar)&&<button className={s.openReader} disabled={!items.length} onClick={()=>setReading(true)}>{calendar?"Open calendar":"Open photobook"}</button>}
+        {(isBook||calendar)&&items.length>0&&<>
+          <div className={s.flip}>
+            <button disabled={position===0} aria-label="Previous preview page" onClick={()=>flip(-1)}><ArrowLeft/></button>
+            <strong aria-live="polite">{calendar?months[month]:position?"Page "+(position+1):"Cover"} · {position+1}/{total}</strong>
+            <button disabled={position===total-1} aria-label="Next preview page" onClick={()=>flip(1)}><ArrowRight/></button>
+          </div>
+          <p>{total===1?"Add another photo or make a new page to flip.":"Swipe or tap either side to turn the page."}</p>
+          {isBook&&items.length<12&&<button onClick={async()=>{
+            setBusy(true);
+            try{
+              const image=new Image();
+              image.src=items[index].image.src;
+              await image.decode();
+              const next=items.slice();
+              next.splice(index+1,0,frame(image));
+              setItems(next);setIndex(index+1);
+            }catch{setNote("Could not add a page. Try another photo.")}
+            finally{setBusy(false)}
+          }}>Add page with this photo</button>}
+        </>}
+        {(isBook||calendar)&&<button className={s.openReader} disabled={!items.length&&!example}
+          onClick={()=>items.length?setReading(true):trySample()}>
+          {items.length?(calendar?"Open calendar":"Open photobook"):(calendar?"Try sample calendar":"Try sample photobook")}
+        </button>}
         {calendar?<div className={s.dates}>
           <select aria-label="Preview month" value={month} onChange={e=>setMonth(+e.target.value)}>
             {months.map((name,m)=><option value={m} key={name}>{name}</option>)}
@@ -154,7 +214,7 @@ export default function Studio({sample,close}:{sample:string;close:()=>void}){
           </select>
         </div>:<label className={s.turn}>Rotate preview<input type="range" min="-55" max="55" value={turn} onChange={e=>setTurn(+e.target.value)}/></label>}
         {items.length>0?<div className={s.strip}>{items.map((f,i)=>
-          <button key={i} aria-label={"Select photo "+(i+1)} aria-pressed={i===index} onClick={()=>calendar?setAssigned({...assigned,[month]:f.image}):setIndex(i)}><img src={f.image.src} alt=""/></button>)}</div>:<p>Sample design · Add a trip photo to begin.</p>}
+          <button key={i} aria-label={"Select photo "+(i+1)} aria-pressed={i===index} onClick={()=>calendar?setAssigned({...assigned,[month]:f.image}):setIndex(i)}><img src={f.image.src} alt=""/></button>)}</div>:<p>Try the sample or add your own photos below.</p>}
       </div>
       <div className={s.controls}>
         <h2>Make it yours.</h2>
@@ -174,6 +234,7 @@ export default function Studio({sample,close}:{sample:string;close:()=>void}){
           <button onClick={remove}>Remove</button>
         </div>}
         <label>{caption?"Page caption":"Trip title"}<input type="text" maxLength={52} value={label} onChange={e=>caption?update({caption:e.target.value}):setTitle(e.target.value)}/></label>
+        {(isBook||calendar)&&items.length>0&&<Writing story={calendar?stories[month]:current?.story} change={story=>write(position,story)}/>}
         <label>Frame colour<select value={color} onChange={e=>setColor(e.target.value)}><option value="#104f48">Deep teal</option><option value="#943f32">Terracotta</option><option value="#2f3347">Midnight</option></select></label>
         {!!items.length&&current&&<details><summary>Adjust crop</summary>
           {(["zoom","x","y"] as const).map(k=><label key={k}>{k==="zoom"?"Zoom":k==="x"?"Horizontal":"Vertical"}<input type="range" min={k==="zoom"?1:0} max={k==="zoom"?3:100} step={k==="zoom" ? 0.05 : 1} value={current[k]} onChange={e=>update({[k]:+e.target.value})}/></label>)}

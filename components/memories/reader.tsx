@@ -1,6 +1,7 @@
 import {useEffect, useRef, useState} from "react";
 import {ArrowLeft, ArrowRight, X} from "lucide-react";
-import {artwork, months, type Frame} from "./art";
+import {artwork, months, type Story, type Frame} from "./art";
+import {Writing,usePageTurn} from "./story";
 import s from "./studio.module.css";
 
 type Props = {
@@ -8,13 +9,14 @@ type Props = {
   title: string;
   color: string;
   year?: number;
+  change: (page:number,story:Story)=>void;
   close: () => void;
 };
 
-export default function Reader({frames, title, color, year, close}: Props) {
+export default function Reader({frames, title, color, year, change, close}: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const touch = useRef<{x:number; y:number} | null>(null);
+  const [writing,setWriting]=useState(false);
   const [page,setPage] = useState(0);
   const last = frames.length - 1;
   const product = year ? "Calendar" : "Photobook";
@@ -36,9 +38,11 @@ export default function Reader({frames, title, color, year, close}: Props) {
     setPage(current=>Math.max(0,Math.min(last,current+delta)));
   }
 
-  return <dialog ref={dialog} className={s.reader} aria-label={product+" reader"}
+  const gestures=usePageTurn(move);
+  return <dialog ref={dialog} className={s.reader} data-writing={writing} aria-label={product+" reader"}
     onCancel={event=>{event.preventDefault();close()}}
     onKeyDown={event=>{
+      if(event.target instanceof HTMLElement && event.target.closest("input,textarea,select"))return;
       if(event.altKey || event.metaKey || event.ctrlKey)return;
       switch(event.key){
         case "ArrowLeft": move(-1); break;
@@ -51,22 +55,11 @@ export default function Reader({frames, title, color, year, close}: Props) {
     }}>
     <div className={s.readerHead}>
       <strong>{product}</strong>
+      <button className={s.write} onClick={()=>setWriting(!writing)}>{writing?"Done":"Write"}</button>
       <button onClick={close} aria-label="Close reader"><X/></button>
     </div>
     <div className={s.sheet} data-calendar={!!year}
-      onTouchStart={event=>{
-        const point=event.touches[0];
-        touch.current=event.touches.length===1?{x:point.clientX,y:point.clientY}:null;
-      }}
-      onTouchCancel={()=>{touch.current=null}}
-      onTouchEnd={event=>{
-        const start=touch.current;
-        touch.current=null;
-        if(!start)return;
-        const point=event.changedTouches[0];
-        const dx=point.clientX-start.x;
-        if(Math.abs(dx)>42 && Math.abs(dx)>Math.abs(point.clientY-start.y))move(dx<0?1:-1);
-      }}>
+      {...gestures}>
       <canvas ref={canvas} key={page} aria-label={label+" · "+(year || !page ? title : frame.caption)}/>
     </div>
     <div className={s.pager}>
@@ -74,5 +67,6 @@ export default function Reader({frames, title, color, year, close}: Props) {
       <span aria-live="polite" aria-atomic="true">{label}<small>{page+1} of {frames.length}</small></span>
       <button aria-label="Next page" disabled={page===last} onClick={()=>move(1)}><ArrowRight/></button>
     </div>
+    {writing&&<Writing story={frame.story} change={story=>change(page,story)}/>}
   </dialog>;
 }
