@@ -87,7 +87,7 @@ with sync_playwright() as p:
   if page.locator('[data-do=read]').count():page.locator('[data-do=read]').click()
   expect(page.get_by_text('Everyone agrees!')).to_be_visible(timeout=18000)
   expect(page.get_by_text('Nairobi',exact=True)).to_be_visible()
-  expect(page.get_by_text('Must go stars broke a tie on likes.')).to_be_visible()
+  expect(page.get_by_text('Must go votes broke a tie on likes.')).to_be_visible()
  mobile.get_by_text("Share postcard").click()
  mobile.locator("dialog img").evaluate("img=>img.decode()")
  assert mobile.locator("dialog img").evaluate("img=>[img.naturalWidth,img.naturalHeight]")==[1080,1350]

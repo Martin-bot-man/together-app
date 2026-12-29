@@ -1,0 +1,37 @@
+.gi-owner,.gi-join{font:14px/1.55 Inter,Arial,sans-serif;color:#203630;box-sizing:border-box}
+.gi-owner *,.gi-join *{box-sizing:border-box}
+.gi-owner{background:#f6f7f6;padding:24px max(4%,calc((100vw - 1120px)/2)) 80px;min-height:100dvh}
+.gi-owner header,.gi-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gi-owner header{padding-bottom:18px;border-bottom:1px solid #d5dfdc}
+.gi-owner a,.gi-join>strong{font-weight:800;font-size:25px;letter-spacing:-1.5px;color:#125849;text-decoration:none}
+.gi-row>:first-child{margin-right:auto}
+.gi-owner section{background:white;border-radius:18px;border:1px solid #e1e7e5;padding:clamp(16px,3vw,28px);margin:15px 0}
+.gi-owner h1{font-size:clamp(24px,3vw,36px);letter-spacing:-1px}
+.gi-owner h2{font-size:19px;margin:0 0 12px}
+.gi-cards,.gi-events{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.gi-cards section{margin:0}
+.gi-cards b{display:block;font-size:32px;letter-spacing:-1px}
+.gi-events div{display:flex;justify-content:space-between;gap:8px;background:#eef6f2;border-radius:10px;padding:12px}
+.gi-table{overflow:auto}
+.gi-owner table{border-collapse:collapse;width:100%;font-size:13px}
+.gi-owner :is(td,th){padding:12px 14px;border-bottom:1px solid #ebeeed;text-align:left;white-space:nowrap}
+.gi-owner meter{width:130px;accent-color:#096557}
+.gi-owner .gi-lock{max-width:460px;margin:9vh auto}
+.mm dialog.gi-join,dialog.gi-join{position:fixed;inset:0;width:min(440px,94vw);height:fit-content;max-height:94dvh;padding:30px;margin:auto;border:none;border-radius:20px;background:#fffdf8;color:#193b34;text-align:left;color-scheme:light}
+.gi-join::backdrop{background:#0c302c99}
+.gi-join[open]{display:block}
+.gi-join:not([open]){display:none}
+.gi-join .gi-x{position:absolute;right:14px;top:14px}
+.gi-join h2,.mm .gi-join h2{font:32px Georgia,serif;margin:18px 0 8px}
+.gi-join p,.mm .gi-join p,.gi-owner p{font-size:14px;margin:6px 0 16px;color:#50665f}
+.gi-join form,.gi-lock form,.gi-join label,.gi-lock label{display:grid;gap:8px;font-weight:550}
+.gi-join form,.gi-lock form{gap:15px;margin-bottom:14px}
+.gi-join :is(input,select),.gi-owner input{width:100%;padding:10px 12px;color:#153830;background:white;border:1px solid #bfcfc8;font:16px Arial;border-radius:8px}
+.gi-owner button,.gi-join button,.mm .mm-join>button{display:inline-flex;gap:6px;align-items:center;justify-content:center;min-height:40px;font:600 13px Inter,Arial,sans-serif;padding:9px 13px;background:white;border:1px solid #d2ddda;color:#193b34;border-radius:10px;cursor:pointer}
+.gi-owner .gi-primary,.gi-join button.gi-primary,.mm .gi-join button.gi-primary{background:#145f52;color:white;width:fit-content}
+.gi-owner button:disabled{opacity:.5}
+.mm .mm-join>button{width:100%;background:#f3f8f7}
+@media(max-width:750px){.gi-cards,.gi-events{grid-template-columns:repeat(2,minmax(0,1fr))}.gi-cards section{padding:14px}}
+dialog.gi-join[open]{background:#fffdf8;color:#193b34;padding:30px;text-align:left;width:min(440px,94vw);margin:auto;max-height:94dvh}
+.gi-join[open] button.gi-primary{color:white;background:#145f52;padding:9px 16px}
+.gi-join[open] label :is(input,select){background:#fff;color:#153830}

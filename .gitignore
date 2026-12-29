@@ -48,3 +48,6 @@ __pycache__/
 
 # Managed live site checkout (editable source in beta/)
 /.gather-preview/
+
+# Local owner credentials and aggregate analytics
+/.gather-data/

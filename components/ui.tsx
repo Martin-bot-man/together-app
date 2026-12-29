@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, type ReactNode } from "react";
-import { X, Compass } from "lucide-react";
+import { X, BookOpen } from "lucide-react";
 export function Avatar({
   name,
   color = "teal",
@@ -26,7 +26,7 @@ export function Brand() {
   return (
     <span className="brand">
       <span className="brand-icon">
-        <Compass size={22} />
+        <BookOpen size={22} />
       </span>
       gather<span className="brand-dot">.</span>
     </span>
@@ -35,7 +35,7 @@ export function Brand() {
 export function Empty({ title, detail }: { title: string; detail: string }) {
   return (
     <div className="empty">
-      <Compass size={30} />
+      <BookOpen size={30} />
       <h3>{title}</h3>
       <p>{detail}</p>
     </div>

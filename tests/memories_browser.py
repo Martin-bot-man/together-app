@@ -24,7 +24,7 @@ with sync_playwright() as p:
             editor.get_by_role("button", name=name, exact=True).click()
         expect(editor.get_by_role("button",name="PDF")).to_be_disabled()
         requests = []
-        page.on("request",lambda r: requests.append(r.method) if r.url.startswith("http") else None)
+        page.on("request",lambda r: requests.append(r.method) if r.url.startswith("http") and "/api/insights" not in r.url and "ipapi.co" not in r.url else None)
         picker=editor.locator("input[type=file]")
         picker.set_input_files(dict(name="bad.jpg",mimeType="image/jpeg",buffer=b"bad"))
         expect(editor.get_by_role("status")).to_contain_text("skipped")

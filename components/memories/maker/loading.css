@@ -1,0 +1,7 @@
+.gather-loading{display:grid;place-content:center;justify-items:center;min-height:75dvh;color:#174338;background:#fffaf5;font:15px/1.6 Inter,Arial,sans-serif;text-align:center}
+.gather-loading strong{font-size:30px;letter-spacing:-1.6px}
+.gather-loading span{color:#e85d3f}
+.gather-loading div{display:flex;perspective:600px;box-shadow:0 9px 18px #582d171a;margin:24px auto}
+.gather-loading i{box-sizing:border-box;display:block;width:102px;height:122px;border:9px solid white;background:linear-gradient(#f3d7c9 76%,white 76% 85%,#e8daca 85% 90%,white 90%)}
+.gather-loading i+i{background-color:#d7e7df;transform-origin:left center;border-left-color:#f6ede4}
+@media(prefers-reduced-motion:no-preference){.gather-loading i+i{animation:gather-open 1.8s ease-in-out infinite alternate}@keyframes gather-open{to{transform:rotateY(-155deg)}}}

@@ -1,10 +1,11 @@
 "use client";
+import Waitlist from "../insights/waitlist";
 /* eslint-disable @next/next/no-html-link-for-pages -- Shared with the standalone Worker, which has no Next router. */
 import {useEffect,useRef,useState} from "react";
 import Studio from "../memories/maker";
 import Postcards from "./postcards";
 import {recommend} from "./scout";
-import {BookOpen,Sparkles,ArrowRight,ChevronLeft,ChevronRight,Bookmark,Compass,Copy,Fingerprint,MapPin,Layers,Share2,Users,X,Trophy,Check,Sun,Moon} from "lucide-react";
+import {BookOpen,Search,ArrowRight,ChevronLeft,ChevronRight,Bookmark,Compass,Copy,Fingerprint,MapPin,Layers,Share2,Users,X,Trophy,Check,Sun,Moon} from "lucide-react";
 import {guides,names,tags,ids,labels,moods as codes,countries,credits,readSaved} from "./catalog";
 import {failure} from "../../lib/anywhere";
 import {type Action,type Choice,type State,play,storage} from "./data";
@@ -67,7 +68,7 @@ export default function Match({hosted,home=false,summary,children}:{hosted:boole
   const dna=profile(answers);
   const favorites=[...saved,...(dna?.order.slice(0,2)||[])];
   const affinity=(i:number)=>favorites.reduce((score,j)=>score+Number([...codes[i]].some(m=>codes[j].includes(m))),0);
-  const highlights=[5,11,56,63,81]; // Watamu, Amboseli, Seychelles, Marrakesh, Kyoto
+  const highlights=[5,11,56,63,81];
   const ranked=[...highlights,...ids.slice(5).filter(i=>!highlights.includes(i))].sort((a,b)=>affinity(b)-affinity(a));
   const order=[...(dna?.order||all).flatMap((id,i)=>[id,ranked[i]]),...ranked.slice(5)];
   const moods:Record<string,number[]>={All:order};
@@ -178,13 +179,13 @@ export default function Match({hosted,home=false,summary,children}:{hosted:boole
   return <><Container className={s.page} data-dark={dark}>
    <div className={s.shell}>
     <header className={s.mast}>
-      <a className={s.brand} href="/"><Compass/>gather.</a>
+      <a className={s.brand} href="/"><BookOpen/>gather.</a>
       <nav aria-label="Gather">
         <button onClick={()=>{setOverlay(undefined);(document.getElementById("play")||document.body).scrollIntoView()}}><Layers/> Match</button>
         <button onClick={()=>open("explore")}><MapPin/> Explore</button>
         <button onClick={()=>open("quiz")}><Fingerprint/> Travel DNA</button>
         <button onClick={()=>open("saved")}><Bookmark/> Saved{saved.length?" "+saved.length:""}</button>
-        {game?<button onClick={()=>open("challenges")}><Trophy/> Badges</button>:<button onClick={()=>setStudio(true)}><BookOpen/> Memories</button>}
+        {game?<button onClick={()=>open("challenges")}><Trophy/> Badges</button>:<button data-event="start" onClick={()=>setStudio(true)}><BookOpen/> Memories</button>}
       </nav>
       {!hosted&&<a href="/account">Account</a>}
       <button className={s.icon} aria-label="Dark mode" aria-pressed={dark} onClick={()=>{save("theme",dark?"day":"night");setDark(!dark)}}>{dark?<Sun/>:<Moon/>}</button>
@@ -201,13 +202,13 @@ export default function Match({hosted,home=false,summary,children}:{hosted:boole
         <div className={s.pitch}>
           <small>Discover · Travel · Remember</small>
           <h1>The group chat<br/>deserves <em>a trip.</em></h1>
-          <p>Tell Scout what you love. Explore places from Watamu to Kyoto.</p>
+          <p>Tell Scout what you enjoy and find places to explore together.</p>
           <form role="search" className={s.search} onSubmit={event=>{
             event.preventDefault();
             if(query.trim()&&places.length===1)open("detail",places[0]);
             else document.getElementById("ideas")?.focus();
           }}>
-            <Sparkles/><input maxLength={180} type="search" aria-label="Search featured destinations" placeholder="Try a quiet beach" value={query} onChange={e=>ask(e.target.value)}/>
+            <Search/><input maxLength={180} type="search" aria-label="Search featured destinations" placeholder="Try a quiet beach" value={query} onChange={e=>ask(e.target.value)}/>
             <button aria-label="Show destinations"><ArrowRight/></button>
           </form>
           <div className={s.prompts}>
@@ -232,7 +233,7 @@ export default function Match({hosted,home=false,summary,children}:{hosted:boole
         {query&&<p aria-live="polite">{places.length?"Scout’s pick · "+names[places[0]]+" — "+guides[places[0]].title:"No featured places found."} <button onClick={()=>ask("")}>Clear search</button></p>}
         <div className={s.collection}>
           <span aria-live="polite">{query?"Your search":favorites.length?"Inspired by your picks":"Handpicked escapes"}</span>
-          {places.length>1&&<button onClick={generate}><Sparkles/> Generate my escape</button>}
+          {places.length>1&&<button onClick={generate}><Search/> Generate my escape</button>}
         </div>
         {gallery(places.slice(0,limit))}
         {limit<places.length&&<button className={s.more} onClick={()=>setLimit(limit+10)}>Show me more</button>}
@@ -248,13 +249,13 @@ export default function Match({hosted,home=false,summary,children}:{hosted:boole
         <article className={s.memories}>
           <div className={s.display} aria-hidden="true">
             <div className={s.fabric}><Picture hosted={hosted} index={2}/></div>
-            <div className={s.album}><Picture hosted={hosted} index={0}/><em>Diani, with love</em></div>
+            <div className={s.album}><Picture hosted={hosted} index={0}/><em>Family & Friends</em></div>
             <div className={s.cup}><Picture hosted={hosted} index={4}/></div>
           </div>
           <small><BookOpen/> Gather Memories</small>
           <h2>Beyond the camera roll.</h2>
           <p>Design a photo book, mug, wall calendar or tote with your trip photos. Preview and download your designs.</p>
-          <button onClick={()=>setStudio(true)}>Create a keepsake <ArrowRight/></button>
+          <button data-event="start" onClick={()=>setStudio(true)}>Create a keepsake <ArrowRight/></button>
         </article>
       </section>
       <section className={s.play} tabIndex={-1} id="play">
@@ -299,7 +300,9 @@ export default function Match({hosted,home=false,summary,children}:{hosted:boole
     <footer>
       {home?<a href="#cities">Find a city ↑</a>:<span>Gather · Trip Match</span>}
       {!game&&<button onClick={()=>open("challenges")}><Trophy/> Badges</button>}
+      {!game&&<Waitlist/>}
       <details><summary>Privacy & photo credits</summary>
+        <p>Gather counts visits and button clicks. IPAPI estimates city, region and country from your connection. Gather stores aggregate locations, without IP addresses. Do Not Track and Global Privacy Control disable analytics.</p>
         <p>Memories autosaves your designs and photos in this browser. Clear your project on shared devices. Checkout is simulated.</p>
         <p>Scout ranks guides in your browser. Searches aren’t sent to an AI service. It cannot check live prices.</p>
         <p>Saved places, quiz answers and badges stay on this browser. Shared rounds store player identifiers and choices. Access expires in 48 hours. End a round to clear the votes. Only share invites with your group.</p>

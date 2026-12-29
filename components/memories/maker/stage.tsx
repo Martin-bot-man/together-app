@@ -1,10 +1,12 @@
-import {useEffect,useRef,useState,type CSSProperties} from "react";
+import {useLayoutEffect,useEffect,useRef,useState,type CSSProperties} from "react";
 import {ChevronLeft,ChevronRight,Download,ImagePlus,Minus,Pencil,Plus,RotateCw,X} from "lucide-react";
 import {jpeg,months,pagePDF} from "../art";
 import {usePageTurn} from "../story";
 import {height,layout,render} from "./artwork";
 import {fonts,products,type Page} from "./model";
 import {useMaker} from "./project";
+import {useBookFlip} from "./flip";
+import {useVisible} from "./media";
 import {CropBar} from "./panels";
 
 function boxStyle(box:{x:number;y:number;width:number;height:number},h:number){
@@ -18,7 +20,7 @@ function Sheet({index,preview}:{index:number;preview:boolean}){
   const {boxes,text}=layout(p,product),h=height(product);
   const selected=index===m.active;
   const writing=m.inline&&selected&&!preview;
-  useEffect(()=>{
+  useLayoutEffect(()=>{
     const canvas=ref.current!;
     render(canvas,p,product,m.images,m.design.year,index);
     if(product!=="mug")return;
@@ -40,11 +42,11 @@ function Sheet({index,preview}:{index:number;preview:boolean}){
   function editText(){
     m.select(index);m.setTool("Text");m.setInline(true);
   }
-  return <div className="mm-sheet relative" data-active={!preview&&selected} style={{aspectRatio:"1000/"+h}}>
+  return <div className="mm-sheet relative" data-page-id={p.pageId} data-active={!preview&&selected} style={{aspectRatio:"1000/"+h}}>
     <canvas ref={ref} aria-label={label+" artwork"}/>
     {!preview&&boxes.map((box,n)=>{
       const empty=!p.slots[n].id;
-      return <button key={n} aria-label={label+" frame "+(n+1)} className="mm-frame absolute"
+      return <button key={p.slots[n].slotId} data-slot-id={p.slots[n].slotId} aria-label={label+" frame "+(n+1)} className="mm-frame absolute"
         data-selected={selected&&n===m.selected} data-empty={empty} style={boxStyle(box,h)}
         onClick={()=>{m.select(index,n);m.setTool("Photos")}}
         onDragOver={e=>{e.preventDefault();e.currentTarget.dataset.over="true"}}
@@ -72,10 +74,17 @@ export function PhotoBookSpread({preview=false}:{preview?:boolean}){
   const pair=m.position[m.group];
   const gestures=usePageTurn(m.turn,m.product==="calendar",true);
   const scale=preview?1:m.zoom/100;
-  return <div className="mm-document" data-product={m.product} data-double={pair.length===2}
+  const root=useBookFlip(m.product==="book",m.group);
+  return <div ref={root} onClickCapture={e=>{
+    if(m.product!=="book"||preview||!e.detail||e.target instanceof HTMLTextAreaElement)return;
+    const box=e.currentTarget.getBoundingClientRect();
+    const edge=Math.min(32,box.width*.09);
+    const step=e.clientX<box.left+edge?-1:e.clientX>box.right-edge?1:0;
+    if(step&&m.position[m.group+step]){e.stopPropagation();m.turn(step)}
+  }} className="mm-document" data-product={m.product} data-double={pair.length===2}
     style={{"--scale":scale} as CSSProperties}
     {...(preview?{}:gestures)}>
-    {pair.map(i=><Sheet key={i} index={i} preview={preview}/>)}
+    {pair.map(i=><Sheet key={m.design.pages[i].pageId} index={i} preview={preview}/>)}
   </div>;
 }
 
@@ -111,13 +120,13 @@ function Navigator(){
 }
 
 function Mini({page,index}:{page:Page;index:number}){
-  const {images,product,design}=useMaker();
-  const ref=useRef<HTMLCanvasElement>(null);
+  const {images,product,design,ensure}=useMaker();
+  const {ref,visible}=useVisible<HTMLCanvasElement>();
+  useEffect(()=>{if(visible)void ensure([page])},[visible,ensure,page]);
   useEffect(()=>{
-    const c=document.createElement("canvas");
-    render(c,page,product,images,design.year,index);
-    ref.current!.getContext("2d")!.drawImage(c,0,0,80,96);
-  },[page,index,images,product,design.year]);
+    if(!visible)return;
+    render(ref.current!,page,product,images,design.year,index,.08);
+  },[page,index,images,product,design.year,visible,ref]);
   return <canvas ref={ref} width="80" height="96"/>;
 }
 
@@ -169,7 +178,10 @@ export function PreviewModal(){
   async function download(){
     setWorking(true);setError(false);
     try{
-      const paint=(c:HTMLCanvasElement,i:number)=>render(c,m.design.pages[i],m.product,m.images,m.design.year,i);
+      const required=pdf?m.design.pages:[m.design.pages[m.active]];
+      const loaded=await m.ensure(required);
+      if(required.some(p=>p.slots.some(s=>s.id&&!loaded[s.id])))throw Error("Missing photo");
+      const paint=(c:HTMLCanvasElement,i:number)=>render(c,m.design.pages[i],m.product,loaded,m.design.year,i);
       const canvas=document.createElement("canvas");
       if(!pdf)paint(canvas,m.active);
       const blob=pdf?await pagePDF(m.design.pages.length,paint):await jpeg(canvas);
@@ -179,13 +191,13 @@ export function PreviewModal(){
     }catch{setError(true)}finally{setWorking(false)}
   }
   return <Overlay title={products[m.product].name+" preview"}>
-    <div className="mm-viewport" {...gestures}><PhotoBookSpread key={m.group} preview/></div>
+    <div className="mm-viewport" {...gestures}><PhotoBookSpread preview/></div>
     <Navigation/>
     <div className="mm-bottom flex items-center justify-center">
       {error&&<span role="alert">Could not export.</span>}
       {m.product==="mug"&&<label className="flex items-center">Wrap<input aria-label="Rotate preview" type="range" min={-180} max={180} value={m.angle} onChange={e=>m.setAngle(+e.target.value)}/></label>}
       <button className="mm-outline" disabled={working} onClick={download}><Download/>{working?"Preparing…":pdf?"Download PDF":"Download side"}</button>
-      <button className="mm-action" onClick={m.addCart}>Add to cart</button>
+      <button className="mm-action" data-event="add" onClick={m.addCart}>{m.editing?"Update cart":"Add to cart"}</button>
     </div>
   </Overlay>;
 }

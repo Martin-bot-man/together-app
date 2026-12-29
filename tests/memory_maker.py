@@ -8,6 +8,8 @@ with sync_playwright() as pw:
     for width in [1440,768,390,320]:
         page=browser.new_page(viewport={"width":width,"height":920},has_touch=width<700)
         page.set_default_timeout(9000)
+        page.route("https://ipapi.co/**",lambda route:route.abort())
+        page.route("**/api/insights",lambda route:route.fulfill(json={"ok":True}))
         errors=[]
         page.on("pageerror",lambda e:errors.append(str(e)))
         page.goto(base)
@@ -21,9 +23,10 @@ with sync_playwright() as pw:
             assert page.locator(".mm-sheet").first.bounding_box()["width"]>60
             page.screenshot(path=f"/tmp/mm-{view}-{width}.png")
         def data():
+            page.wait_for_timeout(300)
             return page.evaluate("JSON.parse(localStorage.getItem('gather-maker-v1'))")
         click("Memories")
-        expect(studio.locator(".mm-thumbs img")).to_have_count(8)
+        expect(studio.locator(".mm-thumbs button")).to_have_count(8)
         check("home")
         studio.get_by_label("Project title").fill("Zanzibar")
         click("Next page")
@@ -62,13 +65,13 @@ with sync_playwright() as pw:
         click("Memories")
         expect(studio.get_by_label("Project title")).to_have_value("Zanzibar")
         assert data()["designs"]["book"]["pages"][2]["text"]=="The spice market"
-        expect(studio.locator(".mm-thumbs img")).to_have_count(10)
+        expect(studio.locator(".mm-thumbs button")).to_have_count(10)
         click("Preview")
         preview=page.get_by_role("dialog",name="Photo Book preview")
         expect(preview.locator(".mm-frame")).to_have_count(0)
         page.keyboard.press("ArrowLeft")
         expect(preview.get_by_text("Front cover")).to_be_visible()
-        box=preview.locator("canvas").bounding_box()
+        box=preview.locator(".mm-sheet canvas").bounding_box()
         page.mouse.move(box["x"]+box["width"]*.8,box["y"]+110)
         page.mouse.down()
         page.mouse.move(1,box["y"]+110,steps=10)
@@ -102,8 +105,12 @@ with sync_playwright() as pw:
         expect(page.get_by_text("Your cart is empty.")).to_be_visible()
         click("Continue designing")
         click("Add to cart")
-        click("Simulate checkout")
-        expect(page.get_by_text("Demo checkout complete.",exact=False)).to_be_visible()
+        click("Proceed to Checkout")
+        form=page.locator(".mm-checkout")
+        for key,value in {"name":"Demo User","email":"demo@example.invalid","phone":"1234567890","address":"42 Example Road"}.items():
+            form.locator(f"[name={key}]").fill(value)
+        click("Confirm demo order")
+        expect(page.get_by_text("Demo order confirmed",exact=False)).to_be_visible()
         assert not errors,errors
         page.close()
         print(width,"passed",flush=True)

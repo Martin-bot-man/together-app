@@ -10,33 +10,38 @@ export type Product = keyof typeof products;
 export const productIds = Object.keys(products) as Product[];
 export const tools = ["Photos","Layouts","Backgrounds","Text","Embellishments"] as const;
 export type Tool = typeof tools[number];
-export type Slot = {placeholder?:boolean;id:string; x:number; y:number; zoom:number};
-export const slot = (id=""):Slot=>({id,x:50,y:50,zoom:1});
+export function uid(){
+  return Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-");
+}
+export const stamps=["♥","●","◆","♫","☾","❀","♧","◯","∞"];
+export type Slot = {slotId:string;placeholder?:boolean;id:string; x:number; y:number; zoom:number};
+export const slot = (id=""):Slot=>({slotId:uid(),id,x:50,y:50,zoom:1});
 export const fonts={Editorial:"Georgia, serif",Modern:'Inter, Arial, sans-serif',Typewriter:"monospace",Script:"cursive"};
 export type Page = {
+  pageId:string;
   slots:Slot[]; text:string; font:keyof typeof fonts; size:number; color:string;
   align:"left"|"center"|"right"; bg:string; border:"None"|"Inset"|"Double"; mark:string;
 };
 export type Design = {pages:Page[];year:number};
-export type Item = {design:Design;product:Product;title:string;quantity:number};
+export type Item = {itemId:string;unitPrice:number;design:Design;product:Product;title:string;quantity:number};
 export type Project = {title:string;product:Product;uploads:string[];designs:Record<Product,Design>;cart:Item[]};
 export type Images = Record<string,HTMLImageElement>;
 export const samples=["0","4","3","2","5","6","7","8"];
 export const money=(amount:number)=>"$"+(amount/100).toFixed(2);
 export function page(ids=[""],text=""):Page{
-  return {slots:ids.map(id=>({...slot(id),placeholder:samples.includes(id)})),text,font:"Editorial",size:62,color:"#183b36",align:"center",bg:"#fffbf1",border:"None",mark:""};
+  return {pageId:uid(),slots:ids.map(id=>({...slot(id),placeholder:samples.includes(id)})),text,font:"Editorial",size:62,color:"#183b36",align:"center",bg:"#fffbf1",border:"None",mark:""};
 }
 export function initial():Project{
   const year=new Date().getFullYear()+1;
-  return {title:"Summer memories",product:"book",cart:[],uploads:[],designs:{
+  return {title:"Our Best Moments 2026",product:"book",cart:[],uploads:[],designs:{
     book:{year,pages:[
-      {...page(["0"],"Summer memories"),border:"Inset",mark:"✦"},
-      page(["4","8"],"Along the coast"),page(["3"],"Postcards from Barcelona"),
+      {...page(["0"],"Our Best Moments 2026"),border:"Inset"},
+      page(["4","8"],"Family & Friends"),page(["3"],"Together"),
       page(["2","5","6","7"]),page([""],"The little things")
     ]},
     calendar:{year,pages:Array.from({length:12},(_,i)=>page([samples[i%8]]))},
-    mug:{year,pages:[page(["4","0"],"Sun chaser"),page(["3"])]},
-    tote:{year,pages:[page(["2"],"Into the wild"),page([""])]}
+    mug:{year,pages:[page(["4","0"],"A little joy"),page(["3"])]},
+    tote:{year,pages:[page(["2"],"Everyday favorites"),page([""])]}
   }};
 }
 export function groups(product:Product,pages:Page[]){
@@ -52,13 +57,20 @@ export function autoFill(design:Design,product:Product,ids:string[]){
   for(const starter of [false,true]){
     for(const p of pages)for(const [i,s] of p.slots.entries()){
       if(!waiting.length)break;
-      if(starter?s.placeholder&&!samples.includes(waiting[0]):!s.id)p.slots[i]=slot(waiting.shift());
+      if(starter?s.placeholder&&!samples.includes(waiting[0]):!s.id)p.slots[i]={...slot(waiting.shift()),slotId:s.slotId};
     }
   }
   if(product==="book")while(waiting.length && pages.length<41){
     pages.push(page([waiting.shift()!]),page([waiting.shift()||""]));
   }
   return {pages,remaining:waiting.length,changed:pages.some((p,i)=>p.slots.some((s,j)=>s.id!==design.pages[i]?.slots[j].id))};
+}
+export function copyDesign(design:Design):Design{
+  return {...design,pages:design.pages.map(p=>({...p,pageId:uid(),
+    slots:p.slots.map(s=>({...s,slotId:uid()}))}))};
+}
+export function signature(design:Design){
+  return JSON.stringify(design,(key,value)=>key==="pageId"||key==="slotId"?undefined:value);
 }
 export const key="gather-maker-v1";
 export function load():Project{
@@ -67,30 +79,65 @@ export function load():Project{
   const data:Project=JSON.parse(json);
   if(!productIds.includes(data.product)||!Array.isArray(data.uploads)||!Array.isArray(data.cart)||
     productIds.some(id=>!data.designs[id].pages.length))throw Error("Invalid project");
+  const seen=new Set<string>();
+  function unique(id:string){
+    const value=id&&!seen.has(id)?id:uid();
+    seen.add(value);
+    return value;
+  }
+  for(const design of [...Object.values(data.designs),...data.cart.map(item=>item.design)]){
+    for(const p of design.pages){
+      p.pageId=unique(p.pageId);
+      if(!stamps.includes(p.mark))p.mark="";
+      for(const s of p.slots)s.slotId=unique(s.slotId);
+    }
+  }
+  for(const item of data.cart){
+    item.itemId=unique(item.itemId);
+    item.unitPrice??=products[item.product].price;
+  }
   return data;
 }
 
 // Keep image bytes outside the synchronous metadata store.
 export async function library(){
   const db=await new Promise<IDBDatabase>((resolve,reject)=>{
-    const open=indexedDB.open("gather-maker-photos",1);
-    open.onupgradeneeded=()=>open.result.createObjectStore("images");
+    const open=indexedDB.open("gather-maker-photos",2);
+    open.onupgradeneeded=()=>{
+      for(const name of ["images","thumbs"])if(!open.result.objectStoreNames.contains(name))open.result.createObjectStore(name);
+    };
     open.onsuccess=()=>resolve(open.result);
     open.onerror=()=>reject(open.error);
   });
-  function run(id:string,value?:string){
+  function run(id:string,value?:string,name="images"){
     return new Promise<string>((resolve,reject)=>{
-      const tx=db.transaction("images",value?"readwrite":"readonly");
-      const store=tx.objectStore("images");
+      const tx=db.transaction(name,value?"readwrite":"readonly");
+      const store=tx.objectStore(name);
       const request=value?store.put(value,id):store.get(id);
       tx.oncomplete=()=>resolve(request.result);
       tx.onabort=()=>reject(tx.error);
     });
   }
-  return {get:run,close:()=>db.close(),async add(file:File){
+  async function thumbnail(id:string,image:HTMLImageElement){
+    const c=document.createElement("canvas");
+    const ratio=Math.min(1,280/Math.max(image.naturalWidth,image.naturalHeight));
+    c.width=Math.max(1,Math.round(image.naturalWidth*ratio));
+    c.height=Math.max(1,Math.round(image.naturalHeight*ratio));
+    c.getContext("2d")!.drawImage(image,0,0,c.width,c.height);
+    const data=c.toDataURL("image/jpeg",.8);
+    await run(id,data,"thumbs");
+    return data;
+  }
+  return {get:run,async thumb(id:string){
+    const data=await run(id,undefined,"thumbs");
+    if(data)return data;
+    const image=new Image();image.src=await run(id);await image.decode();
+    return thumbnail(id,image);
+  },close:()=>db.close(),async add(file:File){
     const {image}=await localPhoto(file);
-    const id=Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-");
+    const id=uid();
     await run(id,image.src);
-    return {image,id};
+    await thumbnail(id,image);
+    return id;
   }};
 }

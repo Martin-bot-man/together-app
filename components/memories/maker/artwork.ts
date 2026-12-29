@@ -14,10 +14,11 @@ export function layout(p:Page,product:Product){
   const boxes=p.slots.map((_,i)=>({x:margin+i%cols*(width+gap),y:margin+Math.floor(i/cols)*(size+gap),width,height:size}));
   return {boxes,text:{x:margin,y:bottom-textHeight,width:1000-margin*2,height:textHeight}};
 }
-export function render(canvas:HTMLCanvasElement,p:Page,product:Product,images:Images,year:number,index:number){
+export function render(canvas:HTMLCanvasElement,p:Page,product:Product,images:Images,year:number,index:number,scale=1){
   const h=height(product);
-  canvas.width=1000;canvas.height=h;
+  canvas.width=Math.round(1000*scale);canvas.height=Math.round(h*scale);
   const ctx=canvas.getContext("2d")!;
+  ctx.scale(scale,scale);
   const [first,second]=p.bg.split("/");
   const gradient=ctx.createLinearGradient(0,0,1000,h);
   gradient.addColorStop(0,first);gradient.addColorStop(1,second||first);

@@ -1,4 +1,5 @@
 import {useEffect,useRef,useState} from "react";
+import {StudioLoading} from "./loading";
 import Classic from "../studio";
 import {photo} from "../../match/data";
 import {Maker,useProject} from "./project";
@@ -23,22 +24,30 @@ function Workspace({hosted,close,classic}:{hosted:boolean;close:()=>void;classic
     document.body.style.overflow="hidden";
     return ()=>{el.close();document.body.style.overflow=old};
   },[]);
+  useEffect(()=>{
+    function shortcut(e:KeyboardEvent){
+      if(m.modal||m.busy||!m.ready||ref.current?.querySelector("dialog[open]"))return;
+      if(e.target instanceof HTMLElement&&e.target.closest("input,textarea,select,[contenteditable]"))return;
+      if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();m.history(e.shiftKey)}
+      if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
+        e.preventDefault();m.turn(e.key==="ArrowLeft"?-1:1);
+      }
+    }
+    window.addEventListener("keydown",shortcut);
+    return ()=>window.removeEventListener("keydown",shortcut);
+  },[m]);
   return <Maker.Provider value={m}>
     <dialog ref={ref} className="mm" aria-label="Gather MemoryMaker"
       onCancel={e=>{e.preventDefault();if(!m.busy&&!m.modal)close()}}
-      onKeyDown={e=>{
-        if(m.modal||m.busy||e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement||e.target instanceof HTMLSelectElement)return;
-        if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();m.history(e.shiftKey)}
-        if(e.key==="ArrowLeft")m.turn(-1);
-        if(e.key==="ArrowRight")m.turn(1);
-      }}>
+      >
       {m.ready?<fieldset disabled={m.busy} className="mm-work">
         <TopBar close={close}/>
         <ProductSwitcher/>
         <div className="mm-body">
           <ToolRail/><AssetPanel classic={classic}/><CanvasStage/>
         </div>
-      </fieldset>:<div className="mm-load">Opening your studio… <button onClick={close}>Close</button></div>}
+      </fieldset>:<StudioLoading/>}
+      {m.busy&&<div className="mm-busy" role="status">Preparing your photos…</div>}
       {m.message&&<div role="status" className="mm-tip">{m.message}</div>}
       {m.modal==="preview"&&<PreviewModal/>}
       {m.modal==="cart"&&<CartDrawer/>}

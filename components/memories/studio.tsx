@@ -47,7 +47,7 @@ export default function Studio({sample,close}:{sample:string;close:()=>void}){
     setAssigned(Object.fromEntries(Object.entries(assigned).filter(([,image])=>image!==items[index].image)));
     setItems(items.filter((_,i)=>i!==index));setIndex(Math.max(0,index-1));
   }
-  const [title,setTitle]=useState("Our getaway");
+  const [title,setTitle]=useState("Our best moments");
   const [color,setColor]=useState("#104f48");
   const [turn,setTurn]=useState(-12);
   const [busy,setBusy]=useState(false);

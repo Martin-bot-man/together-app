@@ -1,7 +1,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUp, Sparkles } from "lucide-react";
+import { ArrowUp, MessageCircle } from "lucide-react";
 import { Brand } from "./ui";
 import CityFinder from "./city-finder";
 import CityGuide from "./city-guide";
@@ -29,7 +29,7 @@ function Planner({place}: {place:string}) {
     } finally {setBusy(false);}
   }
   return <section className={s.chat} aria-label="AI trip planner">
-    <h2><Sparkles size={20}/> Ask Gather</h2>
+    <h2><MessageCircle size={20}/> Ask Gather</h2>
     <p>Let’s plan {place.split(",")[0]}. What would make this trip special?</p>
     <div role="log" aria-live="polite">
       {turns.map((line,i) => <p key={i}><b>{i%2 ? "Gather" : "You"}</b> {line}</p>)}

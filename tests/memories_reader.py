@@ -29,7 +29,7 @@ with sync_playwright() as pw:
             page.screenshot(path=f"/tmp/gather-{product}-{width}.png")
             next_page.click()
             expect(reader.locator("canvas")).to_have_attribute("aria-label",
-                "Page 2 · Into the forest" if count == 2 else "February 2028 · Our getaway")
+                "Page 2 · Into the forest" if count == 2 else "February 2028 · Our best moments")
             page.keyboard.press("ArrowLeft")
             expect(prev).to_be_disabled()
             canvas = reader.locator("canvas")

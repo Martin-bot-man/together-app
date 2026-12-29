@@ -42,7 +42,7 @@ function Community({place}: {place:string}) {
       </div>
       <div><h3>Traveler reviews</h3>
         {!data.reviews.length && <p>No reviews yet. Visited before? Review a past trip from My trips.</p>}
-        {data.reviews.map((r,i) => <p key={i}>★ {r.rating}/5 · Highlight · {r.theme}</p>)}
+        {data.reviews.map((r,i) => <p key={i}>Rating {r.rating}/5 · Highlight · {r.theme}</p>)}
         {!!data.reviews.length && <small>Self-reported by Gather members</small>}
       </div>
     </div>
@@ -50,7 +50,7 @@ function Community({place}: {place:string}) {
     <div className={s.awards}>
       {[["Rally the crew","Get a vote in your poll"],["Group decision","Save a poll winner"],["Local tip","Share a past trip review"]].map(([badge,task]) =>
         <div key={badge} data-earned={data.badges.includes(badge)}>
-          <strong>{data.badges.includes(badge) ? "★ Earned · " : "◇ "}{badge}</strong>
+          <strong>{data.badges.includes(badge) ? "Earned · " : "◇ "}{badge}</strong>
           <div>{task}</div>
         </div>)}
     </div>

@@ -33,3 +33,4 @@ const source = await read("server.mjs") + "\nconst page=" + JSON.stringify(page)
   ";\nconst images=" + JSON.stringify(images) + ";\nconst script="+JSON.stringify(script)+";\n";
 await mkdir(new URL("../build/", import.meta.url), {recursive:true});
 await writeFile(new URL("../build/trip-match.mjs", import.meta.url), source);
+await build({entryPoints:["lib/insights-server.ts"],platform:"node",format:"esm",outfile:"build/insights-server.mjs"});

@@ -1,0 +1,42 @@
+import {useRef,useState,type FormEvent} from "react";
+import {X} from "lucide-react";
+import {interests,register} from "./visitor";
+import "./insights.css";
+
+export default function Waitlist(){
+  const ref=useRef<HTMLDialogElement>(null);
+  const [status,setStatus]=useState<"open"|"sending"|"saved"|"local"|"failed">("open");
+  async function submit(e:FormEvent<HTMLFormElement>){
+    e.preventDefault();
+    const form=e.currentTarget;
+    const fields=new FormData(form);
+    setStatus("sending");
+    try{
+      const shared=await register(String(fields.get("name")),String(fields.get("email")),String(fields.get("interest")));
+      form.reset();
+      setStatus(shared?"saved":"local");
+    }catch{setStatus("failed")}
+  }
+  return <>
+    <button type="button" data-event="waitlist" onClick={()=>{setStatus("open");ref.current?.showModal()}}>Join the Waitlist</button>
+    <dialog ref={ref} className="gi-join" aria-label="Join the Waitlist" onClose={()=>ref.current?.querySelector("form")?.reset()}>
+      <button className="gi-x" type="button" aria-label="Close waitlist" onClick={()=>ref.current?.close()}><X size={18}/></button>
+      <strong>gather.</strong>
+      {status==="saved"||status==="local"?<div role="status">
+        <h2>{status==="saved"?"You’re on the list":"Saved on this device"}</h2>
+        <p>{status==="saved"?"Thanks for joining. We’ll email you when early access opens.":"The server is unavailable. Your details are saved only in this browser. Please retry when connected."}</p>
+      </div>:<>
+        <h2>Join the Waitlist</h2>
+        <p>Get early access to print offers, bulk gifts and mobile updates.</p>
+        <form onSubmit={submit}>
+          <label>Name<input name="name" required maxLength={100} pattern=".*\S.*" autoComplete="name"/></label>
+          <label>Email<input name="email" type="email" required maxLength={254} autoComplete="email" pattern=".+@.+\..+"/></label>
+          <label>Interest<select name="interest">{interests.map(t=><option key={t}>{t}</option>)}</select></label>
+          <small>By joining, you agree to email updates. Your interest and approximate country are saved with your contact details.</small>
+          {status==="failed"&&<p role="alert">Check your details and browser storage, then try again.</p>}
+          <button disabled={status==="sending"} className="gi-primary">{status==="sending"?"Joining…":"Join now"}</button>
+        </form>
+      </>}
+    </dialog>
+  </>;
+}

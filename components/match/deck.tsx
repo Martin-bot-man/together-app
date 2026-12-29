@@ -1,5 +1,5 @@
 import {useState, useEffect, useRef} from "react";
-import {Bookmark,Heart,Images,RotateCcw,Star,X} from "lucide-react";
+import {Bookmark,Heart,Images,RotateCcw,Flag,X} from "lucide-react";
 import {guides} from "../../lib/guides";
 import {names as destinations} from "./catalog";
 import {names,tags,photo,type Choice,type Game} from "./data";
@@ -74,7 +74,7 @@ export function Deck({hosted,busy,saved,toggle,show,submit,blocked}:{
       </div>
       <div className={s.decisions}>
         <button data-do="skip" onClick={()=>choose("skip")}><X/> Skip</button>
-        <button data-do="star" disabled={star!==-1} onClick={()=>choose("star")}><Star fill="currentColor"/> Must go</button>
+        <button data-do="star" disabled={star!==-1} onClick={()=>choose("star")}><Flag fill="currentColor"/> Must go</button>
         <button data-do="like" onClick={()=>choose("like")}><Heart fill="currentColor"/> Like</button>
       </div>
       <p className={s.note}>{star<0?"One Must go per round. It counts as a like and breaks ties.":"Must go · "+names[star]+". Change it during review."}</p>
@@ -84,7 +84,7 @@ export function Deck({hosted,busy,saved,toggle,show,submit,blocked}:{
         <span>{name}</span>
         <button disabled={busy} aria-label={"Must go "+name} aria-pressed={star===j} onClick={()=>{
           setPicks(picks.map((v,k)=>k===j?(v==="star"?"like":"star"):(v==="star"?"like":v)));
-        }}><Star fill={star===j?"currentColor":"none"}/></button>
+        }}><Flag fill={star===j?"currentColor":"none"}/></button>
         <button disabled={busy} onClick={()=>setPicks(picks.map((v,k)=>j===k?(v==="skip"?"like":"skip"):v))}>
           {picks[j]==="skip"?"Skipped":picks[j]==="star"?"Must go":"Liked"}</button>
       </div>)}
@@ -112,7 +112,7 @@ export function Reveal({game,solo,hosted,show,share}:{game:Game;solo:boolean;hos
       </div>
       {matches.length>1&&<div className={s.tabs}>{matches.map((n,j)=>
         <button key={n} aria-pressed={j===page} onClick={()=>setPage(j)}>{"Pick "+(j+1)+" · "+names[n]}</button>)}</div>}
-      {!!game.starTie&&<p>Must go stars broke a tie on likes.</p>}
+      {!!game.starTie&&<p>Must go votes broke a tie on likes.</p>}
       <div className={s.actions}>
         <button className={s.primary} onClick={()=>share(i)}>Share postcard</button>
         <button onClick={()=>show(i)}>Explore destination</button>
