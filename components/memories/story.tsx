@@ -22,22 +22,58 @@ export function Writing({story=defaults,change}:{story?:Story;change:(value:Stor
   </div>;
 }
 
-// Mouse dragging, edge taps and horizontal swipes work on both sized previews.
-export function usePageTurn(turn:(step:number)=>void){
-  const lastTouch=useRef(0);
+// Keep the drag active even when the pointer crosses the page edge.
+export function usePageTurn(turn:(step:number)=>void,calendar:boolean){
   const start=useRef<{x:number;y:number}|null>(null);
-  function finish(x:number,y:number,box:DOMRect){
+  const wheel=useRef({time:0,distance:0,turned:false});
+  function finish(x:number,y:number,box:DOMRect,mouse=false){
     const from=start.current;
     start.current=null;
     if(!from)return;
     const dx=x-from.x, dy=y-from.y;
-    if(Math.abs(dx)>32 && Math.abs(dx)>Math.abs(dy))turn(dx<0?1:-1);
+    const vertical=calendar && mouse && Math.abs(dy)>Math.abs(dx);
+    const distance=vertical?dy:dx;
+    if(Math.abs(distance)>28 && (vertical || Math.abs(dx)>Math.abs(dy)))turn(distance<0?1:-1);
     else if(Math.abs(dx)<8 && Math.abs(dy)<8)turn(x<box.left+box.width/2?-1:1);
   }
+  function clear(el:HTMLElement){
+    el.style.removeProperty("--drag-angle");
+    delete el.dataset.dragging;
+    start.current=null;
+  }
   return {
-    onMouseDown(e:React.MouseEvent){if(e.button===0 && Date.now()-lastTouch.current>700)start.current={x:e.clientX,y:e.clientY}},
-    onMouseUp(e:React.MouseEvent){finish(e.clientX,e.clientY,e.currentTarget.getBoundingClientRect())},
-    onMouseLeave(){start.current=null},
+    onPointerDown(e:React.PointerEvent<HTMLElement>){
+      if(e.pointerType==="touch" || !e.isPrimary || e.button!==0)return;
+      e.currentTarget.setPointerCapture(e.pointerId);
+      e.currentTarget.dataset.dragging="true";
+      start.current={x:e.clientX,y:e.clientY};
+    },
+    onPointerMove(e:React.PointerEvent<HTMLElement>){
+      if(!start.current || !e.currentTarget.hasPointerCapture(e.pointerId) || e.pointerType==="touch")return;
+      const dx=e.clientX-start.current.x,dy=e.clientY-start.current.y;
+      const distance=calendar && Math.abs(dy)>Math.abs(dx)?dy:dx;
+      const angle=Math.max(-65,Math.min(65,distance*.18));
+      e.currentTarget.style.setProperty("--drag-angle",angle+"deg");
+    },
+    onPointerUp(e:React.PointerEvent<HTMLElement>){
+      if(e.pointerType==="touch" || !e.currentTarget.hasPointerCapture(e.pointerId))return;
+      finish(e.clientX,e.clientY,e.currentTarget.getBoundingClientRect(),true);
+      clear(e.currentTarget);
+    },
+    onLostPointerCapture(e:React.PointerEvent<HTMLElement>){
+      if(e.pointerType!=="touch")clear(e.currentTarget);
+    },
+    onWheel(e:React.WheelEvent){
+      if(e.ctrlKey || Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;
+      const gesture=wheel.current;
+      if(e.timeStamp-gesture.time>200){gesture.distance=0;gesture.turned=false}
+      gesture.time=e.timeStamp;
+      gesture.distance+=e.deltaX;
+      if(!gesture.turned && Math.abs(gesture.distance)>35){
+        gesture.turned=true;
+        turn(Math.sign(gesture.distance));
+      }
+    },
     onTouchStart(e:React.TouchEvent){
       const point=e.touches[0];
       start.current=e.touches.length===1?{x:point.clientX,y:point.clientY}:null;
@@ -45,7 +81,6 @@ export function usePageTurn(turn:(step:number)=>void){
     onTouchCancel(){start.current=null},
     onTouchEnd(e:React.TouchEvent){
       const point=e.changedTouches[0];
-      lastTouch.current=Date.now();
       finish(point.clientX,point.clientY,e.currentTarget.getBoundingClientRect());
     }
   };

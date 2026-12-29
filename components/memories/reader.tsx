@@ -38,7 +38,7 @@ export default function Reader({frames, title, color, year, change, close}: Prop
     setPage(current=>Math.max(0,Math.min(last,current+delta)));
   }
 
-  const gestures=usePageTurn(move);
+  const gestures=usePageTurn(move,!!year);
   return <dialog ref={dialog} className={s.reader} data-writing={writing} aria-label={product+" reader"}
     onCancel={event=>{event.preventDefault();close()}}
     onKeyDown={event=>{

@@ -42,7 +42,7 @@ export default function Studio({sample,close}:{sample:string;close:()=>void}){
     if(calendar)setMonth(next);
     else setIndex(next);
   }
-  const gestures=usePageTurn(flip);
+  const gestures=usePageTurn(flip,calendar);
   function remove(){
     setAssigned(Object.fromEntries(Object.entries(assigned).filter(([,image])=>image!==items[index].image)));
     setItems(items.filter((_,i)=>i!==index));setIndex(Math.max(0,index-1));
@@ -187,7 +187,7 @@ export default function Studio({sample,close}:{sample:string;close:()=>void}){
             <strong aria-live="polite">{calendar?months[month]:position?"Page "+(position+1):"Cover"} · {position+1}/{total}</strong>
             <button disabled={position===total-1} aria-label="Next preview page" onClick={()=>flip(1)}><ArrowRight/></button>
           </div>
-          <p>{total===1?"Add another photo or make a new page to flip.":"Swipe or tap either side to turn the page."}</p>
+          <p>{total===1?"Add another photo or make a new page to flip.":"Drag left or right, or click either side to turn the page."}</p>
           {isBook&&items.length<12&&<button onClick={async()=>{
             setBusy(true);
             try{

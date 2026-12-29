@@ -109,3 +109,9 @@
 .reader[data-writing=true] .sheet canvas {width:min(100%,max(105px,calc((96dvh - 452px) / 1.2)))}
 .reader .writing {margin:0 12px 12px}
 @media (max-width:400px){.writing>div{grid-template-columns:1fr 1fr}.writing>div label:last-child{display:flex;grid-column:1/-1;align-items:center}.writing input{width:58px}}
+.sheet[data-dragging],.stage[data-dragging] {cursor:grabbing}
+@media(prefers-reduced-motion:no-preference){
+ .sheet[data-dragging] canvas,.stage[data-dragging] canvas {animation:none;transform-origin:left center;transform:rotateY(var(--drag-angle,0deg))}
+ .sheet[data-calendar=true][data-dragging] canvas,.stage[data-dragging] [data-product=Calendar] canvas {transform-origin:top center;transform:rotateX(calc(-1 * var(--drag-angle,0deg)))}
+ .stage:not([data-dragging]) [data-product=Calendar] canvas {transform-origin:top center;animation:turnMonth .3s ease-out}
+}

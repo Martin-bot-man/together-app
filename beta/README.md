@@ -27,3 +27,7 @@ Keep invitation links, visitor IDs, databases and credentials out of commits and
 With the preview running, use Python with Playwright installed and Chromium at /usr/bin/chromium to run `python tests/beta_browser.py`. This creates a three-player round, verifies discovery filters, search, the quiz, saved places, tie breaking and a downloadable postcard, then closes the test round. Leave BETA_URL unset for local checks.
 
 With the same local preview, run `python tests/memories_browser.py` to check the photo editor, exports and checkout simulation. The test uses Gather sample images and verifies that editing triggers no HTTP requests. The studio is client-only. Image data URLs are allowed by the image policy for local thumbnails, while scripts remain same-origin.
+
+## Phone testing
+
+On a trusted Wi-Fi network set GATHER_PREVIEW_HOST to this computer’s private IPv4 address when starting npm run beta. Open the printed HTTP address on the phone while the server stays running. This mode serves only GET requests for the bundled preview and pictures. Use sample artwork to try Memories. Multiplayer requires the normal preview. Browser drafts belong to each device and origin. Restart after rebuilding the standalone bundle.
