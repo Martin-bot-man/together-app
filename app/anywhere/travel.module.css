@@ -70,3 +70,7 @@
   .page section { padding-block: 12px; }
   .page .person { row-gap: 5px; }
 }
+.progress {padding:18px;background:#eef6f0;border-radius:16px;margin:18px 0}
+.progress progress {width:100%;display:block;height:12px;margin:8px 0 14px;accent-color:#076557}
+.page .progress label {display:flex;align-items:center;gap:8px;cursor:pointer}
+.page .progress input {width:20px;height:20px;accent-color:#076557;min-height:0}

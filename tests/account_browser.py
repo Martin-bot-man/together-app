@@ -214,6 +214,8 @@ def check_anywhere(browser, context):
             page.set_viewport_size(dict(width=width, height=940))
             page.wait_for_timeout(200)
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            if step in ("form","results"):
+                continue
             page.screenshot(path=f"/tmp/anywhere-{step}-{width}.png", full_page=True)
 
     def click(label):
@@ -226,6 +228,7 @@ def check_anywhere(browser, context):
     expect(page.get_by_text("Your shortlist")).to_be_visible()
     click("Edit search")
     click("Add traveler")
+    expect(page.get_by_text("Shared window", exact=False)).to_be_visible()
     capture("form")
     page.get_by_label("Budget", exact=True).first.fill("1")
     click("Compare destinations")
@@ -263,6 +266,15 @@ def check_anywhere(browser, context):
     page.get_by_label("Return date").fill("2030-03-12")
     click("Save trip")
     expect(page.get_by_text("Solo · 2030-03-10", exact=False)).to_be_visible()
+    page.get_by_label("Transport",exact=True).first.click()
+    expect(page.get_by_text("1 of 4 ready",exact=False)).to_be_visible()
+    expect(page.get_by_label("Transport",exact=True).first).to_be_enabled()
+    page.reload()
+    expect(page.get_by_label("Transport",exact=True).first).to_be_checked()
+    home = page.context.new_page()
+    home.goto(base)
+    expect(home.get_by_text("Next up · Accommodation")).to_be_visible()
+    home.close()
     capture("trips")
     page.get_by_text("Share a group listing", exact=True).click()
     click("Publish group listing")

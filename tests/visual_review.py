@@ -26,6 +26,9 @@ with sync_playwright() as playwright:
             }))""")
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, path)
             if name != "home":
+                if width <= 745:
+                    expect(page.locator(".trip-nav a:visible")).to_have_count(3)
+                    page.locator(".trip-nav button").click()
                 links = page.locator(".trip-nav a")
                 expect(links).to_have_count(8)
                 assert links.evaluate_all("""links => links.every(link => {

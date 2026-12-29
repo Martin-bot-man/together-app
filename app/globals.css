@@ -1638,7 +1638,7 @@ textarea {
   html { scroll-padding-block: 75px 86px; }
 }
 
-/* Keep all section links discoverable on compact screens. */
+.trip-nav button { display:none; }
 @media (max-width: 1200px) {
   .trip-nav {
     display: grid;
@@ -1662,6 +1662,15 @@ textarea {
 }
 @media (max-width: 745px) {
   .trip-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .trip-nav a, .trip-nav button { min-height:44px; }
+  .trip-nav button {
+    display:flex; align-items:center; justify-content:center; flex-direction:column;
+    gap:4px; grid-column:4; grid-row:1; font-size:12px; font-weight:650;
+    background:none; color:var(--muted); border:0; cursor:pointer;
+  }
+  .trip-nav[data-expanded=false] a:nth-of-type(n+4):not(.active) {display:none}
+  .trip-nav[data-expanded=false]:has(a.active:nth-of-type(n+4)) a:nth-of-type(2) {display:none}
+  .trip-nav[data-expanded=true] a:last-child {grid-column:1/-1;flex-direction:row}
 }
 @media (max-width: 370px) {
   .header-actions { gap: 2px; }

@@ -16,6 +16,17 @@ const titles = {
 type Mode = keyof typeof titles;
 type Action = Parameters<typeof submitAccount>[0];
 
+function resumeTrip(params:URLSearchParams) {
+  if (!params.get("plan")) return false;
+  const trip = new URLSearchParams();
+  for (const field of ["plan","group","start","end"]) {
+    const value=params.get(field);
+    if(value) trip.set(field,value.slice(0,120));
+  }
+  location.replace("/my-trips#"+trip.toString());
+  return true;
+}
+
 export default function Account({ route }: { route: string }) {
   const [editing, setEditing] = useState(false);
   const [requested,setRequested] = useState("");
@@ -55,7 +66,7 @@ export default function Account({ route }: { route: string }) {
     currentMember(controller.signal).then((person) => {
       if (controller.signal.aborted || route === "reset-password") return;
       setRequested(link.get("city")?.slice(0,120) || "");
-      if (person) { setUser(person); setMode("me"); }
+      if (person && !resumeTrip(link)) { setUser(person); setMode("me"); }
     }).catch(() => {
       if (!controller.signal.aborted) setOffline(true);
     }).finally(() => {
@@ -84,6 +95,7 @@ export default function Account({ route }: { route: string }) {
     try {
       const person = await submitAccount(action, fields);
       if (person) {
+        if ((action==="login" || action==="register") && resumeTrip(fragment.current)) return;
         if (action === "me") {setRevision(value => value + 1); setRequested("");}
         setUser(person);
         change("me", action === "me" ? "Profile saved." : action === "verify-email" ? "Email verified." : "");

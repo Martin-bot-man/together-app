@@ -164,3 +164,11 @@ The main homepage puts City Finder and the planning shortcuts before the footer.
 Memories now exports a Monday-first January–December calendar as a 12-page PDF. The preview and export share the same UTC date calculations. Select a year and month and tap a thumbnail to assign it. Unassigned months reuse the photo list in order. Crop settings follow the source photo. All work remains in tab memory and the demo bag is simulated.
 
 Run tests/scroll_calendar.py against a running preview with BETA_URL set to its origin. It checks header position down the page, responsive controls, photo assignment and the PDF page count. The 2028 sample covers leap day and a six-row October.
+
+## From destination to departure
+
+Use the full app with backend migration trips 0003. The homepage shows the signed-in traveler’s next trip and first unchecked task. My Trips saves four readiness tasks per private trip. Trip Match winners and Anywhere sample comparisons open a prefilled form, including after signing in. The organizer still enters everyone’s dates and budgets. Copy reminder prepares text for private sharing. It does not contact guests. The demo keeps its own data and collapses secondary sections on mobile.
+
+Memories now supports one optional IndexedDB draft per browser origin. Save again to update it. Restore after reload or delete on a shared device. The demo bag remains temporary. Drafts are accessible to anyone using the browser profile.
+
+Verified lint, TypeScript, production build, isolated account and multiplayer journeys, demo workflows, solo and beta rounds, calendar export and draft save, reload, restore and deletion at four widths. Next steps include separate guest availability input and individually revocable invitations.

@@ -117,7 +117,7 @@ export function Reveal({game,solo,hosted,show,share}:{game:Game;solo:boolean;hos
         <button className={s.primary} onClick={()=>share(i)}>Share postcard</button>
         <button onClick={()=>show(i)}>Explore destination</button>
       </div>
-      {!hosted&&<a href={"/account#city="+encodeURIComponent(guides[i].place)}>Plan with Gather</a>}
+      {!hosted&&<a href={"/my-trips#plan="+encodeURIComponent(guides[i].place)+(solo?"":"&group=1")}>Create trip to {names[i]}</a>}
     </>:<p>{solo?"You skipped every card. Try exploring the guides first.":"No place reached two likes. Try a new round after comparing travel styles."}</p>}
   </div>;
 }

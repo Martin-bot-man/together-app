@@ -2,6 +2,7 @@
 import {useEffect,useRef,useState} from "react";
 import {ArrowLeft,ArrowRight,Download,ImagePlus,ShoppingBag,X} from "lucide-react";
 import {artwork,book,months,frame,jpeg,localPhoto,mugPreview,products,type Frame,type Product} from "./art";
+import {draft} from "./draft";
 import s from "./studio.module.css";
 
 type Draft={product:Product;title:string;data:Blob;thumbnail:string};
@@ -56,9 +57,42 @@ export default function Studio({sample,close}:{sample:string;close:()=>void}){
       mugPreview(canvas.current,flat,turn);
     }else artwork(canvas.current,current,product,label,color,year,month);
   },[product,current,label,color,view,turn,year,month]);
+  async function manage(action:"save"|"read"|"delete"){
+    if(action==="save"&&!confirm("Save photos and settings in this browser, replacing any previous draft? Anyone using this browser profile can open it."))return;
+    if(action==="delete"&&!confirm("Delete the saved draft from this browser?"))return;
+    if(action==="read"&&items.length&&!confirm("Replace the current design with your saved draft?"))return;
+    setBusy(true);
+    try {
+      if(action==="save"){
+        await draft(action,{product,title,year,month,color,turn,selected,
+          items:items.map(f=>({...f,image:f.image.src})),
+          assigned:months.map((_,i)=>items.findIndex(f=>f.image===assigned[i]))});
+        setNote("Draft saved in this browser.");
+      }else if(action==="delete"){
+        await draft(action);
+        setNote("Saved draft cleared.");
+      }else{
+        const saved=await draft(action);
+        if(!saved){setNote("No draft saved in this browser.");return}
+        const photos=await Promise.all(saved.items.map(async f=>{
+          if(!f.image.startsWith("data:image/jpeg;base64,"))throw Error();
+          const image=new Image();
+          image.src=f.image;
+          await image.decode();
+          return {...f,image};
+        }));
+        setItems(photos);
+        setAssigned(Object.fromEntries(saved.assigned.flatMap((i,m)=>photos[i]?[[m,photos[i].image]]:[])));
+        setProduct(saved.product);setTitle(saved.title);setYear(saved.year);setMonth(saved.month);
+        setColor(saved.color);setTurn(saved.turn);setIndex(saved.selected);
+        setNote("Draft restored.");
+      }
+    }catch{setNote("Could not access the draft. Check browser storage and available space.")}
+    finally{setBusy(false)}
+  }
   function leave(){
     if(busy)return;
-    if((items.length||cart.length)&&!confirm("Discard this project and demo bag? Download your designs first to keep them."))return;
+    if((items.length||cart.length)&&!confirm("Close and discard unsaved changes and the demo bag? Saved drafts will stay in this browser."))return;
     close();
   }
   async function add(files:File[]){
@@ -124,7 +158,12 @@ export default function Studio({sample,close}:{sample:string;close:()=>void}){
         <p>{calendar?"Pick a month, then tap its photo below the preview. Unassigned months cycle through your photos. Export all 12 months as a PDF.":isBook?"The first photo is the cover. Each following photo gets its own page.":"A photo print using the selected picture. Download the flat design as a JPEG."}</p>
         <input ref={input} type="file" hidden multiple accept="image/jpeg,image/png,image/webp" aria-label="Trip photos" onChange={e=>{void add(Array.from(e.target.files||[]));e.target.value=""}}/>
         <button className={s.add} disabled={items.length>=12} onClick={()=>input.current?.click()}><ImagePlus/> Add photos</button>
-        <p>Private to this tab. Closing the studio or reloading clears your work. Up to 12 photos, 12 MB each.</p>
+        <p>Up to 12 photos, 12 MB each. Unsaved edits disappear on reload. One draft can be saved on this browser, visible to anyone using this profile.</p>
+        <div className={s.row}>
+          <button disabled={!items.length} onClick={()=>manage("save")}>Save draft</button>
+          <button onClick={()=>manage("read")}>Restore draft</button>
+          <button onClick={()=>manage("delete")}>Delete draft</button>
+        </div>
         {items.length>0&&<div className={s.row}>
           <button disabled={!index} onClick={()=>shift(-1)}><ArrowLeft/> Earlier</button>
           <button disabled={index===items.length-1} onClick={()=>shift(1)}>Later <ArrowRight/></button>

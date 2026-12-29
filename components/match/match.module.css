@@ -327,3 +327,6 @@
  .play .picture{width:100%;mask-image:linear-gradient(#000 40%,transparent)}
  .play .actions>*{flex:1 1 auto}
 }
+.page .nextTrip{background:var(--pale);padding:14px 22px;border-radius:18px;flex-wrap:wrap;justify-content:flex-start;gap:8px 20px;margin:12px 0 20px;overflow-wrap:anywhere}
+.nextTrip strong{font:26px Georgia,serif}
+.nextTrip span:last-child{display:flex;align-items:center;margin-left:auto}

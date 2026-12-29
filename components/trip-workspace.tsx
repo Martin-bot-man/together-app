@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
+  Ellipsis,
   CalendarDays,
   MapPin,
   Users,
@@ -174,6 +175,7 @@ export default function TripWorkspace({
   const router = useRouter();
   const { state, tripUpdate, update } = useGather();
   const [modal, setModal] = useState("");
+  const [expanded,setExpanded] = useState(false);
   const [post, setPost] = useState("");
   const [filter, setFilter] = useState("All");
   const [prompt, setPrompt] = useState("");
@@ -742,7 +744,10 @@ export default function TripWorkspace({
           </button>
         </div>
       </section>
-      <nav className="trip-nav" aria-label="Trip sections">
+      <nav className="trip-nav" aria-label="Trip sections" data-expanded={expanded}>
+        <button type="button" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>
+          <Ellipsis size={17}/>{expanded?"Less":"More"}
+        </button>
         {nav.map((n) => (
           <Link
             key={n.id}

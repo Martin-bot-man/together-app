@@ -7,7 +7,7 @@ export type Draft = {
   mode: "solo" | "group";
   notes: string;
 };
-export type Trip = Draft & { id: string; published: boolean };
+export type Trip = Draft & { id: string; published: boolean; completed: Task[] };
 type Page = { results: Trip[]; count: number; next: string | null };
 
 async function request<T>(suffix: string, method: "GET" | "POST" | "PATCH" | "DELETE", body?: object) {
@@ -34,8 +34,8 @@ async function request<T>(suffix: string, method: "GET" | "POST" | "PATCH" | "DE
   return await response.json() as T;
 }
 
-export function listTrips(page: number) {
-  return request<Page>("?page=" + page, "GET");
+export function listTrips(page: number, upcoming=false) {
+  return request<Page>("?page=" + page + (upcoming ? "&upcoming=1" : ""), "GET");
 }
 
 export function saveTrip(fields: Draft, id?: string) {
@@ -66,4 +66,19 @@ type Fare = {state: "unconfigured" | "empty" | "unavailable"} |
 
 export function checkFare(origin:string,destination:string) {
   return request<Fare>("/fares?"+new URLSearchParams({origin,destination}), "GET");
+}
+
+export const tasks = {transport:"Transport", stay:"Accommodation", activities:"Activities", payments:"Payments"};
+export type Task = keyof typeof tasks;
+export function updateProgress(id:string, completed:Task[]) {
+  return request<Trip>("/"+id, "PATCH", {completed});
+}
+
+export function countdown(trip:Trip) {
+  const now = new Date();
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const days = (Date.parse(trip.start)-today)/86400000;
+  if (Date.parse(trip.end)<today) return "Completed";
+  if (days<0) return "Underway";
+  return days===0?"Leaving today":days===1?"Leaving tomorrow":days+" days to go";
 }

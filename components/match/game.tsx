@@ -32,12 +32,13 @@ function Invite({hosted,token}:{hosted:boolean;token:string}){
     <input id="invite" aria-label="Round invitation" value={url} readOnly onFocus={e=>e.target.select()}/>
     <div className={s.actions}>
       <button onClick={async()=>{try{await navigator.clipboard.writeText(url);setNote("Link copied.")}catch{setNote("Select the link above and copy it manually.")}}}><Copy/> Copy link</button>
+      <button onClick={async()=>{try{await navigator.clipboard.writeText("Please finish your Gather picks so we can see our match. "+url);setNote("Reminder copied. Send it privately to invited friends.")}catch{setNote("Copy the invitation above to remind friends.")}}}>Copy reminder</button>
       {!local&&!!navigator.share&&<button onClick={async()=>{try{await navigator.share({title:"Gather · Trip Match",url})}catch{setNote("You can also copy the link.")}}}><Share2/> Share</button>}
     </div><span role="status">{note}</span>
   </div>;
 }
 
-export default function Match({hosted,home=false,children}:{hosted:boolean;home?:boolean;children?:React.ReactNode}){
+export default function Match({hosted,home=false,summary,children}:{hosted:boolean;home?:boolean;summary?:React.ReactNode;children?:React.ReactNode}){
   const [state,setState]=useState<State>();
   const [studio,setStudio]=useState(false);
   const [spot,setSpot]=useState(56);
@@ -190,6 +191,7 @@ export default function Match({hosted,home=false,children}:{hosted:boolean;home?
     {notice&&<p role="status">{notice}</p>}
     {error&&<div role="alert"><p>{error}</p><a href={root}>Back to Trip Match</a></div>}
     {!game ? <>
+      {summary}
       <section className={s.hero}>
         {reel.length?<Postcards hosted={hosted} feature={feature} show={()=>open("detail",feature)} move={move}/>:<div className={s.miss}>
           <Compass/><p>Scout couldn’t match that to our guides.</p>
@@ -288,7 +290,7 @@ export default function Match({hosted,home=false,children}:{hosted:boolean;home?
        game.matches?<Reveal game={game} solo={solo} hosted={hosted} show={i=>open("detail",i)} share={i=>open("postcard",i)}/>:
        <div className={s.review} role="status">
         <h2>Picks locked in</h2><progress value={game.count} max={game.seats}/>
-        <p>Matches appear automatically once everyone finishes.</p>
+        <p>{game.seats-game.count} remaining. Matches appear automatically once everyone finishes.</p>
         <button disabled={busy} onClick={()=>act("read")}>Refresh results</button>
        </div>}
     </div>}
@@ -297,7 +299,7 @@ export default function Match({hosted,home=false,children}:{hosted:boolean;home?
       {home?<a href="#cities">Find a city ↑</a>:<span>Gather · Trip Match</span>}
       {!game&&<button onClick={()=>open("challenges")}><Trophy/> Badges</button>}
       <details><summary>Privacy & photo credits</summary>
-        <p>Memories processes your images in this tab. Closing the studio discards the project. Checkout is simulated.</p>
+        <p>Memories processes your images in this tab. Only drafts you choose to save stay in this browser. Checkout is simulated.</p>
         <p>Scout ranks guides in your browser. Searches aren’t sent to an AI service. It cannot check live prices.</p>
         <p>Saved places, quiz answers and badges stay on this browser. Shared rounds store player identifiers and choices. Access expires in 48 hours. End a round to clear the votes. Only share invites with your group.</p>
         <p>Nairobi skyline by <a href="https://commons.wikimedia.org/wiki/File:Nairobi_skyline_from_Gem_Hotel.jpg" target="_blank" rel="noreferrer">Daniel Case</a>, cropped under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>. The other original Trip Match scenes are AI illustrations. Open the additional guides for individual Wikimedia Commons credits.</p>

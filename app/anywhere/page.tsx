@@ -28,6 +28,9 @@ export default function Anywhere() {
   const [people, setPeople] = useState<Traveler[]>([]);
   const [mode, setMode] = useState<keyof typeof modes>("budget");
   const [nights, setNights] = useState("3");
+  const first = people.map(p=>p.start).sort().at(-1);
+  const last = people.map(p=>p.end).sort()[0];
+  const windows = first && last ? (Date.parse(last)-Date.parse(first))/86400000-Number(nights)+1 : 0;
   const [rooms, setRooms] = useState("share");
   const [result, setResult] = useState<Result>();
   const [error, setError] = useState("");
@@ -111,6 +114,10 @@ export default function Anywhere() {
               <label>Rooms<select value={rooms} onChange={e => setRooms(e.target.value)}><option value="share">Share in pairs</option><option value="private">One per person</option></select></label>
               <label>Rank by<select value={mode} onChange={e => setMode(e.target.value as keyof typeof modes)}>{Object.entries(modes).map(([id,title]) => <option key={id} value={id}>{title}</option>)}</select></label>
             </div>
+            {people.length>1 && people.every(p=>p.start&&p.end) && Number(nights)>0 &&
+              <p role="status" className={s.notice}>{windows>0
+                ? "Shared window · "+first+" to "+last+" · "+windows+(windows===1?" possible departure":" possible departures")
+                : "No shared dates for this stay. Shorten the trip or widen the travel dates."}</p>}
             <button className="primary">{busy ? "Comparing…" : "Compare destinations"}</button>
           </> : <>
             <div className={s.row}>
@@ -128,6 +135,7 @@ export default function Anywhere() {
                 <strong>{j+1}. {p.origin}</strong><span>{p.hours}h · {p.stops} {p.stops === 1 ? "stop" : "stops"}</span>
                 <span>{p.currency} {p.cost}</span><span>{p.currency} {p.left} left</span>
               </div>)}
+              <Link href={"/my-trips#plan="+encodeURIComponent(match.name)+"&start="+result.start+"&end="+result.end+(people.length>1?"&group=1":"")}>Plan this trip with these dates →</Link>
               <details><summary>Cost breakdown in USD</summary>
                 <p>Per person for the trip · Stay {match.stay}, local transport {match.local}, meals {match.food}, activities {match.activities}.</p>
                 {match.people.map((p,j) => <p key={j}>{p.origin} · Return transport {p.transport} + 10% trip reserve {p.reserve}. Total {p.usd}.</p>)}
