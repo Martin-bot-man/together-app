@@ -1,3 +1,4 @@
+import {hatPreview,HatView} from "./hat";
 import {useLayoutEffect,useEffect,useRef,useState,type CSSProperties} from "react";
 import {ChevronLeft,ChevronRight,Download,ImagePlus,Minus,Pencil,Plus,RotateCw,X} from "lucide-react";
 import {jpeg,months,pagePDF} from "../art";
@@ -21,7 +22,8 @@ function Sheet({index,preview}:{index:number;preview:boolean}){
   const selected=index===m.active;
   const writing=m.inline&&selected&&!preview;
   useLayoutEffect(()=>{
-    const canvas=ref.current!;
+    const canvas=ref.current;
+    if(!canvas)return;
     render(canvas,p,m.spec.typeId,m.images,m.design.year,index);
     if(product!=="mug")return;
     // Join both print faces into a continuous wrap before projecting it around the cup.
@@ -42,7 +44,9 @@ function Sheet({index,preview}:{index:number;preview:boolean}){
   function editText(){
     m.select(index);m.setTool("Text");m.setInline(true);
   }
-  return <div className="mm-sheet relative" data-page-id={p.pageId} data-active={!preview&&selected} style={{aspectRatio:"1000/"+h}}>
+  const blank=preview&&!p.text&&!p.mark&&!p.slots.some(s=>s.id);
+  return <HatView spec={m.spec} index={index} large blank={blank}>
+    <div className="mm-sheet relative" data-page-id={p.pageId} data-active={!preview&&selected} style={{aspectRatio:"1000/"+h}}>
     <canvas ref={ref} aria-label={label+" artwork"}/>
     {!preview&&boxes.map((box,n)=>{
       const empty=!p.slots[n].id;
@@ -66,7 +70,8 @@ function Sheet({index,preview}:{index:number;preview:boolean}){
       onKeyDown={e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();m.setInline(false)}}}
       onBlur={()=>m.setInline(false)}/>}
     {product==="book"&&<div className="mm-binding"/>}
-  </div>;
+    </div>
+  </HatView>;
 }
 
 export function PhotoBookSpread({preview=false}:{preview?:boolean}){
@@ -81,7 +86,7 @@ export function PhotoBookSpread({preview=false}:{preview?:boolean}){
     const edge=Math.min(32,box.width*.09);
     const step=e.clientX<box.left+edge?-1:e.clientX>box.right-edge?1:0;
     if(step&&m.position[m.group+step]){e.stopPropagation();m.turn(step)}
-  }} className="mm-document" data-type={m.spec.typeId} data-product={m.product} data-double={pair.length===2}
+  }} className="mm-document" data-raised={!!m.design.upgraded} data-type={m.spec.typeId} data-product={m.product} data-double={pair.length===2}
     style={{"--scale":scale,"--fit":(pair.length===2?180000:90000)/m.spec.height+"cqh"} as CSSProperties}
     {...(preview?{}:gestures)}>
     {pair.map(i=><Sheet key={m.design.pages[i].pageId} index={i} preview={preview}/>)}
@@ -127,7 +132,7 @@ function Mini({page,index}:{page:Page;index:number}){
     if(!visible)return;
     render(ref.current!,page,spec.typeId,images,design.year,index,.08);
   },[page,index,images,spec.typeId,design.year,visible,ref]);
-  return <canvas ref={ref} width="80" height="96"/>;
+  return <HatView spec={spec} index={index}><canvas ref={ref} width="80" height="96"/></HatView>;
 }
 
 export function CanvasStage(){
@@ -175,7 +180,7 @@ export function PreviewModal(){
   const [working,setWorking]=useState(false);
   const [error,setError]=useState(false);
   const pdf=m.product==="calendar"||m.product==="book";
-  async function download(){
+  async function download(mockup=false){
     setWorking(true);setError(false);
     try{
       const required=pdf?m.design.pages:[m.design.pages[m.active]];
@@ -184,9 +189,11 @@ export function PreviewModal(){
       const paint=(c:HTMLCanvasElement,i:number)=>render(c,m.design.pages[i],m.spec.typeId,loaded,m.design.year,i);
       const canvas=document.createElement("canvas");
       if(!pdf)paint(canvas,m.active);
-      const blob=pdf?await pagePDF(m.design.pages.length,paint):await jpeg(canvas);
+      const blank=!m.current.text&&!m.current.mark&&!m.current.slots.some(s=>s.id);
+      const output=mockup?await hatPreview(m.spec,m.active,canvas,blank,!!m.design.upgraded):canvas;
+      const blob=pdf?await pagePDF(m.design.pages.length,paint):await jpeg(output);
       const a=document.createElement("a");
-      a.download=(m.project.title||"Gather")+(pdf?".pdf":"-"+m.spec.allowedZones[m.active].toLowerCase()+".jpg");
+      a.download=(m.project.title||"Gather")+(mockup?"-mockup":"")+(pdf?".pdf":"-"+m.spec.allowedZones[m.active].toLowerCase()+".jpg");
       a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
     }catch{setError(true)}finally{setWorking(false)}
   }
@@ -196,7 +203,8 @@ export function PreviewModal(){
     <div className="mm-bottom flex items-center justify-center">
       {error&&<span role="alert">Could not export.</span>}
       {m.product==="mug"&&<label className="flex items-center">Wrap<input aria-label="Rotate preview" type="range" min={-180} max={180} value={m.angle} onChange={e=>m.setAngle(+e.target.value)}/></label>}
-      <button className="mm-outline" disabled={working} onClick={download}><Download/>{working?"Preparing…":pdf?"Download PDF":"Download side"}</button>
+      {m.product==="hat"&&<button className="mm-outline" disabled={working} onClick={()=>download(true)}><Download/>Download mockup</button>}
+      <button className="mm-outline" disabled={working} onClick={()=>download()}><Download/>{working?"Preparing…":pdf?"Download PDF":"Download side"}</button>
       <button className="mm-action" data-event="add" onClick={m.addCart}>{m.editing?"Update cart":"Add to cart"}</button>
     </div>
   </Overlay>;

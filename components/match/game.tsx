@@ -4,7 +4,7 @@ import Waitlist from "../insights/waitlist";
 /* eslint-disable @next/next/no-html-link-for-pages -- Shared with the standalone Worker, which has no Next router. */
 import {useEffect,useRef,useState} from "react";
 import Studio from "../memories/maker";
-import {Planner,Store} from "./landing";
+import {TravelStory,Planner,Store} from "./landing";
 import type {Product} from "../memories/maker/catalog";
 import {recommend} from "./scout";
 import {BookOpen,Search,ArrowRight,Bookmark,Compass,Copy,Share2,Users,X,Trophy,Check,Sun,Moon} from "lucide-react";
@@ -185,7 +185,7 @@ export default function Match({hosted,home=false,summary,children}:{hosted:boole
     return <div className={s.gallery}>{list.map(i=><article key={i}>
       <button aria-label={"Explore "+names[i]} onClick={()=>open("detail",i)}>
         <Picture hosted={hosted} index={i} second={i===1||i===4}/>
-        <span><small>{countries[i]}</small><b>{names[i]}</b></span>
+        <span><small>{countries[i]} · {tags[i][0]}</small><b>{names[i]}</b></span>
       </button>
       <Save index={i} saved={saved.includes(i)} toggle={()=>toggle(i)}/>
     </article>)}</div>;
@@ -210,17 +210,7 @@ export default function Match({hosted,home=false,summary,children}:{hosted:boole
     {!game ? <>
       {(landing||view==="plan")&&summary}
       {view!=="shop"&&<>
-        {landing&&<section className={s.lead}>
-          <div>
-            <h1>Plan trips together.<br/><em>Turn them into<br/> memories.</em></h1>
-            <p>Find places to go, vote with friends and turn your favourite photos into a book.</p>
-            <button className={s.textLink} data-event="start" onClick={()=>start("book")}>Create a photo book <ArrowRight/></button>
-          </div>
-          <figure>
-            {/* eslint-disable-next-line @next/next/no-img-element -- Shared with the standalone preview. */}
-            <img src="/trips/together.webp" alt="Three friends watching elephants together on safari" fetchPriority="high"/>
-          </figure>
-        </section>}
+        {landing&&<TravelStory book={()=>start("book")}/>}
         {view==="plan"&&<h1>Plan your trip</h1>}
         {view!=="discover"&&<Planner hosted={hosted} select={value=>{ask(value);requestAnimationFrame(()=>focus("ideas"))}} group={n=>{setSeats(n);focus("play")}}/>}
         {landing&&<div className={s.routes}>

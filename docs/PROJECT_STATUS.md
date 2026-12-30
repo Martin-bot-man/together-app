@@ -232,3 +232,9 @@ The new homepage explains trip planning and photo products together. Discover (?
 The planner saves one draft per browser. My Trips in the full app can import destination, dates and group mode, with the party size in editable notes. Users still confirm before saving a private trip. The standalone build has no account backend. Saved places, recent guides and the photo project remain browser-local and may be visible to other people using the same browser. Pricing and checkout are demonstrations.
 
 The public waitlist count now appears next to signup. Visit totals remain available in the owner UI and the aggregate API. Desktop and mobile Chromium checks covered navigation, planning, draft reload, calendar entry from the storefront, counts, catalog and checkout, voting, and the authenticated trip workflow. The isolated PostgreSQL test database needed the existing trips.0003_trip_completed migration. Lint, type checks and both builds passed.
+
+## Family stories and headwear
+
+The Gather wordmark remains unchanged. The homepage has a manual trip and family album photo switch, larger controls and wrapping destination filters. The family scene and product shots are generated illustrations. Headwear uses 11 photos across six products, plus a storefront collection. Print zones in components/memories/maker/hat.tsx position the artwork on each view. Download mockup saves a JPEG of the current hat view. Download side keeps the standalone artwork. These are visual approximations pending supplier samples.
+
+Checked lint, TypeScript, Next and standalone builds, the 25-type catalog test and landing flows at 320, 390, 768 and 1440 pixels. tests/hat_views.py verified shots, blank backs, mockup downloads and cart previews in Chromium at 390, 768 and 1440 pixels. Reviewed screenshots and the cap export. No age-specific participant study was conducted.

@@ -1,3 +1,4 @@
+import {HatView} from "./hat";
 import {useEffect,useMemo,useRef} from "react";
 import {catalog,categories,lookup} from "./catalog";
 import {money,samples,slot,trayNotice} from "./model";
@@ -26,6 +27,7 @@ export function ProductSwitcher(){
     <nav className="mm-types" aria-label="Product types">
       {catalog.filter(s=>s.category===t.category).map(s=>
         <button key={s.typeId} aria-pressed={s===t} onClick={()=>m.switchTo(s)}>
+          {s.product==="hat"&&<span className="mm-swatch" style={{backgroundImage:"url(/hats/"+s.typeId+"-front.webp)"}}/>}
           {s.label}<small>from {money(s.basePrice)}</small>
         </button>)}
     </nav>
@@ -67,7 +69,7 @@ function DesignCard({index}:{index:number}){
     notify(trayNotice(design,{...design,pages:design.pages.map((p,i)=>i===active?next:p)}));
     if(innerWidth<=700)document.querySelector(".mm-body")?.scrollTo({top:0});
   }
-  return <button onClick={apply}><canvas ref={ref}/>{label}</button>;
+  return <button onClick={apply}><HatView spec={spec} index={active}><canvas ref={ref}/></HatView>{label}</button>;
 }
 
 export function Gallery(){

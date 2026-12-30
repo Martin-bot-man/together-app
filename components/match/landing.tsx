@@ -7,6 +7,24 @@ import {names,countries} from "./catalog";
 import {photo,storage} from "./data";
 import s from "./match.module.css";
 
+export function TravelStory({book}:{book:()=>void}){
+  const [album,setAlbum]=useState(false);
+  return <section className={s.lead}>
+    <div>
+      <h1>Plan trips together.<br/><em>Turn them into<br/> memories.</em></h1>
+      <p aria-live="polite">{album?"Collect favourite photos, add your stories and design a book to share with family and friends.":"Find places to go, vote with friends and turn your favourite photos into a book."}</p>
+      <button className={s.textLink} data-event="start" onClick={book}>Create a photo book <ArrowRight/></button>
+    </div>
+    <figure>
+      <img src={album?"/trips/family.webp":"/trips/together.webp"} alt={album?"Three generations sharing a photo book":"Three friends watching elephants together on safari"} fetchPriority="high"/>
+      <figcaption role="group" aria-label="Explore Gather">
+        <button aria-pressed={!album} onClick={()=>setAlbum(false)}>The trip</button>
+        <button aria-pressed={album} onClick={()=>setAlbum(true)}>The memories</button>
+      </figcaption>
+    </figure>
+  </section>;
+}
+
 type Plan={destination:string;start:string;end:string;people:number};
 const blank:Plan={destination:"",start:"",end:"",people:2};
 export function Planner({hosted,select,group}:{hosted:boolean;select:(value:string)=>void;group:(size:number)=>void}){
@@ -64,7 +82,7 @@ export function Store({hosted,full,start}:{hosted:boolean;full:boolean;start:(pr
     <div className={s.shelves}>{stock.slice(0,full?7:3).map((product,i)=>{
       const prices=catalog.filter(t=>t.product===product);
       return <button key={product} data-event="start" onClick={()=>start(product)}>
-        <span data-shape={product}><img loading="lazy" src={photo(hosted,[2,0,4,3,1,2,4][i])} alt=""/></span>
+        <span data-shape={product}><img loading="lazy" src={product==="hat"?"/hats/collection.webp":photo(hosted,[2,0,4,3,1,2,4][i])} alt=""/></span>
         <b>{labels[i]}</b><small>{prices.length} styles · from {money(Math.min(...prices.map(t=>t.basePrice)))}</small>
       </button>;
     })}</div>

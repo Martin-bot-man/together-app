@@ -1,3 +1,4 @@
+import {HatView} from "./hat";
 import {lookup,quote} from "./catalog";
 import {useEffect,useRef,useState,type FormEvent} from "react";
 import {Minus,Plus,Trash2,Pencil,CheckCircle} from "lucide-react";
@@ -24,7 +25,7 @@ function CartItem({item,editable}:{item:Item;editable:boolean}){
     m.edit({cart:m.project.cart.map(it=>it.itemId===item.itemId?{...it,quantity}:it).filter(it=>it.quantity>0)});
   }
   return <article className="flex">
-    <canvas ref={ref} aria-label={title+" cover"}/>
+    <HatView spec={meta} index={0}><canvas ref={ref} aria-label={title+" cover"}/></HatView>
     <div className="grow min-w-0">
       <strong>{title||"Untitled"}</strong>
       <p>{meta.label} · {product==="book"?"Cover + "+(design.pages.length-1)+" pages":product==="calendar"?design.year+" · "+quote(design).units+" months":meta.allowedZones.join(" / ")}</p>
