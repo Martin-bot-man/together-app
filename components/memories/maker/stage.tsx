@@ -1,4 +1,4 @@
-import {hatPreview,HatView} from "./hat";
+import {fabric,hatPreview,HatView} from "./hat";
 import {useLayoutEffect,useEffect,useRef,useState,type CSSProperties} from "react";
 import {ChevronLeft,ChevronRight,Download,ImagePlus,Minus,Pencil,Plus,RotateCw,X} from "lucide-react";
 import {jpeg,months,pagePDF} from "../art";
@@ -25,6 +25,7 @@ function Sheet({index,preview}:{index:number;preview:boolean}){
     const canvas=ref.current;
     if(!canvas)return;
     render(canvas,p,m.spec.typeId,m.images,m.design.year,index);
+    if(product==="hat")fabric(canvas,p);
     if(product!=="mug")return;
     // Join both print faces into a continuous wrap before projecting it around the cup.
     const wrap=document.createElement("canvas");
@@ -44,8 +45,8 @@ function Sheet({index,preview}:{index:number;preview:boolean}){
   function editText(){
     m.select(index);m.setTool("Text");m.setInline(true);
   }
-  const blank=preview&&!p.text&&!p.mark&&!p.slots.some(s=>s.id);
-  return <HatView spec={m.spec} index={index} large blank={blank}>
+
+  return <HatView spec={m.spec} index={index} large page={p} change={preview?undefined:patch=>m.update(patch,index,"placement")}>
     <div className="mm-sheet relative" data-page-id={p.pageId} data-active={!preview&&selected} style={{aspectRatio:"1000/"+h}}>
     <canvas ref={ref} aria-label={label+" artwork"}/>
     {!preview&&boxes.map((box,n)=>{
@@ -88,7 +89,7 @@ export function PhotoBookSpread({preview=false}:{preview?:boolean}){
     if(step&&m.position[m.group+step]){e.stopPropagation();m.turn(step)}
   }} className="mm-document" data-raised={!!m.design.upgraded} data-type={m.spec.typeId} data-product={m.product} data-double={pair.length===2}
     style={{"--scale":scale,"--fit":(pair.length===2?180000:90000)/m.spec.height+"cqh"} as CSSProperties}
-    {...(preview?{}:gestures)}>
+    {...(preview||m.product==="hat"?{}:gestures)}>
     {pair.map(i=><Sheet key={m.design.pages[i].pageId} index={i} preview={preview}/>)}
   </div>;
 }
@@ -132,7 +133,7 @@ function Mini({page,index}:{page:Page;index:number}){
     if(!visible)return;
     render(ref.current!,page,spec.typeId,images,design.year,index,.08);
   },[page,index,images,spec.typeId,design.year,visible,ref]);
-  return <HatView spec={spec} index={index}><canvas ref={ref} width="80" height="96"/></HatView>;
+  return <HatView spec={spec} index={index} page={page}><canvas ref={ref} width="80" height="96"/></HatView>;
 }
 
 export function CanvasStage(){
@@ -189,11 +190,13 @@ export function PreviewModal(){
       const paint=(c:HTMLCanvasElement,i:number)=>render(c,m.design.pages[i],m.spec.typeId,loaded,m.design.year,i);
       const canvas=document.createElement("canvas");
       if(!pdf)paint(canvas,m.active);
-      const blank=!m.current.text&&!m.current.mark&&!m.current.slots.some(s=>s.id);
-      const output=mockup?await hatPreview(m.spec,m.active,canvas,blank,!!m.design.upgraded):canvas;
-      const blob=pdf?await pagePDF(m.design.pages.length,paint):await jpeg(output);
+
+      const output=mockup?await hatPreview(m.spec,m.active,m.current,canvas,!!m.design.upgraded):canvas;
+      const transparent=!mockup&&m.product==="hat"&&m.current.finish==="print";
+      const blob=pdf?await pagePDF(m.design.pages.length,paint):transparent?
+        await new Promise<Blob>((resolve,reject)=>output.toBlob(b=>b?resolve(b):reject(Error()),"image/png")):await jpeg(output);
       const a=document.createElement("a");
-      a.download=(m.project.title||"Gather")+(mockup?"-mockup":"")+(pdf?".pdf":"-"+m.spec.allowedZones[m.active].toLowerCase()+".jpg");
+      a.download=(m.project.title||"Gather")+(mockup?"-mockup":"")+(pdf?".pdf":"-"+m.spec.allowedZones[m.active].toLowerCase()+(transparent?".png":".jpg"));
       a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
     }catch{setError(true)}finally{setWorking(false)}
   }

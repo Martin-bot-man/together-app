@@ -1,6 +1,6 @@
 "use client";
 
-import Discover from "./discover";
+
 import ProfilePhoto from "./profile-photo";
 import Image from "next/image";
 import Link from "next/link";
@@ -16,20 +16,7 @@ const titles = {
 type Mode = keyof typeof titles;
 type Action = Parameters<typeof submitAccount>[0];
 
-function resumeTrip(params:URLSearchParams) {
-  if (!params.get("plan")) return false;
-  const trip = new URLSearchParams();
-  for (const field of ["plan","group","start","end","people"]) {
-    const value=params.get(field);
-    if(value) trip.set(field,value.slice(0,120));
-  }
-  location.replace("/my-trips#"+trip.toString());
-  return true;
-}
-
 export default function Account({ route }: { route: string }) {
-  const [editing, setEditing] = useState(false);
-  const [requested,setRequested] = useState("");
   const [mode, setMode] = useState<Mode>(route === "reset-password" || route === "register" ? route : "login");
   const [user, setUser] = useState<Member | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -65,8 +52,7 @@ export default function Account({ route }: { route: string }) {
     }
     currentMember(controller.signal).then((person) => {
       if (controller.signal.aborted || route === "reset-password") return;
-      setRequested(link.get("city")?.slice(0,120) || "");
-      if (person && !resumeTrip(link)) { setUser(person); setMode("me"); }
+      if (person) { setUser(person); setMode("me"); }
     }).catch(() => {
       if (!controller.signal.aborted) setOffline(true);
     }).finally(() => {
@@ -80,7 +66,6 @@ export default function Account({ route }: { route: string }) {
       history.replaceState(history.state, "", "/account");
     }
     setVisible(false);
-    if (next === "me") setEditing(false);
     setMode(next);
     setError("");
     setMessage(note);
@@ -95,8 +80,7 @@ export default function Account({ route }: { route: string }) {
     try {
       const person = await submitAccount(action, fields);
       if (person) {
-        if ((action==="login" || action==="register") && resumeTrip(fragment.current)) return;
-        if (action === "me") {setRevision(value => value + 1); setRequested("");}
+        if (action === "me") {setRevision(value => value + 1);}
         setUser(person);
         change("me", action === "me" ? "Profile saved." : action === "verify-email" ? "Email verified." : "");
         if (action === "verify-email") { setVerify(false); fragment.current = new URLSearchParams(); }
@@ -104,7 +88,7 @@ export default function Account({ route }: { route: string }) {
         setMessage("If eligible, you’ll receive a link. Allow a minute between requests.");
       } else {
         setUser(null);
-        if (action === "logout") {setEmail(""); setRequested(""); setEditing(false); fragment.current = new URLSearchParams();}
+        if (action === "logout") {setEmail(""); fragment.current = new URLSearchParams();}
         if (action === "reset-password") fragment.current = new URLSearchParams();
         const notices: Partial<Record<Action, string>> = {
           register: "Account created. Sign in below with your new password.",
@@ -142,16 +126,11 @@ export default function Account({ route }: { route: string }) {
     setMessage("Unsaved changes");
   }
 
-  if (user && !editing && !verify && !loading) {
-    return <Discover user={user} message={error || message}
-      requested={requested}
-      logout={() => run("logout")} edit={() => {setEditing(true); setMessage("");}}/>;
-  }
   const reset = mode === "reset-password";
   const login = mode === "login";
   return (
     <main className={styles.page}>
-      <Image src="/trips/coast.webp" alt="A dhow sailing off Diani Beach" width={1536} height={1024}
+      <Image src="/trips/family.webp" alt="Family photo book" width={1536} height={1024}
         sizes="(max-width: 720px) 100vw, 48vw" className={styles.photo} />
       <section>
         <Link href="/" aria-label="Gather home"><Brand /></Link>
@@ -170,8 +149,6 @@ export default function Account({ route }: { route: string }) {
           {!user && error && <p role="alert">{error}</p>}
           <fieldset disabled={busy || processing} aria-busy={busy || processing}>
             {user && <>
-              {!verify && <button className="text-btn" onClick={() => {setEditing(false);setMessage("");}}>← Back to discovery</button>}
-              <Link className="secondary" href="/my-trips">My private trips</Link>
               <p>{user.email} · {user.is_email_verified ? "Verified" : "Unverified"}</p>
               {!user.is_email_verified && <div className={styles.row}>
                 {verify && <button className="primary" onClick={() => run("verify-email", {token: fragment.current.get("token") || ""})}>Verify email</button>}
@@ -212,7 +189,7 @@ export default function Account({ route }: { route: string }) {
             </div>
           </fieldset>
         </>}
-        <Link className="text-btn" href="/demo">Explore the travel demo</Link>
+        <Link className="text-btn" href="/">Browse photo products</Link>
       </section>
     </main>
   );

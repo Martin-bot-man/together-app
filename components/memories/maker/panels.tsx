@@ -2,7 +2,7 @@ import PublicTotals from "../../insights/public-totals";
 import {Gallery} from "./gallery";
 import Waitlist from "../../insights/waitlist";
 /* eslint-disable @next/next/no-img-element -- Locally decoded uploads and bundled artwork. */
-import {useRef} from "react";
+import {useRef,useState} from "react";
 import {AlignCenter,AlignLeft,AlignRight,Check,CloudCheck,Eye,Grid2X2,ImagePlus,Images,Layers,PaintBucket,Pencil,Redo2,ShoppingCart,LayoutTemplate,Sticker,Type,Undo2,UploadCloud,X} from "lucide-react";
 import {fonts,money,slot,stamps,tools,type Page} from "./model";
 import {useThumbnail} from "./media";
@@ -66,7 +66,7 @@ function Photos(){
     </button>
     <button className="mm-smart w-full" onClick={m.fill}><LayoutTemplate/>Arrange my photos</button>
     <p>Drag a photo to a frame. Auto-arrange fills empty frames, then replaces starter photos.</p>
-    <div className="mm-gallery">
+    <div className="mm-library">
       {[m.project.uploads,m.ids.slice(m.project.uploads.length)].map((ids,i)=>!!ids.length&&<div key={i}>
         <h3>{i?"Sample photos":"Your uploads"} · {ids.length}</h3>
         <div className="mm-thumbs grid">{ids.map((id,n)=>
@@ -150,12 +150,33 @@ export function AssetPanel({classic}:{classic:()=>void}){
 
 export function CropBar(){
   const m=useMaker(),p=m.current.slots[m.selected];
-  return <div className="mm-crop flex items-center justify-center flex-wrap">
+  const [adjust,setAdjust]=useState(false);
+  const hat=m.product==="hat",page=m.current;
+  return <div className="mm-toolbar">
+    {hat&&<div className="mm-fit">
+      <span>Drag the design to move it. Pull ↘ to resize.</span>
+      <label>Style<select aria-label="Style" value={page.finish||"patch"} onChange={e=>m.update({finish:e.target.value as Page["finish"]})}>
+        <option value="patch">Stitched patch</option><option value="oval">Oval patch</option><option value="print">Direct print</option>
+      </select></label>
+      <label>Size<input aria-label="Design size" type="range" min={45} max={155} value={page.patchSize??100} onChange={e=>m.update({patchSize:+e.target.value},m.active,"placement")}/></label>
+      <label>Tilt<input aria-label="Design tilt" type="range" min={-30} max={30} value={page.patchAngle??0} onChange={e=>m.update({patchAngle:+e.target.value},m.active,"placement")}/></label>
+      <button onClick={()=>m.update({patchX:0,patchY:0,patchAngle:0,patchSize:100})}>Centre</button>
+    </div>}
+    <div className="mm-crop flex items-center justify-center flex-wrap">
     {p.id?<>
       {(["zoom","x","y"] as const).map((k,i)=><label key={k}>{["Scale","Pan X","Pan Y"][i]}
         <input type="range" min={i?0:1} max={i?100:4} step={i?1:.05} value={p[k]} onChange={e=>m.crop({[k]:+e.target.value})}/></label>)}
+      <button aria-pressed={adjust} onClick={()=>setAdjust(!adjust)}>Adjust</button>
       <button onClick={()=>{m.setTool("Photos");m.notify("Choose another photo to swap it in.")}}><ImagePlus/>Swap</button>
       <button onClick={()=>m.crop(slot())}>Remove</button>
     </>:<button onClick={()=>m.setTool("Photos")}><ImagePlus/>Choose a photo for this frame</button>}
+    </div>
+    {adjust&&p.id&&<div className="mm-fit">
+      {(["brightness","contrast","saturation"] as const).map((field,i)=><label key={field}>{["Brightness","Contrast","Saturation"][i]}
+        <input type="range" min={i===2?0:40} max={175} value={p[field]??100} onChange={e=>m.crop({[field]:+e.target.value})}/></label>)}
+      <button onClick={()=>m.crop({rotation:((p.rotation||0)+90)%360})}>Rotate 90°</button>
+      <button aria-pressed={!!p.mirror} onClick={()=>m.crop({mirror:!p.mirror})}>Mirror</button>
+      <button onClick={()=>m.crop({zoom:1,x:50,y:50,rotation:0,mirror:false,brightness:100,contrast:100,saturation:100})}>Reset photo</button>
+    </div>}
   </div>;
 }

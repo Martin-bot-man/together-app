@@ -5,7 +5,7 @@ import s from "./studio.module.css";
 export function Writing({story=defaults,change}:{story?:Story;change:(value:Story)=>void}){
   return <div className={s.writing}>
     <label>Page story
-      <textarea rows={3} maxLength={320} placeholder="This was our trip to Zanzibar…" value={story.text}
+      <textarea rows={3} maxLength={320} placeholder="Write a memory…" value={story.text}
         style={{fontFamily:fonts[story.font]}}
         onChange={e=>change({...story,text:e.target.value.split("\n").map((line,i)=>(i>10?" ":i?"\n":"")+line).join("")})}/>
     </label>

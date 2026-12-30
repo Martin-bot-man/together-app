@@ -238,3 +238,11 @@ The public waitlist count now appears next to signup. Visit totals remain availa
 The Gather wordmark remains unchanged. The homepage has a manual trip and family album photo switch, larger controls and wrapping destination filters. The family scene and product shots are generated illustrations. Headwear uses 11 photos across six products, plus a storefront collection. Print zones in components/memories/maker/hat.tsx position the artwork on each view. Download mockup saves a JPEG of the current hat view. Download side keeps the standalone artwork. These are visual approximations pending supplier samples.
 
 Checked lint, TypeScript, Next and standalone builds, the 25-type catalog test and landing flows at 320, 390, 768 and 1440 pixels. tests/hat_views.py verified shots, blank backs, mockup downloads and cart previews in Chromium at 390, 768 and 1440 pixels. Reviewed screenshots and the cap export. No age-specific participant study was conducted.
+
+## Photo-only Gather
+
+The Next and standalone homepages now share components/memories/shop.tsx. The old planner, match, demo, ballot and private-trip links return to the shop. Prior travel modules and private data have been preserved off the public navigation. Existing travel-specific browser scripts describe retired flows. Account editing, waitlist, owner reporting, local projects and simulated checkout remain. /?product=hat opens the last hat design and /?memories resumes the studio.
+
+The six storefront product shots are generated mockups. Cap positions, sizes, rotations and finishes are stored per surface. The editor and JPEG mockup use the same crown projection. The direct-print artwork download uses PNG to retain transparency. Product geometry is illustrative and requires supplier verification before printing.
+
+Checked the shop, editor, mouse and emulated touch manipulation, browser persistence, 25-type catalog, all hat zones, mockup downloads, waitlist and cart isolation with Chromium. Reviewed desktop, tablet and mobile screenshots. The standalone and Next builds, ESLint and TypeScript checks passed.

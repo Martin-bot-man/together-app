@@ -11,14 +11,9 @@ const images = await Promise.all(files.map(async file => {
   const bytes = await readFile(new URL("../public/trips/" + file, import.meta.url));
   return (await sharp(bytes).resize({width:1024,withoutEnlargement:true}).webp({quality:77}).toBuffer()).toString("base64");
 }));
-const escapes = await Promise.all(Array.from({length:95},async (_,i)=>{
-  const file=new URL("../public/escapes/"+i+".webp",import.meta.url);
-  if([51,6,58,76,40,84].includes(i))return (await readFile(file)).toString("base64");
-  return (await sharp(await readFile(file)).resize({width:320,withoutEnlargement:true}).webp({quality:53}).toBuffer()).toString("base64");
-}));
-images.push(...escapes);
 const hats=await readdir(new URL("../public/hats/",import.meta.url));
-const paths=["/trips/together.webp","/trips/family.webp",...hats.filter(n=>n.endsWith(".webp")).map(n=>"/hats/"+n)];
+const products=await readdir(new URL("../public/products/",import.meta.url));
+const paths=[...products.filter(n=>n.endsWith(".webp")).map(n=>"/products/"+n),"/trips/family.webp",...hats.filter(n=>n.endsWith(".webp")).map(n=>"/hats/"+n)];
 const photos=Object.fromEntries(await Promise.all(paths.map(async path=>[
   path,(await readFile(new URL("../public"+path,import.meta.url))).toString("base64")
 ])));

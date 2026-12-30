@@ -25,7 +25,7 @@ function CartItem({item,editable}:{item:Item;editable:boolean}){
     m.edit({cart:m.project.cart.map(it=>it.itemId===item.itemId?{...it,quantity}:it).filter(it=>it.quantity>0)});
   }
   return <article className="flex">
-    <HatView spec={meta} index={0}><canvas ref={ref} aria-label={title+" cover"}/></HatView>
+    <HatView page={design.pages[0]} spec={meta} index={0}><canvas ref={ref} aria-label={title+" cover"}/></HatView>
     <div className="grow min-w-0">
       <strong>{title||"Untitled"}</strong>
       <p>{meta.label} · {product==="book"?"Cover + "+(design.pages.length-1)+" pages":product==="calendar"?design.year+" · "+quote(design).units+" months":meta.allowedZones.join(" / ")}</p>

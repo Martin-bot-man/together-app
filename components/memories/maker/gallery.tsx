@@ -69,7 +69,7 @@ function DesignCard({index}:{index:number}){
     notify(trayNotice(design,{...design,pages:design.pages.map((p,i)=>i===active?next:p)}));
     if(innerWidth<=700)document.querySelector(".mm-body")?.scrollTo({top:0});
   }
-  return <button onClick={apply}><HatView spec={spec} index={active}><canvas ref={ref}/></HatView>{label}</button>;
+  return <button onClick={apply}><HatView page={preview} spec={spec} index={active}><canvas ref={ref}/></HatView>{label}</button>;
 }
 
 export function Gallery(){

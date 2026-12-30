@@ -1,4 +1,4 @@
-"""Check Gather stories and fitted artwork on every hat view."""
+"""Check photo storefront and fitted artwork on every hat view."""
 import os
 from playwright.sync_api import sync_playwright, expect
 
@@ -14,12 +14,7 @@ with sync_playwright() as pw:
         page.goto(os.environ["GATHER_URL"])
         def click(label):
             page.get_by_role("button",name=label,exact=True).click()
-        click("The memories")
-        page.locator("figure img").evaluate("el=>el.decode()")
-        page.screenshot(path=f"/tmp/family-{width}.png")
-        click("The trip")
-        page.get_by_role("link",name="Memories",exact=True).click()
-        page.locator('[data-shape="hat"]').click()
+        click("Design a cap")
         for name,views in [("dad",2),("cap",3),("trucker",2),("bucket",2),("beanie",1),("visor",1)]:
             page.locator(".mm-types button").nth(["dad","cap","trucker","bucket","beanie","visor"].index(name)).click()
             for n in range(views):
@@ -40,7 +35,7 @@ with sync_playwright() as pw:
                     click("Close panel")
                 if name=="dad" and n==1:
                     click("Preview")
-                    expect(page.locator(".mm-preview .mm-patch")).to_have_count(0)
+                    expect(page.locator(".mm-preview .mm-patch")).to_be_hidden()
                     click("Close panel")
         click("Add to cart")
         expect(page.locator(".mm-cart .mm-hat")).to_have_attribute("data-shot","visor-front")

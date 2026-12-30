@@ -22,14 +22,24 @@ export function render(canvas:HTMLCanvasElement,p:Page,id:TypeId,images:Images,y
   const [first,second]=p.bg.split("/");
   const gradient=ctx.createLinearGradient(0,0,1000,h);
   gradient.addColorStop(0,first);gradient.addColorStop(1,second||first);
-  ctx.fillStyle=gradient;ctx.fillRect(0,0,1000,h);
+  if(product!=="hat"||p.finish!=="print"){ctx.fillStyle=gradient;ctx.fillRect(0,0,1000,h)}
   const {boxes,text}=layout(p,id);
   boxes.forEach((box,i)=>{
     const slot=p.slots[i], img=images[slot.id];
     if(!img?.naturalWidth)return;
-    const scale=Math.max(box.width/img.naturalWidth,box.height/img.naturalHeight)*slot.zoom;
-    const w=box.width/scale,sh=box.height/scale;
-    ctx.drawImage(img,(img.naturalWidth-w)*slot.x/100,(img.naturalHeight-sh)*slot.y/100,w,sh,box.x,box.y,box.width,box.height);
+    const angle=(slot.rotation||0)*Math.PI/180;
+    const cos=Math.abs(Math.cos(angle)),sin=Math.abs(Math.sin(angle));
+    const width=box.width*cos+box.height*sin,height=box.width*sin+box.height*cos;
+    const fit=Math.max(width/img.naturalWidth,height/img.naturalHeight)*slot.zoom;
+    const w=img.naturalWidth*fit,h=img.naturalHeight*fit;
+    ctx.save();
+    ctx.beginPath();ctx.rect(box.x,box.y,box.width,box.height);ctx.clip();
+    ctx.translate(box.x+box.width/2,box.y+box.height/2);
+    ctx.rotate(angle);
+    if(slot.mirror)ctx.scale(-1,1);
+    ctx.filter="brightness("+(slot.brightness??100)+"%) contrast("+(slot.contrast??100)+"%) saturate("+(slot.saturation??100)+"%)";
+    ctx.drawImage(img,-width/2-(w-width)*slot.x/100,-height/2-(h-height)*slot.y/100,w,h);
+    ctx.restore();
   });
   ctx.fillStyle=p.color;
   if(p.text){

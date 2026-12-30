@@ -220,7 +220,7 @@ export default function Studio({sample,close}:{sample:string;close:()=>void}){
         <h2>Make it yours.</h2>
         <div className={s.products}>{products.map(p=><button key={p} aria-pressed={p===product} onClick={()=>{setProduct(p);setNote("")}}>{p}</button>)}</div>
         <p>{calendar?"Pick a month, then tap its photo below the preview. Unassigned months cycle through your photos. Export all 12 months as a PDF.":isBook?"The first photo is the cover. Each following photo gets its own page.":"A photo print using the selected picture. Download the flat design as a JPEG."}</p>
-        <input ref={input} type="file" hidden multiple accept="image/jpeg,image/png,image/webp" aria-label="Trip photos" onChange={e=>{void add(Array.from(e.target.files||[]));e.target.value=""}}/>
+        <input ref={input} type="file" hidden multiple accept="image/jpeg,image/png,image/webp" aria-label="Your photos" onChange={e=>{void add(Array.from(e.target.files||[]));e.target.value=""}}/>
         <button className={s.add} disabled={items.length>=12} onClick={()=>input.current?.click()}><ImagePlus/> Add photos</button>
         <p>Up to 12 photos, 12 MB each. Unsaved edits disappear on reload. One draft can be saved on this browser, visible to anyone using this profile.</p>
         <div className={s.row}>
@@ -233,7 +233,7 @@ export default function Studio({sample,close}:{sample:string;close:()=>void}){
           <button disabled={index===items.length-1} onClick={()=>shift(1)}>Later <ArrowRight/></button>
           <button onClick={remove}>Remove</button>
         </div>}
-        <label>{caption?"Page caption":"Trip title"}<input type="text" maxLength={52} value={label} onChange={e=>caption?update({caption:e.target.value}):setTitle(e.target.value)}/></label>
+        <label>{caption?"Page caption":"Project title"}<input type="text" maxLength={52} value={label} onChange={e=>caption?update({caption:e.target.value}):setTitle(e.target.value)}/></label>
         {(isBook||calendar)&&items.length>0&&<Writing story={calendar?stories[month]:current?.story} change={story=>write(position,story)}/>}
         <label>Frame colour<select value={color} onChange={e=>setColor(e.target.value)}><option value="#104f48">Deep teal</option><option value="#943f32">Terracotta</option><option value="#2f3347">Midnight</option></select></label>
         {!!items.length&&current&&<details><summary>Adjust crop</summary>

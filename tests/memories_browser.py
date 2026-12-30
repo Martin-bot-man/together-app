@@ -35,7 +35,7 @@ with sync_playwright() as p:
         click("Later")
         expect(editor.get_by_label("Page caption")).to_have_value("Day two")
         click("Select photo 1")
-        editor.get_by_label("Trip title").fill("Diani in December")
+        editor.get_by_label("Project title").fill("Diani in December")
         editor.get_by_label("Frame colour").select_option(label="Terracotta")
         for product in ["Photobook","Mug","Towel","Mat"]:
             click(product)
@@ -76,7 +76,7 @@ with sync_playwright() as p:
         page.get_by_role("button",name="Classic studio").click()
         click("Restore draft")
         expect(editor.get_by_role("status")).to_contain_text("Draft restored")
-        expect(editor.get_by_label("Trip title")).to_have_value("Diani in December")
+        expect(editor.get_by_label("Project title")).to_have_value("Diani in December")
         expect(editor.get_by_label("Zoom")).to_have_value("1.5")
         page.once("dialog",lambda d:d.accept())
         click("Delete draft")

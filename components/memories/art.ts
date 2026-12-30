@@ -48,10 +48,10 @@ export async function localPhoto(file:File){
     c.width=Math.max(1,Math.round(source.naturalWidth*ratio));
     c.height=Math.max(1,Math.round(source.naturalHeight*ratio));
     const ctx=c.getContext("2d")!;
-    ctx.fillStyle="white";ctx.fillRect(0,0,c.width,c.height);
+
     ctx.drawImage(source,0,0,c.width,c.height);
     const image=new Image();
-    image.src=c.toDataURL("image/jpeg",.92);
+    image.src=c.toDataURL(file.type==="image/jpeg"?"image/jpeg":"image/webp",.92);
     await image.decode();
     return frame(image);
   }finally{URL.revokeObjectURL(url)}

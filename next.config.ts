@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async redirects(){
+    return ["/match","/anywhere","/my-trips","/ballot","/demo"].map(source=>({source,destination:"/",permanent:false}));
+  },
   async rewrites() {
     const port = process.env.GATHER_DJANGO_PORT || "8000";
     if (!/^\d{1,5}$/.test(port) || Number(port) < 1 || Number(port) > 65535)

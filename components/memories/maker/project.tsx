@@ -177,8 +177,14 @@ export function useProject(hosted:boolean,requested?:Product){
       }finally{db.close()}
 
       if(uploaded.length){
-
-        edit({uploads:[...uploaded,...project.uploads]});
+        const uploads=[...uploaded,...project.uploads];
+        const frame=current.slots[selected];
+        if(product==="hat"&&(!frame.id||frame.placeholder)){
+          const slots=current.slots.map(s=>s.slotId===frame.slotId?{...slot(uploaded[0]),slotId:s.slotId}:s);
+          const pages=design.pages.map(p=>p===current?{...p,slots}:p);
+          edit({uploads,designs:{...project.designs,[product]:{...design,pages}}});
+          document.querySelector(".mm-body")?.scrollTo({top:0});
+        }else edit({uploads});
       }
       if(uploaded.length<files.length)notify("Some photos were skipped. Use up to 48 JPEG, PNG or WebP files under 12 MB each.");
     }catch{notify("Enable browser storage to add photos.")}
