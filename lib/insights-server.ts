@@ -40,6 +40,9 @@ export async function insights(request:Request,canRead=false){
       CREATE TABLE IF NOT EXISTS places (country TEXT,region TEXT,city TEXT,visits INTEGER NOT NULL,
         PRIMARY KEY(country,region,city));
       CREATE TABLE IF NOT EXISTS signups (email TEXT PRIMARY KEY COLLATE NOCASE,name TEXT,interest TEXT,country TEXT,date TEXT);`);
+    if(data.type==="totals"){
+      return reply(db.prepare("SELECT (SELECT COUNT(*) FROM signups) AS waitlist, (SELECT COALESCE(SUM(visits),0) FROM places) AS visits").get());
+    }
     const count=db.prepare("INSERT INTO counts VALUES (?,?) ON CONFLICT(event) DO UPDATE SET total=total+excluded.total");
     const country=clean(data.country)||"Unknown";
     if(data.type==="report"){

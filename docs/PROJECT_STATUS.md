@@ -216,3 +216,11 @@ The five categories now offer 25 types. The type selector opens a scrollable Des
 Prices in components/memories/maker/catalog.ts are illustrative USD cents. Change the base prices, finish upgrades, included units and fees there before taking real orders. Books charge for inner pages over the allowance. Monthly calendars support 12–24 months and posters show one year. The mockups represent editing zones and proportions. They are not supplier production templates or embroidery digitization files.
 
 Lint, TypeScript, Next production and standalone builds passed. Chromium checked the catalog, header prices, zone and caption recovery, extra units, quantities, cart isolation, reload, large uploads, classic reader and writing flows, and isolated checkout and owner tools. Reviewed catalog screenshots at 390, 768 and 1440 pixels. Use tests/studio_catalog.py with GATHER_URL pointing at a local server.
+
+## Public totals
+
+The home and studio headers show shared waitlist registrations and recorded visits. Repeat opens count as visits, analytics opt-outs are respected, and one normalized email counts once. The totals action exposes only two integers. Visible pages refresh every 30 seconds and after a visit or successful registration. Offline browser records stay separate.
+
+Node previews use the existing SQLite insights store. The standalone worker needs beta/drizzle/0001_public_totals.sql applied to its D1 binding before release. Its waitlist and visit count are separate from local data. The worker accepts registrations and visits and serves totals only. Its private signup records require database access. Review contact data retention and access before publishing.
+
+Lint, type checking and both builds passed. tests/public_totals.py ran against an isolated Next server with two browser contexts at 390, 768 and 1440 pixels. Verified the worker with SQLite and checked both local preview endpoints.

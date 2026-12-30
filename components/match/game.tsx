@@ -1,4 +1,5 @@
 "use client";
+import PublicTotals from "../insights/public-totals";
 import Waitlist from "../insights/waitlist";
 /* eslint-disable @next/next/no-html-link-for-pages -- Shared with the standalone Worker, which has no Next router. */
 import {useEffect,useRef,useState} from "react";
@@ -190,6 +191,7 @@ export default function Match({hosted,home=false,summary,children}:{hosted:boole
       {!hosted&&<a href="/account">Account</a>}
       <button className={s.icon} aria-label="Dark mode" aria-pressed={dark} onClick={()=>{save("theme",dark?"day":"night");setDark(!dark)}}>{dark?<Sun/>:<Moon/>}</button>
     </header>
+    {!studio&&<PublicTotals/>}
     {notice&&<p role="status">{notice}</p>}
     {error&&<div role="alert"><p>{error}</p><a href={root}>Back to Trip Match</a></div>}
     {!game ? <>

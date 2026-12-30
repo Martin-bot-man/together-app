@@ -65,7 +65,7 @@ export function track(){
   initialized=true;
   place=locate();
   void place.then(async geo=>{
-    try{await send({type:"visit",...geo})}
+    try{await send({type:"visit",...geo});window.dispatchEvent(new Event("gather-totals"))}
     catch{
       try{fallback(report=>{
         const row=report.places.find(p=>p.country===geo.country&&p.city===geo.city&&p.region===geo.region);
@@ -92,6 +92,7 @@ export async function register(name:string,email:string,interest:string){
   try{
     const result=await send({type:"signup",...row});
     if(!result.ok)throw Error();
+    window.dispatchEvent(new Event("gather-totals"));
     return true;
   }catch(error){
     if(error instanceof Error&&error.message==="400")throw error;
