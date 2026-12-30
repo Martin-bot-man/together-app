@@ -231,3 +231,52 @@
 .mm .mm-tools-title .mm-join>button{padding:6px;color:#075949;background:#edf6f2;font-size:11px;border:none;min-height:32px}
 .mm .mm-tools-title h2{overflow-wrap:anywhere}
 .mm .mm-tools-title dialog h2{font-size:28px}
+
+/* Keep both selectors reachable while the gallery scrolls. */
+.mm .mm-work{grid-template-rows:auto auto minmax(0,1fr)}
+.mm .mm-bar{min-height:60px}
+.mm-catalog{min-width:0;border-bottom:1px solid #dedbd6}
+.mm .mm-products,.mm-types{display:flex;align-items:center;justify-content:safe center;overflow-x:auto;scrollbar-width:thin;padding:4px 10px;gap:6px}
+.mm .mm-products button,.mm .mm-types button{flex:none;padding:7px 12px;font-size:12px;color:#504d48;min-height:32px}
+.mm .mm-products button[aria-pressed=true]{color:#211f1c;background:#eeedea}
+.mm-types{padding-block:8px;background:#fafaf9}
+.mm .mm-types button{white-space:nowrap;border:1px solid #d6d3ce;border-radius:30px;background:white}
+.mm .mm-types small{color:#68645e;font-size:11px}
+.mm .mm-types button[aria-pressed=true]{border-color:#34312d;background:#34312d;color:white}
+.mm-types button[aria-pressed=true] small{color:#e7e5e4}
+.mm-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mm .mm-gallery button{border-color:#dedbd6;flex-direction:column;font-size:11px;background:#fafaf9}
+.mm-gallery canvas{width:100%;height:96px;object-fit:contain}
+.mm-film canvas,.mm-cart canvas{object-fit:contain}
+.mm .mm-document:is([data-product=book],[data-product=calendar],[data-product=bedding],[data-product=decor]){width:calc(min(88cqw,var(--fit))*var(--scale))}
+.mm .mm-document[data-product=mug]{width:calc(min(64cqw,var(--fit))*var(--scale))}
+.mm .mm-document[data-product=book][data-double=true]{width:calc(min(94cqw,var(--fit))*var(--scale))}
+.mm-document:is([data-type=poster],[data-type=fridge]) .mm-sheet:before{display:none}
+.mm-document[data-type=desk]{box-shadow:0 7px #484440,0 12px #a59e93}
+.mm-document[data-type=linen] .mm-sheet{outline:5px solid #c9bca8}
+.mm-document[data-type=camp] .mm-sheet{border-color:#333639}
+.mm-document[data-type=latte] .mm-sheet{border-radius:5% 5% 16% 16%}
+.mm-document[data-type=crossbody]{background:#baa38c;border-radius:12%;transform:translateY(5cqh)}
+.mm-document[data-type=crossbody]:before{width:90%;left:5%;height:44%;border-radius:80% 80% 0 0}
+.mm-document[data-type=framed]{border:12px solid #342f29;padding:2%;background:#faf9f6}
+.mm-document[data-type=canvas]{box-shadow:6px 6px #a9a39a}
+.mm-document[data-product=bedding] .mm-sheet{overflow:hidden;border-radius:4%;outline:3px solid #ebe6e0}
+.mm-document[data-type=comforter] .mm-sheet:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#0002,transparent 2%,transparent 19%,#fff4 20%),repeating-linear-gradient(90deg,#0002,transparent 2%,transparent 19%,#fff4 20%)}
+.mm-document[data-type=shams] .mm-sheet{border-radius:12%}
+.mm-document[data-type=throw] .mm-sheet{border-block:7px dashed #ddd4c9}
+.mm-document[data-product=hat]{width:calc(min(68cqw,79cqh)*var(--scale));aspect-ratio:1.42;align-items:center;padding-inline:calc(min(15cqw,17cqh)*var(--scale));background:linear-gradient(100deg,#afa699,#ede8de 48%,#c3bbae);border-radius:50% 50% 12% 12%/75% 75% 8% 8%;transform:translateY(-6%)}
+.mm-document[data-product=hat]:after{content:"";position:absolute;left:-5%;right:-5%;top:92%;height:22%;background:#c4bbae;border-radius:50%;box-shadow:0 5px #968c7d}
+.mm-document[data-type=cap]{border-radius:40% 40% 10% 10%}
+.mm-document[data-type=trucker]{background:repeating-linear-gradient(90deg,#635f58 0 2px,#aba399 2px 4px)}
+.mm-document[data-type=bucket]{border-radius:22% 22% 5% 5%}
+.mm-document[data-type=bucket]:after{left:-16%;right:-16%;height:30%;top:84%;border-radius:20%}
+.mm-document[data-type=beanie]{background:repeating-linear-gradient(90deg,#cfc6b7 0 3px,#b6ad9e 3px 5px);padding-top:calc(min(17cqw,20cqh)*var(--scale))}
+.mm-document[data-type=beanie]:after{display:none}
+.mm-document[data-type=visor]{aspect-ratio:3;border-radius:20%}
+.mm-document[data-type=visor]:after{height:70%}
+@media(max-width:700px){
+ .mm .mm-bar{min-height:48px}
+ .mm .mm-bar .mm-action{flex-direction:column}
+ .mm .mm-products button,.mm .mm-types button{font-size:11px;padding:6px 9px}
+ .mm-gallery{grid-template-columns:repeat(3,minmax(0,1fr))}
+}

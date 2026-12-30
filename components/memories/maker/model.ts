@@ -1,14 +1,8 @@
 import { localPhoto } from "../art";
 
-export const products = {
-  book: {name:"Photo Book",price:3499,info:"Hardcover · 10 × 12 in"},
-  mug: {name:"Custom Mug",price:1699,info:"Ceramic · 11 oz"},
-  calendar: {name:"Wall Calendar",price:2499,info:"12 months · 10 × 12 in"},
-  tote: {name:"Tote Bag",price:2199,info:"Natural canvas · 15 × 16 in"},
-};
-export type Product = keyof typeof products;
-export const productIds = Object.keys(products) as Product[];
-export const tools = ["Photos","Layouts","Backgrounds","Text","Embellishments"] as const;
+import {lookup,type Spec,defaultSpec,productIds,type Product,type TypeId} from "./catalog";
+export type {Product} from "./catalog";
+export const tools = ["Photos","Layouts","Backgrounds","Text","Embellishments","Designs"] as const;
 export type Tool = typeof tools[number];
 export function uid(){
   return Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-");
@@ -22,9 +16,13 @@ export type Page = {
   slots:Slot[]; text:string; font:keyof typeof fonts; size:number; color:string;
   align:"left"|"center"|"right"; bg:string; border:"None"|"Inset"|"Double"; mark:string;
 };
-export type Design = {pages:Page[];year:number};
+export type Design = {typeId:TypeId;upgraded?:boolean;pages:Page[];year:number};
 export type Item = {itemId:string;unitPrice:number;design:Design;product:Product;title:string;quantity:number};
-export type Project = {title:string;product:Product;uploads:string[];designs:Record<Product,Design>;cart:Item[]};
+type Workspace={title:string;product:Product;designs:Record<Product,Design>;drafts:Partial<Record<TypeId,Design>>};
+export type Project=Workspace & {
+  editing?:{itemId:string;original:Workspace};
+  texts:string[];uploads:string[];cart:Item[];
+};
 export type Images = Record<string,HTMLImageElement>;
 export const samples=["0","4","3","2","5","6","7","8"];
 export const money=(amount:number)=>"$"+(amount/100).toFixed(2);
@@ -33,15 +31,18 @@ export function page(ids=[""],text=""):Page{
 }
 export function initial():Project{
   const year=new Date().getFullYear()+1;
-  return {title:"Our Best Moments 2026",product:"book",cart:[],uploads:[],designs:{
-    book:{year,pages:[
+  return {drafts:{},texts:[],title:"Our Best Moments 2026",product:"book",cart:[],uploads:[],designs:{
+    book:{typeId:"hardcover",year,pages:[
       {...page(["0"],"Our Best Moments 2026"),border:"Inset"},
       page(["4","8"],"Family & Friends"),page(["3"],"Together"),
       page(["2","5","6","7"]),page([""],"The little things")
     ]},
-    calendar:{year,pages:Array.from({length:12},(_,i)=>page([samples[i%8]]))},
-    mug:{year,pages:[page(["4","0"],"A little joy"),page(["3"])]},
-    tote:{year,pages:[page(["2"],"Everyday favorites"),page([""])]}
+    calendar:{typeId:"wall",year,pages:Array.from({length:12},(_,i)=>page([samples[i%8]]))},
+    mug:{typeId:"classic",year,pages:[page(["4","0"],"A little joy"),page(["3"])]},
+    hat:{typeId:"dad",year,pages:[page(["3"]),page()]},
+    bedding:{typeId:"duvet",year,pages:[page(["5"]),page()]},
+    decor:{typeId:"framed",year,pages:[page(["8"])]},
+    tote:{typeId:"gusset",year,pages:[page(["2"],"Everyday favorites"),page([""])]}
   }};
 }
 export function groups(product:Product,pages:Page[]){
@@ -77,6 +78,14 @@ export function load():Project{
   const json=localStorage.getItem(key);
   if(!json)return initial();
   const data:Project=JSON.parse(json);
+  data.drafts??={};
+  data.texts??=[];
+  const defaults=initial();
+  for(const id of productIds){
+    data.designs[id]??=defaults.designs[id];
+    data.designs[id].typeId??=defaultSpec(id).typeId;
+  }
+  for(const item of data.cart)item.design.typeId??=defaultSpec(item.product).typeId;
   if(!productIds.includes(data.product)||!Array.isArray(data.uploads)||!Array.isArray(data.cart)||
     productIds.some(id=>!data.designs[id].pages.length))throw Error("Invalid project");
   const seen=new Set<string>();
@@ -85,7 +94,7 @@ export function load():Project{
     seen.add(value);
     return value;
   }
-  for(const design of [...Object.values(data.designs),...data.cart.map(item=>item.design)]){
+  for(const design of [...Object.values(data.designs),...Object.values(data.drafts),...data.cart.map(item=>item.design)]){
     for(const p of design.pages){
       p.pageId=unique(p.pageId);
       if(!stamps.includes(p.mark))p.mark="";
@@ -94,7 +103,7 @@ export function load():Project{
   }
   for(const item of data.cart){
     item.itemId=unique(item.itemId);
-    item.unitPrice??=products[item.product].price;
+    item.unitPrice??=defaultSpec(item.product).basePrice;
   }
   return data;
 }
@@ -140,4 +149,22 @@ export async function library(){
     await thumbnail(id,image);
     return id;
   }};
+}
+
+// Only corresponding surfaces inherit artwork on the first visit to a type.
+export function adapt(source:Design,target:Spec):Design{
+  const from=lookup(source.typeId);
+  const next=copyDesign(source);
+  if(target.typeId==="poster")next.pages=next.pages.slice(0,1);
+  else if(from.typeId==="poster")next.pages.push(...Array.from({length:11},()=>page()));
+  else if(target.product!=="calendar"&&target.product!=="book"){
+    next.pages=target.allowedZones.map(zone=>next.pages[from.allowedZones.indexOf(zone)]??page());
+  }
+  return {...next,typeId:target.typeId,upgraded:false};
+}
+
+export function trayNotice(before:Design,after:Design){
+  const placed=new Set(after.pages.flatMap(p=>p.slots.filter(s=>!s.placeholder).map(s=>s.id)));
+  const count=new Set(before.pages.flatMap(p=>p.slots.filter(s=>s.id&&!s.placeholder&&!placed.has(s.id)).map(s=>s.id))).size;
+  return count?count+(count===1?" extra photo":" extra photos")+" kept in your tray.":"";
 }

@@ -139,11 +139,11 @@ export async function pagePDF(count:number,paint:(canvas:HTMLCanvasElement,index
     const data=await jpeg(canvas);
     const id=3+i*3;
     object(id);
-    put("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 500 600] /Resources << /XObject << /Photo "+(id+1)+" 0 R >> >> /Contents "+(id+2)+" 0 R >>\nendobj\n");
+    put("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 500 "+canvas.height/2+"] /Resources << /XObject << /Photo "+(id+1)+" 0 R >> >> /Contents "+(id+2)+" 0 R >>\nendobj\n");
     object(id+1);
-    put("<< /Type /XObject /Subtype /Image /Width 1000 /Height 1200 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+data.size+" >>\nstream\n");
+    put("<< /Type /XObject /Subtype /Image /Width 1000 /Height "+canvas.height+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+data.size+" >>\nstream\n");
     put(data);put("\nendstream\nendobj\n");
-    const draw="q 500 0 0 600 0 0 cm /Photo Do Q\n";
+    const draw="q 500 0 0 "+canvas.height/2+" 0 0 cm /Photo Do Q\n";
     object(id+2);put("<< /Length "+draw.length+" >>\nstream\n"+draw+"endstream\nendobj\n");
   }
   const start=size;

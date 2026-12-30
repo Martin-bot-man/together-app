@@ -2,8 +2,8 @@ import {useLayoutEffect,useEffect,useRef,useState,type CSSProperties} from "reac
 import {ChevronLeft,ChevronRight,Download,ImagePlus,Minus,Pencil,Plus,RotateCw,X} from "lucide-react";
 import {jpeg,months,pagePDF} from "../art";
 import {usePageTurn} from "../story";
-import {height,layout,render} from "./artwork";
-import {fonts,products,type Page} from "./model";
+import {layout,render} from "./artwork";
+import {fonts,type Page} from "./model";
 import {useMaker} from "./project";
 import {useBookFlip} from "./flip";
 import {useVisible} from "./media";
@@ -17,28 +17,28 @@ function Sheet({index,preview}:{index:number;preview:boolean}){
   const m=useMaker();
   const p=m.design.pages[index],product=m.product;
   const ref=useRef<HTMLCanvasElement>(null);
-  const {boxes,text}=layout(p,product),h=height(product);
+  const {boxes,text}=layout(p,m.spec.typeId),h=m.spec.height;
   const selected=index===m.active;
   const writing=m.inline&&selected&&!preview;
   useLayoutEffect(()=>{
     const canvas=ref.current!;
-    render(canvas,p,product,m.images,m.design.year,index);
+    render(canvas,p,m.spec.typeId,m.images,m.design.year,index);
     if(product!=="mug")return;
     // Join both print faces into a continuous wrap before projecting it around the cup.
     const wrap=document.createElement("canvas");
-    wrap.width=2000;wrap.height=880;
+    wrap.width=2000;wrap.height=h;
     const other=document.createElement("canvas");
-    render(other,m.design.pages[1-index],product,m.images,m.design.year,1-index);
+    render(other,m.design.pages[1-index],m.spec.typeId,m.images,m.design.year,1-index);
     const flat=wrap.getContext("2d")!;
     flat.drawImage(canvas,0,0);flat.drawImage(other,1000,0);
     const ctx=canvas.getContext("2d")!;
     for(let x=0;x<1000;x++){
       const theta=Math.asin((x+.5)/500-1);
       const column=(Math.floor(500+theta*1000/Math.PI+m.angle*1000/180)+2000)%2000;
-      ctx.drawImage(wrap,column,0,1,880,x,0,1,880);
+      ctx.drawImage(wrap,column,0,1,h,x,0,1,h);
     }
-  },[p,product,index,m.design,m.images,m.angle]);
-  const label=product==="calendar"?months[index]:product==="book"?index?"Page "+index:"Cover":index?"Back":"Front";
+  },[p,h,m.spec.typeId,product,index,m.design,m.images,m.angle]);
+  const label=product==="calendar"?m.spec.typeId==="poster"?"Year":months[index%12]:product==="book"?index?"Page "+index:"Cover":m.spec.allowedZones[index];
   function editText(){
     m.select(index);m.setTool("Text");m.setInline(true);
   }
@@ -59,7 +59,7 @@ function Sheet({index,preview}:{index:number;preview:boolean}){
     {!preview&&p.text&&!writing&&<button aria-label={"Edit "+label+" caption"} className="mm-caption absolute"
       style={boxStyle(text,h)} onClick={editText}><Pencil/></button>}
     {writing&&<textarea autoFocus aria-label="Edit caption on page" className="mm-write absolute"
-      style={{...boxStyle(text.height?text:{x:20,y:product==="calendar"?360:h-230,width:960,height:210},h),
+      style={{...boxStyle(text.height?text:{x:20,y:product==="calendar"?80:h-230,width:960,height:210},h),
         fontFamily:fonts[p.font],textAlign:p.align,color:p.color,background:p.bg.split("/")[0]}}
       value={p.text} placeholder="Your story…" maxLength={320}
       onChange={e=>m.update({text:e.target.value},index,"caption")}
@@ -81,8 +81,8 @@ export function PhotoBookSpread({preview=false}:{preview?:boolean}){
     const edge=Math.min(32,box.width*.09);
     const step=e.clientX<box.left+edge?-1:e.clientX>box.right-edge?1:0;
     if(step&&m.position[m.group+step]){e.stopPropagation();m.turn(step)}
-  }} className="mm-document" data-product={m.product} data-double={pair.length===2}
-    style={{"--scale":scale} as CSSProperties}
+  }} className="mm-document" data-type={m.spec.typeId} data-product={m.product} data-double={pair.length===2}
+    style={{"--scale":scale,"--fit":(pair.length===2?180000:90000)/m.spec.height+"cqh"} as CSSProperties}
     {...(preview?{}:gestures)}>
     {pair.map(i=><Sheet key={m.design.pages[i].pageId} index={i} preview={preview}/>)}
   </div>;
@@ -91,12 +91,12 @@ export function PhotoBookSpread({preview=false}:{preview?:boolean}){
 function Navigation(){
   const m=useMaker(),book=m.product==="book",calendar=m.product==="calendar";
   const pair=m.position[m.group];
-  const label=book?m.group?"Pages "+pair.join(" – "):"Front cover":calendar?months[m.active]+" "+m.design.year:m.active?"Back":"Front";
+  const label=book?m.group?"Pages "+pair.join(" – "):"Front cover":calendar?m.spec.typeId==="poster"?"Year "+m.design.year:months[m.active%12]+" "+(m.design.year+Math.floor(m.active/12)):m.spec.allowedZones[m.active];
   return <div className="mm-nav flex items-center justify-center">
-    <button aria-label="Previous page" disabled={!m.group} onClick={()=>m.turn(-1)}><ChevronLeft/></button>
+    {m.position.length>1&&<button aria-label="Previous page" disabled={!m.group} onClick={()=>m.turn(-1)}><ChevronLeft/></button>}
     <strong aria-live="polite">{label}</strong>
-    <button aria-label="Next page" disabled={m.group===m.position.length-1} onClick={()=>m.turn(1)}><ChevronRight/></button>
-    {!book&&!calendar&&<button onClick={()=>m.select(1-m.active)}><RotateCw/>Rotate</button>}
+    {m.position.length>1&&<button aria-label="Next page" disabled={m.group===m.position.length-1} onClick={()=>m.turn(1)}><ChevronRight/></button>}
+    {!book&&!calendar&&m.position.length===2&&<button onClick={()=>m.select(1-m.active)}><RotateCw/>Rotate</button>}
   </div>;
 }
 
@@ -113,20 +113,20 @@ function Navigator(){
   return <div ref={strip} className="mm-film flex items-center">
     {m.position.map((pair,i)=><button key={i} aria-label={"View "+(i+1)} aria-pressed={m.group===i} onClick={()=>m.select(pair[0])}>
       {pair.map(n=><Mini key={n} page={m.design.pages[n]} index={n}/>)}
-      <small>{m.product==="book"?i?pair.join("–"):"Cover":m.product==="calendar"?months[i].slice(0,3):i?"Back":"Front"}</small>
+      <small>{m.product==="book"?i?pair.join("–"):"Cover":m.product==="calendar"?m.spec.typeId==="poster"?"Year":months[i%12].slice(0,3):m.spec.allowedZones[i]}</small>
     </button>)}
     {m.product==="book"&&<button disabled={m.design.pages.length>=40} aria-label="Add spread" onClick={m.addPages}><Plus/><small>Add</small></button>}
   </div>;
 }
 
 function Mini({page,index}:{page:Page;index:number}){
-  const {images,product,design,ensure}=useMaker();
+  const {images,spec,design,ensure}=useMaker();
   const {ref,visible}=useVisible<HTMLCanvasElement>();
   useEffect(()=>{if(visible)void ensure([page])},[visible,ensure,page]);
   useEffect(()=>{
     if(!visible)return;
-    render(ref.current!,page,product,images,design.year,index,.08);
-  },[page,index,images,product,design.year,visible,ref]);
+    render(ref.current!,page,spec.typeId,images,design.year,index,.08);
+  },[page,index,images,spec.typeId,design.year,visible,ref]);
   return <canvas ref={ref} width="80" height="96"/>;
 }
 
@@ -181,16 +181,16 @@ export function PreviewModal(){
       const required=pdf?m.design.pages:[m.design.pages[m.active]];
       const loaded=await m.ensure(required);
       if(required.some(p=>p.slots.some(s=>s.id&&!loaded[s.id])))throw Error("Missing photo");
-      const paint=(c:HTMLCanvasElement,i:number)=>render(c,m.design.pages[i],m.product,loaded,m.design.year,i);
+      const paint=(c:HTMLCanvasElement,i:number)=>render(c,m.design.pages[i],m.spec.typeId,loaded,m.design.year,i);
       const canvas=document.createElement("canvas");
       if(!pdf)paint(canvas,m.active);
       const blob=pdf?await pagePDF(m.design.pages.length,paint):await jpeg(canvas);
       const a=document.createElement("a");
-      a.download=(m.project.title||"Gather")+(pdf?".pdf":m.active?"-back.jpg":"-front.jpg");
+      a.download=(m.project.title||"Gather")+(pdf?".pdf":"-"+m.spec.allowedZones[m.active].toLowerCase()+".jpg");
       a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
     }catch{setError(true)}finally{setWorking(false)}
   }
-  return <Overlay title={products[m.product].name+" preview"}>
+  return <Overlay title={m.spec.label+" preview"}>
     <div className="mm-viewport" {...gestures}><PhotoBookSpread preview/></div>
     <Navigation/>
     <div className="mm-bottom flex items-center justify-center">

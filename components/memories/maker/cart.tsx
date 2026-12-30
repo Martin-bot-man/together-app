@@ -1,6 +1,7 @@
+import {lookup,quote} from "./catalog";
 import {useEffect,useRef,useState,type FormEvent} from "react";
 import {Minus,Plus,Trash2,Pencil,CheckCircle} from "lucide-react";
-import {products,money,uid,type Item} from "./model";
+import {money,uid,type Item} from "./model";
 import {render} from "./artwork";
 import {useMaker} from "./project";
 import {Overlay} from "./stage";
@@ -10,12 +11,12 @@ function CartItem({item,editable}:{item:Item;editable:boolean}){
   const m=useMaker();
   const ref=useRef<HTMLCanvasElement>(null);
   const {product,title,quantity,design,unitPrice}=item;
-  const meta=products[product];
+  const meta=lookup(design.typeId);
   const {ensure}=m;
   useEffect(()=>{
     let live=true;
     ensure([design.pages[0]]).then(images=>{
-      if(live&&ref.current)render(ref.current,design.pages[0],product,images,design.year,0);
+      if(live&&ref.current)render(ref.current,design.pages[0],design.typeId,images,design.year,0);
     });
     return ()=>{live=false};
   },[design,product,ensure]);
@@ -26,8 +27,8 @@ function CartItem({item,editable}:{item:Item;editable:boolean}){
     <canvas ref={ref} aria-label={title+" cover"}/>
     <div className="grow min-w-0">
       <strong>{title||"Untitled"}</strong>
-      <p>{meta.name} · {product==="book"?"Cover + "+(design.pages.length-1)+" pages":product==="calendar"?design.year+" · 12 months":"2 sides"}</p>
-      <p>{meta.info}</p>
+      <p>{meta.label} · {product==="book"?"Cover + "+(design.pages.length-1)+" pages":product==="calendar"?design.year+" · "+quote(design).units+" months":meta.allowedZones.join(" / ")}</p>
+      <p>{design.upgraded?meta.upgrade:"Standard"}</p>
       <p>{quantity} × {money(unitPrice)} each</p>
       {editable&&<>
         <div className="flex items-center">

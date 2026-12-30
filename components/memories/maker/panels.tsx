@@ -1,8 +1,9 @@
+import {Gallery} from "./gallery";
 import Waitlist from "../../insights/waitlist";
 /* eslint-disable @next/next/no-img-element -- Locally decoded uploads and bundled artwork. */
 import {useRef} from "react";
-import {AlignCenter,AlignLeft,AlignRight,BookOpen,CalendarDays,Check,CloudCheck,Coffee,Eye,Grid2X2,ImagePlus,Images,Layers,PaintBucket,Pencil,Redo2,ShoppingBag,ShoppingCart,LayoutTemplate,Sticker,Type,Undo2,UploadCloud,X} from "lucide-react";
-import {fonts,productIds,products,slot,stamps,tools,type Page} from "./model";
+import {AlignCenter,AlignLeft,AlignRight,Check,CloudCheck,Eye,Grid2X2,ImagePlus,Images,Layers,PaintBucket,Pencil,Redo2,ShoppingCart,LayoutTemplate,Sticker,Type,Undo2,UploadCloud,X} from "lucide-react";
+import {fonts,money,slot,stamps,tools,type Page} from "./model";
 import {useThumbnail} from "./media";
 import {useMaker} from "./project";
 
@@ -22,26 +23,16 @@ export function TopBar({close}:{close:()=>void}){
     </div>
     <span className="mm-save flex items-center"><CloudCheck size={17}/>{m.saved}</span>
     <button className="mm-outline" data-event="preview" aria-label="Preview" onClick={()=>{m.setInline(false);m.setModal("preview")}}><Eye/><span>Preview</span></button>
-    <button className="mm-action" data-event="add" onClick={m.addCart}>{m.editing?"Update cart":"Add to cart"}</button>
+    <button className="mm-action" data-event="add" aria-label={m.editing?"Update cart":"Add to cart"} onClick={m.addCart}>{m.editing?"Update cart":"Add to cart"} <span>{money(m.price.price)}</span></button>
     <button className="mm-bag relative" aria-label={"Cart, "+count+" items"} onClick={()=>m.setModal("cart")}><ShoppingCart/><b>{count}</b></button>
   </header>;
-}
-
-export function ProductSwitcher(){
-  const m=useMaker();
-  return <nav className="mm-products flex items-center" aria-label="Choose a product">
-    {productIds.map((id,i)=>{
-      const Icon=[BookOpen,Coffee,CalendarDays,ShoppingBag][i];
-      return <button key={id} aria-pressed={id===m.product} onClick={()=>m.switchTo(id)}><Icon/>{products[id].name}</button>;
-    })}
-  </nav>;
 }
 
 export function ToolRail(){
   const m=useMaker();
   return <nav className="mm-rail flex flex-col" aria-label="Design tools">
     {tools.map((tool,i)=>{
-      const Icon=[Images,Grid2X2,PaintBucket,Type,Sticker][i];
+      const Icon=[Images,Grid2X2,PaintBucket,Type,Sticker,LayoutTemplate][i];
       return <button key={tool} aria-label={tool} aria-pressed={m.tool===tool}
         onClick={()=>{
           m.setTool(tool);m.setInline(false);
@@ -121,7 +112,7 @@ function Backgrounds(){
 function TextPanel(){
   const m=useMaker(),p=m.current;
   return <>
-    <label>Caption<textarea rows={4} maxLength={320} value={p.text} placeholder="This was our trip to Zanzibar…"
+    <label>Caption<textarea aria-label="Caption" rows={4} maxLength={320} value={p.text} placeholder="Write a memory…"
       onChange={e=>m.update({text:e.target.value},m.active,"caption")}/></label>
     <button className="mm-outline" onClick={()=>{m.setInline(true);document.querySelector(".mm-body")?.scrollTo({top:0})}}><Pencil/>Edit on canvas</button>
     <label>Font<select value={p.font} onChange={e=>m.update({font:e.target.value as Page["font"]})}>
@@ -132,15 +123,19 @@ function TextPanel(){
       const Icon=[AlignLeft,AlignCenter,AlignRight][i];
       return <button key={align} aria-label={"Align "+align} aria-pressed={p.align===align} onClick={()=>m.update({align})}><Icon/></button>;
     })}</div>
+    {m.project.texts.length>0&&<label>Saved text<select value="" onChange={e=>m.update({text:e.target.value})}>
+      <option value="" disabled>Reuse a caption</option>
+      {m.project.texts.map(text=><option key={text}>{text}</option>)}
+    </select></label>}
     <p>Long captions shrink to fit. Choose a different page to write another story.</p>
   </>;
 }
 
 export function AssetPanel({classic}:{classic:()=>void}){
   const m=useMaker();
-  return <aside className="mm-assets flex flex-col">
+  return <aside key={m.spec.typeId} className="mm-assets flex flex-col">
     <div className="mm-tools-title"><h2>{m.tool}</h2><div className="mm-join"><Waitlist/></div></div>
-    {m.tool==="Photos"?<Photos/>:m.tool==="Layouts"?<Layouts/>:m.tool==="Backgrounds"?<Backgrounds/>:m.tool==="Text"?<TextPanel/>:<>
+    {m.tool==="Designs"?<Gallery/>:m.tool==="Photos"?<Photos/>:m.tool==="Layouts"?<Layouts/>:m.tool==="Backgrounds"?<Backgrounds/>:m.tool==="Text"?<TextPanel/>:<>
       <p>Choose a stamp for the selected page.</p>
       <div className="mm-marks grid">{stamps.map(mark=><button key={mark} aria-pressed={m.current.mark===mark} onClick={()=>m.update({mark})}>{mark}</button>)}</div>
       <button className="mm-outline" onClick={()=>m.update({mark:""})}>Remove stamp</button>

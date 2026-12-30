@@ -1,11 +1,12 @@
+import {lookup,quote,type Spec} from "./catalog";
 import {createContext,useContext,useEffect,useState,useRef,useCallback} from "react";
 import {useMedia} from "./media";
-import {autoFill,copyDesign,signature,products,uid,groups,initial,key,library,load,page,samples,slot,type Project,type Tool,type Item,type Product,type Page,type Slot} from "./model";
+import {autoFill,copyDesign,signature,adapt,trayNotice,uid,groups,initial,key,library,load,page,samples,slot,type Project,type Tool,type Item,type Design,type Page,type Slot} from "./model";
 
 export function useProject(hosted:boolean){
   const [project,setProject]=useState(initial);
   const {images,ensure,reset}=useMedia(hosted);
-  const [editing,setEditing]=useState("");
+  const editing=project.editing?.itemId;
   const [ready,setReady]=useState(false);
   const [saved,setSaved]=useState("Opening…");
   const [message,notify]=useState("");
@@ -22,6 +23,8 @@ export function useProject(hosted:boolean){
   const last=useRef({field:"",at:0});
   const product=project.product;
   const design=project.designs[product];
+  const spec=lookup(design.typeId);
+  const price=quote(design);
   const active=Math.min(index,design.pages.length-1);
   const current=design.pages[active];
   const selected=Math.min(cell,current.slots.length-1);
@@ -83,7 +86,13 @@ export function useProject(hosted:boolean){
 
   function edit(patch:Partial<Project>,field=""){
     const now=Date.now();
-    if(patch.cart&&!patch.cart.some(item=>item.itemId===editing))setEditing("");
+    if(patch.designs&&!field.endsWith("caption")){
+      const captions=design.pages.map(p=>p.text).filter(t=>t.trim());
+      patch.texts=Array.from(new Set([...project.texts,...captions]));
+    }
+    if(project.editing&&patch.cart&&!patch.cart.some(item=>item.itemId===editing)){
+      patch={...patch,...project.editing.original,editing:undefined};
+    }
     if(!field||field!==last.current.field||now-last.current.at>750)setPast([...past.slice(-39),project]);
     last.current={field,at:now};
     setSaved("Saving…");setFuture([]);setProject({...project,...patch});
@@ -95,8 +104,21 @@ export function useProject(hosted:boolean){
     const next=position[group+delta];
     if(next)select(next[0]);
   }
-  function switchTo(next:Product){
-    setEditing("");edit({product:next});select(0);setZoom(100);
+  function switchTo(target:Spec){
+    setTool("Designs");setInline(false);
+    if(target.typeId===spec.typeId)return;
+    select(0);setZoom(100);
+    const previous=project.designs[target.product];
+    const drafts={...project.drafts,[previous.typeId]:previous};
+    const next=drafts[target.typeId]??adapt(previous,target);
+    delete drafts[target.typeId];
+    edit({product:target.product,drafts,designs:{...project.designs,[target.product]:next}});
+    const hasPhotos=design.pages.some(p=>p.slots.some(s=>s.id&&!s.placeholder));
+    notify(trayNotice(design,next)||(hasPhotos&&spec.height!==target.height?
+      "Check the crop for this shape. Originals are in Photos.":""));
+  }
+  function configure(next:Design,field=""){
+    edit({designs:{...project.designs,[product]:next}},field);
   }
   function history(redo=false){
     const stack=redo?future:past;
@@ -105,11 +127,11 @@ export function useProject(hosted:boolean){
     if(redo){setFuture(stack.slice(0,-1));setPast([...past,project])}
     else{setPast(past.slice(0,-1));setFuture([...future,project])}
     last.current.field="";
-    setEditing("");setProject(next);
+    setProject(next);
     select(next.product===product?Math.min(active,next.designs[next.product].pages.length-1):0);
   }
   function pages(next:Page[],field="",year=design.year){
-    edit({designs:{...project.designs,[product]:{pages:next,year}}},field);
+    configure({...design,pages:next,year},field);
   }
   function update(patch:Partial<Page>,i=active,field=""){
     const target=design.pages[i].pageId;
@@ -138,7 +160,7 @@ export function useProject(hosted:boolean){
     notify(result.remaining?result.remaining+" photos left. Choose a layout with more slots.":result.changed?"Empty slots filled.":"All available photos are already placed.");
   }
   function addPages(){
-    pages([...design.pages,page(),page()]);
+    pages(product==="calendar"?[...design.pages,page()]:[...design.pages,page(),page()]);
     select(design.pages.length);
   }
   async function upload(files:File[]){
@@ -162,20 +184,26 @@ export function useProject(hosted:boolean){
     finally{setBusy(false)}
   }
   function editItem(item:Item){
-    setEditing(item.itemId);
-    edit({title:item.title,product:item.product,designs:{...project.designs,[item.product]:copyDesign(item.design)}});
+    const {title,product,designs,drafts}=project;
+    const original=project.editing?.original??{title,product,designs,drafts};
+    edit({title:item.title,product:item.product,drafts:{},editing:{itemId:item.itemId,original},
+      designs:{...initial().designs,[item.product]:copyDesign(item.design)}});
     setModal(null);select(0);setTool("Photos");setZoom(100);
   }
   function addCart(){
-    const item={itemId:uid(),title:project.title.trim()||"Untitled project",design:copyDesign(design),product,quantity:1,unitPrice:products[product].price};
+    const item={itemId:uid(),title:project.title.trim()||"Untitled project",design:copyDesign(design),product,quantity:1,unitPrice:price.price};
     const match=project.cart.findIndex(c=>editing?c.itemId===editing:
       c.title===item.title&&c.product===product&&signature(c.design)===signature(design));
     const cart=match<0?[...project.cart,item]:project.cart.map((c,i)=>i!==match?c:editing?
       {...item,itemId:c.itemId,quantity:c.quantity}:{...c,quantity:c.quantity+1});
-    setEditing("");edit({cart});setModal("cart");
+    if(project.editing){
+      edit({cart,...project.editing.original,editing:undefined});
+      select(0);setTool("Photos");
+    }else edit({cart});
+    setModal("cart");
   }
   function completeOrder(){
-    setPast([]);setFuture([]);setEditing("");setProject({...project,cart:[]});
+    setPast([]);setFuture([]);setProject({...project,...project.editing?.original,editing:undefined,cart:[]});
   }
   const clear=useCallback(async()=>{
     if(!confirm("Clear this studio project, uploaded photos and demo cart on this browser?"))return;
@@ -186,10 +214,10 @@ export function useProject(hosted:boolean){
         request.onsuccess=()=>resolve();request.onerror=()=>reject(request.error);request.onblocked=()=>reject();
       });
       setProject(initial());setIndex(0);setCell(0);setTool("Photos");setInline(false);setPast([]);setFuture([]);
-      reset();setEditing("");
+      reset();
     }catch{notify("Could not clear storage. Close other Gather tabs and retry.")}
   },[reset]);
-  return {hosted,ensure,editing,editItem,completeOrder,project,product,design,active,current,selected,group,position,ids,images,ready,saved,busy,tool,setTool,
+  return {spec,price,configure,hosted,ensure,editing,editItem,completeOrder,project,product,design,active,current,selected,group,position,ids,images,ready,saved,busy,tool,setTool,
     message,notify,inline,setInline,zoom,setZoom,angle,setAngle,modal,setModal,edit,select,turn,switchTo,
     history,canUndo:!!past.length,canRedo:!!future.length,pages,update,crop,place,fill,addPages,upload,addCart,clear};
 }

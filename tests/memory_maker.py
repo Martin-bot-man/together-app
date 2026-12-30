@@ -67,7 +67,7 @@ with sync_playwright() as pw:
         assert data()["designs"]["book"]["pages"][2]["text"]=="The spice market"
         expect(studio.locator(".mm-thumbs button")).to_have_count(10)
         click("Preview")
-        preview=page.get_by_role("dialog",name="Photo Book preview")
+        preview=page.get_by_role("dialog",name="Hardcover Lay-Flat preview")
         expect(preview.locator(".mm-frame")).to_have_count(0)
         page.keyboard.press("ArrowLeft")
         expect(preview.get_by_text("Front cover")).to_be_visible()
@@ -83,7 +83,9 @@ with sync_playwright() as pw:
             event.value.save_as("/tmp/mm-book.pdf")
         click("Close panel")
         for name in ["Custom Mug","Tote Bag","Wall Calendar"]:
-            click(name)
+            if name=="Custom Mug": click("Mugs, Totes & Decor")
+            if name=="Wall Calendar": click("Calendars")
+            if name=="Tote Bag": studio.locator(".mm-types").get_by_text("Gusseted Tote").click()
             check(name.split()[0])
             if name=="Custom Mug":
                 studio.get_by_label("Rotate mug").fill("50")
