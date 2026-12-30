@@ -26,7 +26,7 @@ export function TopBar({close}:{close:()=>void}){
     </div>
     <span className="mm-save flex items-center"><CloudCheck size={17}/>{m.saved}</span>
     <button className="mm-outline" data-event="preview" aria-label="Preview" onClick={()=>{m.setInline(false);m.setModal("preview")}}><Eye/><span>Preview</span></button>
-    <button className="mm-action" data-event="add" aria-label={m.editing?"Update cart":"Add to cart"} onClick={m.addCart}>{m.editing?"Update cart":"Add to cart"} <span>{m.money(m.price.price)}</span></button>
+    {m.stock.sold.includes(m.spec.typeId)?<button className="mm-action" disabled>Out of stock</button>:<button className="mm-action" data-event="add" aria-label={m.editing?"Update cart":"Add to cart"} onClick={m.addCart}>{m.editing?"Update cart":"Add to cart"} <span>{m.money(m.price.price)}</span></button>}
     <button className="mm-bag relative" aria-label={"Cart, "+count+" items"} onClick={()=>m.setModal("cart")}><ShoppingCart/><b>{count}</b></button>
   </header>;
 }

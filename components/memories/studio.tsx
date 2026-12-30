@@ -1,6 +1,8 @@
+import {Stock} from "./maker/stock";
+import {materials,dimensions,lookup,type Material,type TypeId} from "./maker/catalog";
 /* eslint-disable @next/next/no-img-element -- Thumbnails are locally decoded user images. */
 import {Brand} from "../brand";
-import {useEffect,useRef,useState} from "react";
+import {useContext,useEffect,useRef,useState} from "react";
 import {ArrowLeft,ArrowRight,Download,ImagePlus,ShoppingBag,X} from "lucide-react";
 import {artwork,book,months,frame,jpeg,localPhoto,mugPreview,products,type Frame,type Story,type Product} from "./art";
 import {draft} from "./draft";
@@ -8,7 +10,7 @@ import {Writing,usePageTurn} from "./story";
 import Reader from "./reader";
 import s from "./studio.module.css";
 
-type Draft={product:Product;title:string;data:Blob;thumbnail:string};
+type Draft={sku?:TypeId;product:Product;title:string;data:Blob;thumbnail:string};
 function download(data:Blob,product:Product){
   const a=document.createElement("a");
   a.href=URL.createObjectURL(data);
@@ -21,6 +23,10 @@ export default function Studio({sample,close}:{sample:string;close:()=>void}){
   const canvas=useRef<HTMLCanvasElement>(null);
   const input=useRef<HTMLInputElement>(null);
   const [product,setProduct]=useState<Product>("Photobook");
+  const {sold,refresh}=useContext(Stock);
+  const [material,setMaterial]=useState<Material>("neoprene");
+  const sku=({Mat:material,Photobook:"hardcover",Calendar:"wall",Mug:"classic",Towel:undefined} as const)[product];
+  const unavailable=!!sku&&sold.includes(sku);
   const [items,setItems]=useState<Frame[]>([]);
   const [example,setExample]=useState<Frame>();
   const [selected,setIndex]=useState(0);
@@ -73,8 +79,8 @@ export default function Studio({sample,close}:{sample:string;close:()=>void}){
       const flat=document.createElement("canvas");
       artwork(flat,current,product,label,color);
       mugPreview(canvas.current,flat,turn);
-    }else artwork(canvas.current,calendar?{...current,story:stories[month]}:current,product,label,color,year,month);
-  },[product,current,label,color,view,turn,year,month,calendar,stories]);
+    }else artwork(canvas.current,calendar?{...current,story:stories[month]}:current,product,label,color,year,month,material);
+  },[product,current,label,color,view,turn,year,month,calendar,stories,material]);
   async function manage(action:"save"|"read"|"delete"){
     if(action==="save"&&!confirm("Save photos and settings in this browser, replacing any previous draft? Anyone using this browser profile can open it."))return;
     if(action==="delete"&&!confirm("Delete the saved draft from this browser?"))return;
@@ -82,7 +88,7 @@ export default function Studio({sample,close}:{sample:string;close:()=>void}){
     setBusy(true);
     try {
       if(action==="save"){
-        await draft(action,{product,title,year,month,color,turn,selected,stories,
+        await draft(action,{product,material,title,year,month,color,turn,selected,stories,
           items:items.map(f=>({...f,image:f.image.src})),
           assigned:months.map((_,i)=>items.findIndex(f=>f.image===assigned[i]))});
         setNote("Draft saved in this browser.");
@@ -101,7 +107,7 @@ export default function Studio({sample,close}:{sample:string;close:()=>void}){
         }));
         setItems(photos);setStories(saved.stories||{});
         setAssigned(Object.fromEntries(saved.assigned.flatMap((i,m)=>photos[i]?[[m,photos[i].image]]:[])));
-        setProduct(saved.product);setTitle(saved.title);setYear(saved.year);setMonth(saved.month);
+        setProduct(saved.product);setMaterial(saved.material??"neoprene");setTitle(saved.title);setYear(saved.year);setMonth(saved.month);
         setColor(saved.color);setTurn(saved.turn);setIndex(saved.selected);
         setNote("Draft restored.");
       }
@@ -160,9 +166,9 @@ export default function Studio({sample,close}:{sample:string;close:()=>void}){
     try{
       const thumbnail=canvas.current.toDataURL("image/jpeg",.55);
       const flat=document.createElement("canvas");
-      if(!isBook&&!calendar)artwork(flat,items[index],product,title,color);
+      if(!isBook&&!calendar)artwork(flat,items[index],product,title,color,year,month,material);
       const data=calendar?await book(calendarPages,title,color,year):isBook?await book(items,title,color):await jpeg(flat);
-      if(bag){setCart([...cart,{product,title:calendar?title+" · "+year:title,thumbnail,data}]);setView("bag")}
+      if(bag){setCart([...cart,{product,sku,title:calendar?title+" · "+year:title,thumbnail,data}]);setView("bag")}
       else download(data,product);
     }catch{setNote("Couldn’t export this design. Try fewer photos.")}
     finally{setBusy(false)}
@@ -236,13 +242,16 @@ export default function Studio({sample,close}:{sample:string;close:()=>void}){
         </div>}
         <label>{caption?"Page caption":"Project title"}<input type="text" maxLength={52} value={label} onChange={e=>caption?update({caption:e.target.value}):setTitle(e.target.value)}/></label>
         {(isBook||calendar)&&items.length>0&&<Writing story={calendar?stories[month]:current?.story} change={story=>write(position,story)}/>}
+        {product==="Mat"&&<label>Mat material<select value={material} onChange={e=>setMaterial(e.target.value as Material)}>
+          {materials.map(t=><option key={t.typeId} value={t.typeId}>{t.label} · {dimensions[t.typeId]}{sold.includes(t.typeId)?" · Out of stock":""}</option>)}
+        </select></label>}
         <label>Frame colour<select value={color} onChange={e=>setColor(e.target.value)}><option value="#104f48">Deep teal</option><option value="#943f32">Terracotta</option><option value="#2f3347">Midnight</option></select></label>
         {!!items.length&&current&&<details><summary>Adjust crop</summary>
           {(["zoom","x","y"] as const).map(k=><label key={k}>{k==="zoom"?"Zoom":k==="x"?"Horizontal":"Vertical"}<input type="range" min={k==="zoom"?1:0} max={k==="zoom"?3:100} step={k==="zoom" ? 0.05 : 1} value={current[k]} onChange={e=>update({[k]:+e.target.value})}/></label>)}
         </details>}
         <div className={s.row}>
           <button disabled={!items.length} onClick={()=>exportDesign(false)}><Download/> {isBook||calendar?"PDF":"JPEG"}</button>
-          <button className={s.primary} disabled={!items.length||cart.length>=8} onClick={()=>exportDesign(true)}>Add to demo bag</button>
+          <button className={s.primary} disabled={unavailable||!items.length||cart.length>=8} onClick={()=>exportDesign(true)}>{unavailable?"Out of stock":"Add to demo bag"}</button>
         </div>
         <p role="status">{busy?"Preparing your design…":note||"Preview only. No payments, printing or shipping."}</p>
       </div>
@@ -250,11 +259,16 @@ export default function Studio({sample,close}:{sample:string;close:()=>void}){
       <h2>{view==="done"?"Simulation complete":"Your demo bag"}</h2>
       <p>{view==="done"?"No order was submitted. Nothing will be charged or shipped.":"Review your designs. This checkout is a simulation."}</p>
       {!cart.length&&<p>Your bag is empty.</p>}
-      {cart.map((item,i)=><div className={s.line} key={i}><img alt="" src={item.thumbnail}/><span>{item.product} · {item.title}</span>
+      {cart.map((item,i)=><div className={s.line} key={i}><img alt="" src={item.thumbnail}/><span>{item.sku&&item.product==="Mat"?lookup(item.sku).label:item.product} · {item.title}{item.sku&&sold.includes(item.sku)?" · Out of stock":""}</span>
         <button onClick={()=>download(item.data,item.product)}>Download</button>
         <button onClick={()=>setCart(cart.filter((_,j)=>i!==j))}>Remove</button></div>)}
       <div className={s.row}><button onClick={()=>setView("edit")}>Keep creating</button>
-      {view==="bag"&&<button className={s.primary} disabled={!cart.length} onClick={()=>setView("done")}>Simulate checkout</button>}</div>
+      {view==="bag"&&<button className={s.primary} disabled={!cart.length||cart.some(i=>i.sku&&sold.includes(i.sku))} onClick={async()=>{
+        try{
+          const latest=await refresh();
+          if(!cart.some(i=>i.sku&&latest.includes(i.sku)))setView("done");
+        }catch{alert("Could not verify availability. Please retry.")}
+      }}>Simulate checkout</button>}</div>
     </div>}
   </dialog>;
 }

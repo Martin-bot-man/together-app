@@ -268,3 +268,11 @@ Set GATHER_ACCOUNT_ORIGIN to the hosted Django HTTPS origin at Next build time. 
 ## Meet Gather and the book logo
 
 The shop header and footer link to /welcome on Next and the standalone preview. This public introduction works independently of the account service. The shared Brand component uses the book tab icon with the wordmark and collapses to the icon on compact editor bars. Webpack now compiles the studio utility list alongside the existing Turbopack and standalone support. Run tests/welcome.py with GATHER_URL set to a local origin to check navigation, signup access, the guest return path and the editor header at 320, 390, 768 and 1440 pixels.
+
+## Mats, availability and business estimates
+
+The main shop and Classic studio now offer neoprene, coir, rubber and microfiber mats. Confirm the example sizes, prices, print processes and finishes with suppliers before selling. The business section at /#business produces text estimates using base prices only. Company and delivery fields stay in the browser.
+
+On a Next server with persistent writable storage, open /admin with the owner key and use Stock availability. The stock table shares the insights database. The public API returns unavailable type IDs only. For a read-only deployment set GATHER_OUT_OF_STOCK to comma-separated IDs such as coir,rubber. The standalone worker also accepts this environment variable. Dynamic updates on serverless infrastructure require persistent shared storage. Stock controls are manual and do not reserve or decrement quantities.
+
+Verified the production Webpack and beta builds, lint, TypeScript, all 29 types, owner permissions and separate shopper sessions, Classic mat rendering, corporate downloads, checkout blocking and responsive layouts at 390, 768 and 1440. Use tests/materials.py on an isolated Next server with GATHER_TEST_ORIGIN and GATHER_TEST_KEY only.

@@ -4,8 +4,10 @@ import {useEffect,useState} from "react";
 import {ArrowRight} from "lucide-react";
 import {Guest} from "./contributions";
 import {Brand} from "../brand";
+import {Business} from "./business";
+import {Stock,useInventory} from "./maker/stock";
 import Studio from "./maker";
-import {catalog,productIds,type Product} from "./maker/catalog";
+import {catalog,lookup,productIds,type Product,type TypeId} from "./maker/catalog";
 import {PriceFormat,shillings} from "./maker/currency";
 import {Idea,occasions} from "./inspiration";
 import {localPhoto} from "./art";
@@ -17,12 +19,14 @@ import s from "./shop.module.css";
 
 const items:Record<Product,string>={
   book:"Photo books",hat:"Caps & hats",calendar:"Calendars",mug:"Mugs",
-  tote:"Bags",bedding:"Bedding & blankets",decor:"Wall art"
+  tote:"Bags",bedding:"Bedding & blankets",decor:"Wall art",mat:"Mats"
 };
 export default function Shop({hosted=false}:{hosted?:boolean}){
   const [kes,setKes]=useState(false);
   const price=kes?shillings:money;
   const [invite,setInvite]=useState("");
+  const inventory=useInventory();
+  const [variant,setVariant]=useState<TypeId>();
   const [open,setOpen]=useState<Product|"resume">();
   const [picture,setPicture]=useState<{image:HTMLImageElement;file?:File;id?:string}>();
   const [occasion,setOccasion]=useState<keyof typeof occasions>();
@@ -65,18 +69,19 @@ export default function Shop({hosted=false}:{hosted?:boolean}){
     else if(location.search==="?memories")queueMicrotask(()=>setOpen("resume"));
   },[]);
   function close(){
-    setSeed(undefined);setOpen(undefined);
+    setVariant(undefined);setSeed(undefined);setOpen(undefined);
     history.replaceState(history.state,"",location.pathname+location.hash);
   }
   if(invite)return <main className={s.shop}><Guest invite={invite} close={()=>{history.replaceState(history.state,"","/");setInvite("")}}/></main>;
-  return <PriceFormat.Provider value={price}>
+  return <Stock.Provider value={inventory}><PriceFormat.Provider value={price}>
   <main className={s.shop} inert={!!open} aria-hidden={!!open}>
     <header>
       <a href="/" aria-label="Gather home" className={s.brand}><Brand/></a>
       <a href="/welcome" className={s.meet}>Meet Gather</a>
       <nav aria-label="Products">
         <a href="#products">All products</a>
-        <button onClick={()=>setOpen("book")}>Photo books</button>
+        <a href="#business">For business</a>
+
         <button onClick={()=>setOpen("hat")}>Caps & hats</button>
         {!hosted&&<a href="/account">Account</a>}
       </nav>
@@ -89,7 +94,7 @@ export default function Shop({hosted=false}:{hosted?:boolean}){
     <section className={s.hero} id="top">
       <div>
         <h1>Your photos.<br/><em>Made to keep.</em></h1>
-        <p>See your favourite photo on a book, a cap and five more gifts. Try it free, right here.</p>
+        <p>See your favourite photo on a book, a cap and six more gifts. Try it free, right here.</p>
         <button className={s.dark} data-event="start" disabled={busy} onClick={()=>document.getElementById("first-photo")?.click()}>Start with my photo <ArrowRight/></button>
         <input hidden id="first-photo" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Start photo" onChange={e=>{const file=e.target.files?.[0];if(file)void show(file);e.target.value=""}}/>
         <button className={s.link} disabled={busy} onClick={()=>show()}>Try a sample</button>
@@ -98,7 +103,7 @@ export default function Shop({hosted=false}:{hosted?:boolean}){
       <img src="/trips/family.webp" alt="Three generations enjoying a family photo book" fetchPriority="high"/>
     </section>
     <section id="products">
-      <h2>{picture?"One photo, seven possibilities":"What will you make?"}</h2>
+      <h2>{picture?"One photo, eight possibilities":"What will you make?"}</h2>
       {error&&<p role="alert">{error}</p>}
       {busy&&<p role="status">Preparing your photo…</p>}
       <div className={s.filters}>
@@ -121,14 +126,16 @@ export default function Shop({hosted=false}:{hosted?:boolean}){
       <div className={s.grid}>
         {(Object.keys(items) as Product[]).map(id=>{
           const types=catalog.filter(t=>t.product===id);
+          const available=types.filter(t=>!inventory.sold.includes(t.typeId));
           return <button key={id} data-event="start" aria-label={items[id]} disabled={busy} onClick={()=>start(id)}>
-            {picture?<Idea product={id} image={picture.image} title={title}/>:<img src={id==="hat"?"/hats/collection.webp":"/products/"+id+".webp"} loading="lazy" alt=""/>}
+            {picture?<Idea product={id} image={picture.image} title={title}/>:id==="mat"?<div className={s.mat}><img src="/trips/family.webp" alt="" loading="lazy"/></div>:<img src={id==="hat"?"/hats/collection.webp":"/products/"+id+".webp"} loading="lazy" alt=""/>}
             <strong>{items[id]} <ArrowRight/></strong>
-            <span>{types.length} styles · from {price(Math.min(...types.map(t=>t.basePrice)))}</span>
+            <span>{available.length?available.length+(id==="mat"?" materials":" styles")+" · from "+price(Math.min(...available.map(t=>t.basePrice))):"Out of stock"}</span>
           </button>;
         })}
       </div>
     </section>
+    <Business design={id=>{setVariant(id);setOpen(lookup(id).product)}}/>
     <section className={s.help}>
       <div><h2>From camera roll to keepsake</h2>
         <p>Choose a product, add your photos and adjust the design. Preview and download it for free.</p>
@@ -146,6 +153,6 @@ export default function Shop({hosted=false}:{hosted?:boolean}){
       </details>
     </footer>
   </main>
-    {open&&<Studio seed={seed} hosted={hosted} product={open==="resume"?undefined:open} close={close}/>}
-  </PriceFormat.Provider>;
+    {open&&<Studio variant={variant} seed={seed} hosted={hosted} product={open==="resume"?undefined:open} close={close}/>}
+  </PriceFormat.Provider></Stock.Provider>;
 }

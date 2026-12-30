@@ -21,8 +21,8 @@ with sync_playwright() as pw:
         page.wait_for_timeout(350)
         return page.evaluate("JSON.parse(localStorage.getItem('gather-maker-v1'))")
     categories=page.locator(".mm-products button")
-    expect(categories).to_have_count(5)
-    for i,count in enumerate([4,4,6,4,7]):
+    expect(categories).to_have_count(6)
+    for i,count in enumerate([4,4,6,4,7,4]):
         categories.nth(i).click()
         pills=page.locator(".mm-types button")
         expect(pills).to_have_count(count)
@@ -83,5 +83,5 @@ with sync_playwright() as pw:
     data=snapshot()
     assert [(c["design"]["typeId"],c["quantity"]) for c in data["cart"]]==[("fridge",2),("poster",1)]
     assert not errors,errors
-    print("25 physical types, galleries, zone switching, text, prices and cart snapshots passed")
+    print("29 physical types, galleries, zone switching, text, prices and cart snapshots passed")
     browser.close()

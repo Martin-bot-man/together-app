@@ -1,4 +1,4 @@
-import type {Product} from "./catalog";
+import type {Product,TypeId} from "./catalog";
 import {useEffect,useRef,useState} from "react";
 import {StudioLoading} from "./loading";
 import Classic from "../studio";
@@ -11,14 +11,14 @@ import {CartDrawer} from "./cart";
 import "./utilities.css";
 import "./maker.css";
 
-export default function MemoryMaker({hosted,close,product,seed}:{seed?:{id:string;title:string};product?:Product;hosted:boolean;close:()=>void}){
+export default function MemoryMaker({hosted,close,product,seed,variant}:{variant?:TypeId;seed?:{id:string;title:string};product?:Product;hosted:boolean;close:()=>void}){
   const [classic,setClassic]=useState(false);
   if(classic)return <Classic sample={photo(hosted,0)} close={close}/>;
-  return <Workspace seed={seed} product={product} hosted={hosted} close={close} classic={()=>setClassic(true)}/>;
+  return <Workspace variant={variant} seed={seed} product={product} hosted={hosted} close={close} classic={()=>setClassic(true)}/>;
 }
 
-function Workspace({hosted,close,classic,product,seed}:{seed?:{id:string;title:string};product?:Product;hosted:boolean;close:()=>void;classic:()=>void}){
-  const m=useProject(hosted,product,seed);
+function Workspace({hosted,close,classic,product,seed,variant}:{variant?:TypeId;seed?:{id:string;title:string};product?:Product;hosted:boolean;close:()=>void;classic:()=>void}){
+  const m=useProject(hosted,product,seed,variant);
   const ref=useRef<HTMLDialogElement>(null);
   useEffect(()=>{
     const el=ref.current!,old=document.body.style.overflow;

@@ -3,7 +3,7 @@ export const actions={start:"Start creating",preview:"Preview",add:"Add to cart"
 export type Action=keyof typeof actions|"click";
 type LocationInfo={country:string;region:string;city:string};
 export type Signup={name:string;email:string;interest:string;date:string;country:string};
-export type Report={counts:Partial<Record<Action,number>>;places:(LocationInfo&{visits:number})[];signups:Signup[]};
+export type Report={readOnly?:boolean;sold?:string[];counts:Partial<Record<Action,number>>;places:(LocationInfo&{visits:number})[];signups:Signup[]};
 export const blank=():Report=>({counts:{},places:[],signups:[]});
 const storageKey="gather-insights-v1";
 const unknown={country:"Unknown",region:"Unknown",city:"Unknown"};

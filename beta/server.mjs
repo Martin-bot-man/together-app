@@ -1,12 +1,13 @@
 const json=(data,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"no-store"}});
 // Hosted beta uses its own D1 database. Only aggregates can be read publicly.
-async function publicInsights(req,db){
+async function publicInsights(req,db,stock){
   if(req.method!=="POST"||req.headers.get("x-gather-insights")!=="1")return json({},403);
   if(Number(req.headers.get("content-length"))>4096)return json({},413);
   const raw=await req.text();
   if(raw.length>4096)return json({},413);
   let data;
   try{data=JSON.parse(raw)}catch{return json({},400)}
+  if(data?.type==="stock")return json({sold:(stock||"").split(",").map(id=>id.trim()).filter(Boolean)});
   if(data?.type==="totals"){
     return json(await db.prepare("SELECT (SELECT COUNT(*) FROM waitlist) AS waitlist, COALESCE((SELECT visits FROM site_visits WHERE id=1),0) AS visits").first());
   }
@@ -24,7 +25,7 @@ async function publicInsights(req,db){
 const worker={async fetch(req,env){
   const path=new URL(req.url).pathname;
   if(path==="/api/insights"){
-    try{return await publicInsights(req,env.DB)}catch{return json({},503)}
+    try{return await publicInsights(req,env.DB,env.GATHER_OUT_OF_STOCK)}catch{return json({},503)}
   }
   if(["/match","/anywhere","/my-trips","/ballot","/demo"].includes(path))return Response.redirect(new URL("/",req.url),302);
   if(path==="/match.js")return new Response(script,{headers:{"Content-Type":"text/javascript; charset=utf-8","Cache-Control":"no-cache"}});

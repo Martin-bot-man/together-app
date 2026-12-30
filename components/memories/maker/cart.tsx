@@ -29,6 +29,7 @@ function CartItem({item,editable}:{item:Item;editable:boolean}){
     <div className="grow min-w-0">
       <strong>{title||"Untitled"}</strong>
       <p>{meta.label} · {product==="book"?"Cover + "+(design.pages.length-1)+" pages":product==="calendar"?design.year+" · "+quote(design).units+" months":meta.allowedZones.join(" / ")}</p>
+      {m.stock.sold.includes(meta.typeId)&&<strong role="alert">Out of stock</strong>}
       <p>{design.upgraded?meta.upgrade:"Standard"}</p>
       <p>{quantity} × {m.money(unitPrice)} each</p>
       {editable&&<>
@@ -56,9 +57,18 @@ export function CartDrawer(){
   const [people,setPeople]=useState(2);
   const shipping=count&&!pickup?599+150*(count-1):0;
   const total=subtotal+shipping;
-  function confirmOrder(event:FormEvent<HTMLFormElement>){
+  const blocked=cart.some(item=>m.stock.sold.includes(item.design.typeId));
+  const [checking,setChecking]=useState(false);
+  const [warning,setWarning]=useState("");
+  async function confirmOrder(event:FormEvent<HTMLFormElement>){
     event.preventDefault();
-    if(!count)return;
+    if(!count||blocked||checking)return;
+    setChecking(true);setWarning("");
+    try{
+      const sold=await m.stock.refresh();
+      if(cart.some(item=>sold.includes(item.design.typeId)))return;
+    }catch{setWarning("Could not verify availability. Please retry.");return}
+    finally{setChecking(false)}
     setReceipt({code:uid().split("-")[0],count,total});
     eventCount("confirmed");
     m.completeOrder();
@@ -73,6 +83,8 @@ export function CartDrawer(){
   </Overlay>;
   return <Overlay cart title={checkout?"Checkout":"Your cart"}>
     {!cart.length&&<p role="status">Your cart is empty.</p>}
+    {blocked&&<p role="alert">Edit or remove unavailable items before checkout.</p>}
+    {warning&&<p role="alert">{warning}</p>}
     {cart.map(item=><CartItem item={item} key={item.itemId} editable={!checkout}/>)}
     <div className="mm-total">
       <div className="flex justify-between">Subtotal <span>{m.money(subtotal)}</span></div>
@@ -96,10 +108,10 @@ export function CartDrawer(){
         <label>Phone / WhatsApp<input required name="phone" type="tel" autoComplete="tel" pattern="(?=.*[0-9]).{7,25}" minLength={7}/></label>
         <label>{pickup?"Pickup contact":"Delivery location"}<textarea required name="address" autoComplete="street-address" rows={2} maxLength={300} onChange={e=>e.target.setCustomValidity(e.target.value.trim()?"":"Enter a location")}/></label>
         <label>Payment preview<select><option>M-Pesa (demo)</option><option>Card from abroad (demo)</option></select></label>
-        <button className="mm-action w-full" type="submit">Confirm demo order</button>
+        <button className="mm-action w-full" disabled={blocked||checking} type="submit">Confirm demo order</button>
         <button className="mm-outline w-full" type="button" onClick={()=>setCheckout(false)}>Back to cart</button>
       </form>:<>
-        {!!cart.length&&<button className="mm-action w-full" data-event="checkout" onClick={()=>setCheckout(true)}>Proceed to Checkout</button>}
+        {!!cart.length&&<button className="mm-action w-full" disabled={blocked} data-event="checkout" onClick={()=>setCheckout(true)}>Proceed to Checkout</button>}
         <button className="mm-outline w-full" onClick={()=>m.setModal(null)}>Continue designing</button>
       </>}
     </div>

@@ -322,3 +322,8 @@
  .mm .mm-brand{--logo-size:19px;border:0;padding:0 3px}
  .mm .mm-bar{grid-template-columns:auto auto minmax(0,1fr) auto auto auto auto}
 }
+.mm-document[data-product=mat] .mm-sheet{border-radius:10px;overflow:hidden;box-shadow:0 0 0 5px #433b34,0 8px 0 #26211d,0 16px 24px #0003}
+.mm-document[data-product=mat] .mm-sheet:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(45deg,#0001,transparent 2px)}
+.mm-document[data-type=coir] .mm-sheet:after{background:repeating-linear-gradient(80deg,#864c2250,transparent 3px),repeating-linear-gradient(-45deg,#d2a45b60,transparent 4px)}
+.mm-document[data-type=microfiber] .mm-sheet:after{background:repeating-linear-gradient(0deg,#fff2,transparent 3px)}
+.mm-document[data-type=rubber] .mm-sheet{box-shadow:0 0 0 10px #333,0 14px 0 #222}

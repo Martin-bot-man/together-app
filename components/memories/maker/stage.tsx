@@ -1,3 +1,4 @@
+import {dimensions,type Material} from "./catalog";
 import {Brand} from "../../brand";
 import {fabric,hatPreview,HatView} from "./hat";
 import {useLayoutEffect,useEffect,useRef,useState,type CSSProperties} from "react";
@@ -159,6 +160,7 @@ export function CanvasStage(){
     <div className="mm-viewport"><PhotoBookSpread/></div>
     <div className="mm-navigation flex flex-wrap justify-center items-center">
       <Navigation/>
+      {m.product==="mat"&&<span>{m.spec.label} · {dimensions[m.spec.typeId as Material]}</span>}
       {m.product==="calendar"&&<select aria-label="Calendar year" value={m.design.year} onChange={e=>m.pages(m.design.pages,"",+e.target.value)}>
         {Array.from({length:21},(_,i)=>new Date().getFullYear()-5+i).map(year=><option key={year}>{year}</option>)}</select>}
       {m.product==="mug"&&<label className="flex items-center">Wrap<input aria-label="Rotate mug" type="range" min={-180} max={180} value={m.angle} onChange={e=>m.setAngle(+e.target.value)}/></label>}

@@ -1,10 +1,11 @@
+import type {Material} from "./maker/catalog";
 import type {Frame,Product,Story} from "./art";
 
 type Project = {
   items: (Omit<Frame,"image"> & {image:string})[];
   assigned: number[];
   stories?:Record<number,Story>;
-  product:Product;
+  product:Product;material?:Material;
   title:string;
   year:number;
   month:number;

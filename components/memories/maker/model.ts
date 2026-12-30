@@ -44,6 +44,7 @@ export function initial():Project{
     hat:{typeId:"dad",year,pages:[page(["3"]),page()]},
     bedding:{typeId:"duvet",year,pages:[page(["5"]),page()]},
     decor:{typeId:"framed",year,pages:[page(["8"])]},
+    mat:{typeId:"neoprene",year,pages:[page(["0"])]},
     tote:{typeId:"gusset",year,pages:[page(["2"],"Everyday favorites"),page([""])]}
   }};
 }
@@ -85,6 +86,7 @@ export function load():Project{
   const defaults=initial();
   for(const id of productIds){
     data.designs[id]??=defaults.designs[id];
+    if(data.editing)data.editing.original.designs[id]??=copyDesign(defaults.designs[id]);
     data.designs[id].typeId??=defaultSpec(id).typeId;
   }
   for(const item of data.cart)item.design.typeId??=defaultSpec(item.product).typeId;

@@ -1,3 +1,4 @@
+import {catalog} from "../components/memories/maker/catalog";
 import {DatabaseSync} from "node:sqlite";
 import {mkdirSync,readFileSync,writeFileSync} from "node:fs";
 import {join} from "node:path";
@@ -26,9 +27,16 @@ export async function insights(request:Request,canRead=false){
   let data;
   try{data=JSON.parse(raw)}catch{return reply({},400)}
   if(!data||typeof data!=="object")return reply({},400);
+  // A deployment with no writable database can publish a read-only stock list.
+  const fixed=process.env.GATHER_OUT_OF_STOCK;
+  if(fixed!==undefined&&data.type==="stock"){
+    const ids=fixed.split(",").map(id=>id.trim());
+    return reply({sold:catalog.filter(t=>ids.includes(t.typeId)).map(t=>t.typeId)});
+  }
+  if(fixed!==undefined&&data.type==="setStock")return reply({},409);
   mkdirSync(directory,{recursive:true,mode:0o700});
   const key=ownerKey();
-  if(data.type==="report"){
+  if(data.type==="report"||data.type==="setStock"){
     const input=Buffer.from(typeof data.key==="string"?data.key:"");
     const expected=Buffer.from(key);
     if(!canRead||!key||input.length!==expected.length||!timingSafeEqual(input,expected))return reply({},403);
@@ -36,10 +44,18 @@ export async function insights(request:Request,canRead=false){
   const db=new DatabaseSync(join(directory,"insights.sqlite"));
   try{
     db.exec(`PRAGMA busy_timeout=2500;
+      CREATE TABLE IF NOT EXISTS unavailable (id TEXT PRIMARY KEY);
       CREATE TABLE IF NOT EXISTS counts (event TEXT PRIMARY KEY, total INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS places (country TEXT,region TEXT,city TEXT,visits INTEGER NOT NULL,
         PRIMARY KEY(country,region,city));
       CREATE TABLE IF NOT EXISTS signups (email TEXT PRIMARY KEY COLLATE NOCASE,name TEXT,interest TEXT,country TEXT,date TEXT);`);
+    const inventory=()=>db.prepare("SELECT id FROM unavailable").all().map(row=>row.id);
+    if(data.type==="setStock"){
+      if(!catalog.some(t=>t.typeId===data.id)||typeof data.sold!=="boolean")return reply({},400);
+      db.prepare(data.sold?"INSERT OR IGNORE INTO unavailable VALUES (?)":"DELETE FROM unavailable WHERE id=?").run(data.id);
+      return reply({sold:inventory()});
+    }
+    if(data.type==="stock")return reply({sold:inventory()});
     if(data.type==="totals"){
       return reply(db.prepare("SELECT (SELECT COUNT(*) FROM signups) AS waitlist, (SELECT COALESCE(SUM(visits),0) FROM places) AS visits").get());
     }
@@ -47,6 +63,7 @@ export async function insights(request:Request,canRead=false){
     const country=clean(data.country)||"Unknown";
     if(data.type==="report"){
       return reply({
+        sold:fixed===undefined?inventory():fixed.split(",").map(id=>id.trim()).filter(Boolean),readOnly:fixed!==undefined,
         counts:Object.fromEntries(db.prepare("SELECT * FROM counts").all().map(row=>[row.event,row.total])),
         places:db.prepare("SELECT * FROM places ORDER BY visits DESC").all(),
         signups:db.prepare("SELECT * FROM signups ORDER BY date DESC").all()

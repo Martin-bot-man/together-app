@@ -16,7 +16,7 @@ with sync_playwright() as pw:
         def button(name):
             return p.get_by_role("button",name=name,exact=True)
         p.get_by_label("Start photo").set_input_files("public/trips/family.webp")
-        expect(p.locator("#products canvas")).to_have_count(7)
+        expect(p.locator("#products canvas")).to_have_count(8)
         p.get_by_label("Shop by occasion").select_option("Family")
         p.get_by_label("Caption language").select_option("1")
         p.wait_for_timeout(450)

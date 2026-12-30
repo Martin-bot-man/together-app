@@ -1,3 +1,4 @@
+import {lookup,type Material} from "./maker/catalog";
 export const months=["January","February","March","April","May","June","July","August","September","October","November","December"];
 export const products=["Photobook","Calendar","Mug","Towel","Mat"] as const;
 export type Product=typeof products[number];
@@ -57,9 +58,9 @@ export async function localPhoto(file:File){
   }finally{URL.revokeObjectURL(url)}
 }
 
-export function artwork(c:HTMLCanvasElement,item:Frame,product:Product,text:string,color:string,year=2027,month=0){
+export function artwork(c:HTMLCanvasElement,item:Frame,product:Product,text:string,color:string,year=2027,month=0,material:Material="coir"){
   const {image,zoom,x,y}=item;
-  const [w,h]={Photobook:[1000,1200],Calendar:[1000,1200],Mug:[1000,880],Towel:[800,1440],Mat:[1440,900]}[product];
+  const [w,h]={Photobook:[1000,1200],Calendar:[1000,1200],Mug:[1000,880],Towel:[800,1440],Mat:[1440,Math.round(1.44*lookup(material).height)]}[product];
   c.width=w;c.height=h;
   const ctx=c.getContext("2d")!;
   ctx.fillStyle=color;ctx.fillRect(0,0,w,h);

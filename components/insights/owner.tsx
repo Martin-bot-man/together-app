@@ -1,5 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-html-link-for-pages -- Shared with the standalone browser preview. */
+import {catalog} from "../memories/maker/catalog";
 import {Brand} from "../brand";
 import {useRef,useState} from "react";
 import {Download,LockKeyhole,RefreshCw} from "lucide-react";
@@ -33,6 +34,14 @@ export default function Owner({localOnly=false}:{localOnly?:boolean}){
     catch{setError(true);setReport(undefined);password.current=""}
     finally{setBusy(false)}
   }
+  async function toggleStock(id:string,sold:boolean){
+    setBusy(true);setError(false);
+    try{
+      const result=await send({type:"setStock",key:password.current,id,sold});
+      setReport(current=>current&&{...current,sold:result.sold});
+    }catch{setError(true)}
+    finally{setBusy(false)}
+  }
   const visits=report?.places.reduce((total,p)=>total+p.visits,0)||0;
   return <main className="gi-owner">
     <header><a href="/"><Brand/></a><span>Owner view</span></header>
@@ -54,6 +63,17 @@ export default function Owner({localOnly=false}:{localOnly?:boolean}){
         <button onClick={refresh} disabled={busy}><RefreshCw size={15}/> Refresh</button>
         <button onClick={()=>{password.current="";setReport(undefined)}}>Lock</button>
       </div>
+      {shared&&<section>
+        <details><summary>Stock availability · {report.sold?.length||0} out of stock</summary>
+          <p>Check an item to mark it out of stock. Shoppers can still design and preview it.</p>
+          {error&&<p role="alert">Could not save stock. Refresh and try again.</p>}
+          {report.readOnly&&<p>This deployment manages availability through GATHER_OUT_OF_STOCK.</p>}
+          <fieldset disabled={busy||report.readOnly} className="gi-stock">
+            {catalog.map(t=><label key={t.typeId}><input type="checkbox" checked={report.sold?.includes(t.typeId)||false}
+              onChange={e=>toggleStock(t.typeId,e.target.checked)}/> {t.label}</label>)}
+          </fieldset>
+        </details>
+      </section>}
       <div className="gi-cards">{[["Visits",visits],["Button clicks",report.counts.click||0],["Waitlist",report.signups.length],["Demo orders",report.counts.confirmed||0]].map(([name,count])=>
         <section key={name}><span>{name}</span><b>{count}</b></section>)}</div>
       <section><h2>Conversion events</h2>

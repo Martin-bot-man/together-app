@@ -28,7 +28,7 @@ export function ProductSwitcher(){
       {catalog.filter(s=>s.category===t.category).map(s=>
         <button key={s.typeId} aria-pressed={s===t} onClick={()=>m.switchTo(s)}>
           {s.product==="hat"&&<span className="mm-swatch" style={{backgroundImage:"url(/hats/"+s.typeId+"-front.webp)"}}/>}
-          {s.label}<small>from {m.money(s.basePrice)}</small>
+          {s.label}<small>{m.stock.sold.includes(s.typeId)?"Out of stock":"from "+m.money(s.basePrice)}</small>
         </button>)}
     </nav>
   </div>;
