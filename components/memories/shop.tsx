@@ -80,6 +80,10 @@ export default function Shop({hosted=false}:{hosted?:boolean}){
       {!hosted&&<a href="/account">Account</a>}
       <button className={s.dark} data-event="start" onClick={()=>setOpen("resume")}>Open studio</button>
     </header>
+    <section id="waitlist" aria-label="Print waitlist" className={s.early}>
+      <span>Get early access to photo printing</span>
+      <div className={s.join}><Waitlist/>{!open&&<PublicTotals/>}</div>
+    </section>
     <section className={s.hero} id="top">
       <div>
         <h1>Your photos.<br/><em>Made to keep.</em></h1>
@@ -130,7 +134,7 @@ export default function Shop({hosted=false}:{hosted?:boolean}){
       </div>
       <div><h2>Prints are coming</h2>
         <p>Join for early access to printing and gifts. Prices are illustrative and checkout is a demo.</p>
-        <div className={s.join}><Waitlist/>{!open&&<PublicTotals/>}</div>
+        <a className={s.link} href="#waitlist">Join the print waitlist ↑</a>
       </div>
     </section>
     <footer>Projects and photos are saved in this browser. Anyone using this browser profile can reopen them.

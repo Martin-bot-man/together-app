@@ -256,3 +256,7 @@ The local Node preview and Next route share a temporary in-process contribution 
 KSh is an illustrative conversion at 130 per USD. Matching pairs set quantity to two. Pickup, M-Pesa, card and group costs are demo flows. Orders, live payment collection, automated updates and supplier fulfilment remain disconnected. Real 360-degree headwear views, worn previews and additional fabric choices need corresponding assets and supplier specs.
 
 Verified with ESLint, TypeScript through the Next production build with Webpack, standalone beta build and Chromium tests photo_first, landing, hat_views, studio_catalog and memory_maker. Reviewed 390, 768 and 1440 screenshots. Turbopack could not bind its compiler port in this environment. Run npm run build -- --webpack as a fallback.
+
+## Waitlist visibility
+
+The shop shows the waitlist button and shared count below navigation. The lower print section links to #waitlist. Verified the standalone build, lint, type checking, isolated signup and duplicate handling, and initial visibility and dialog opening at 390, 768 and 1440 pixels.

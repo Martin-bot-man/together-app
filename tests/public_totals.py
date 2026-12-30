@@ -34,6 +34,13 @@ with sync_playwright() as pw:
             box = page.locator(".gi-public").bounding_box()
             assert box and box["x"]+box["width"] <= width+1
             expect(page.locator(".gi-public")).not_to_contain_text("visit")
+            if name == "home":
+                join = page.get_by_role("button",name="Join the Waitlist",exact=True)
+                expect(join).to_be_in_viewport()
+                expect(page.locator(".gi-public")).to_be_in_viewport()
+                join.click()
+                expect(page.get_by_role("dialog",name="Join the Waitlist")).to_be_visible()
+                page.get_by_label("Close waitlist").click()
             page.locator(".gi-public").scroll_into_view_if_needed()
             page.screenshot(path=f"/tmp/gi-{name}-{width}.png")
     browser.close()

@@ -61,3 +61,11 @@
 .idea[data-kind=mug]:before,.idea[data-kind=tote]:before{content:"";position:absolute;right:9%;top:35%;height:30%;width:22%;border:8px solid ivory;border-radius:45%;z-index:-1;box-shadow:2px 4px 6px #0002}
 .idea[data-kind=tote]:before{top:6%;width:32%;height:45%;right:34%;border-color:#cabfa9}
 .idea[data-kind=tote] canvas{width:54%;margin-top:19%;max-height:66%;border:6px solid #cabfa9}
+.shop>section.early{display:flex;align-items:center;justify-content:center;gap:20px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.early .join{justify-content:center;gap:14px}
+.shop>section.early .join>button:hover{background:#763724;color:white}
+@media(max-width:680px){
+ .early>span{display:none}
+ .early .join{gap:8px}
+ .shop>section.early .join>button{padding:10px 12px}
+}
