@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  serverExternalPackages:["@libsql/client"],
   async redirects(){
     return ["/match","/anywhere","/my-trips","/ballot","/demo"].map(source=>({source,destination:"/",permanent:false}));
   },

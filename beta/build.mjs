@@ -33,5 +33,5 @@ const source = "const icon="+JSON.stringify(await read("../app/icon.svg"))+";\n"
   ";\nconst photos="+JSON.stringify(photos)+";\nconst images=" + JSON.stringify(images) + ";\nconst script="+JSON.stringify(script)+";\n";
 await mkdir(new URL("../build/", import.meta.url), {recursive:true});
 await writeFile(new URL("../build/trip-match.mjs", import.meta.url), source);
-await build({entryPoints:["lib/insights-server.ts"],bundle:true,platform:"node",format:"esm",outfile:"build/insights-server.mjs"});
+await build({entryPoints:["lib/insights-server.ts"],bundle:true,external:["@libsql/client"],platform:"node",format:"esm",outfile:"build/insights-server.mjs"});
 await build({entryPoints:["lib/collection.ts"],platform:"node",format:"esm",outfile:"build/collection.mjs"});
