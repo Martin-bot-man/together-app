@@ -1,9 +1,12 @@
+import {PriceFormat} from "./currency";
+import {starter} from "../inspiration";
 import {lookup,quote,type Product,type Spec} from "./catalog";
 import {createContext,useContext,useEffect,useState,useRef,useCallback} from "react";
 import {useMedia} from "./media";
 import {autoFill,copyDesign,signature,adapt,trayNotice,uid,groups,initial,key,library,load,page,samples,slot,type Project,type Tool,type Item,type Design,type Page,type Slot} from "./model";
 
-export function useProject(hosted:boolean,requested?:Product){
+export function useProject(hosted:boolean,requested?:Product,seed?:{id:string;title:string}){
+  const money=useContext(PriceFormat);
   const [project,setProject]=useState(initial);
   const {images,ensure,reset}=useMedia(hosted);
   const editing=project.editing?.itemId;
@@ -43,6 +46,16 @@ export function useProject(hosted:boolean,requested?:Product){
         const view=JSON.parse(localStorage.getItem(key+"-view")||"null");
         if(view?.product===data.product&&Number.isInteger(view.index)&&data.designs[data.product].pages[view.index])viewIndex=view.index;
       }catch{/* Default to cover. */}
+      if(seed&&!data.editing){
+        viewIndex=0;
+        const previous=data.designs[data.product];
+        const first=starter(data.product,seed.id,seed.title);
+        const uploads=samples.includes(seed.id)?data.uploads:[seed.id,...data.uploads.filter(id=>id!==seed.id)];
+        setPast([{...data,uploads}]);
+        data={...data,uploads,title:seed.title||data.title,designs:{...data.designs,[data.product]:{
+          ...previous,pages:[first,...previous.pages.slice(1)]
+        }}};
+      }
       const design=data.designs[data.product];
       const pair=groups(data.product,design.pages).find(g=>g.includes(viewIndex))!;
       await ensure(data.product==="mug"?design.pages:pair.map(i=>design.pages[i]));
@@ -51,7 +64,7 @@ export function useProject(hosted:boolean,requested?:Product){
     }
     void open();
     return ()=>{alive=false};
-  },[ensure,requested]);
+  },[ensure,requested,seed]);
   useEffect(()=>{
     if(!ready)return;
     const visible=groups(product,design.pages)[group];
@@ -164,7 +177,7 @@ export function useProject(hosted:boolean,requested?:Product){
     pages(product==="calendar"?[...design.pages,page()]:[...design.pages,page(),page()]);
     select(design.pages.length);
   }
-  async function upload(files:File[]){
+  async function upload(files:File[],replace=false){
     if(!files.length||busy)return;
     setBusy(true);
     const uploaded:string[]=[];
@@ -179,7 +192,7 @@ export function useProject(hosted:boolean,requested?:Product){
       if(uploaded.length){
         const uploads=[...uploaded,...project.uploads];
         const frame=current.slots[selected];
-        if(product==="hat"&&(!frame.id||frame.placeholder)){
+        if(replace||product==="hat"&&(!frame.id||frame.placeholder)){
           const slots=current.slots.map(s=>s.slotId===frame.slotId?{...slot(uploaded[0]),slotId:s.slotId}:s);
           const pages=design.pages.map(p=>p===current?{...p,slots}:p);
           edit({uploads,designs:{...project.designs,[product]:{...design,pages}}});
@@ -187,6 +200,7 @@ export function useProject(hosted:boolean,requested?:Product){
         }else edit({uploads});
       }
       if(uploaded.length<files.length)notify("Some photos were skipped. Use up to 48 JPEG, PNG or WebP files under 12 MB each.");
+      return uploaded.length;
     }catch{notify("Enable browser storage to add photos.")}
     finally{setBusy(false)}
   }
@@ -224,7 +238,7 @@ export function useProject(hosted:boolean,requested?:Product){
       reset();
     }catch{notify("Could not clear storage. Close other Gather tabs and retry.")}
   },[reset]);
-  return {spec,price,configure,hosted,ensure,editing,editItem,completeOrder,project,product,design,active,current,selected,group,position,ids,images,ready,saved,busy,tool,setTool,
+  return {money,spec,price,configure,hosted,ensure,editing,editItem,completeOrder,project,product,design,active,current,selected,group,position,ids,images,ready,saved,busy,tool,setTool,
     message,notify,inline,setInline,zoom,setZoom,angle,setAngle,modal,setModal,edit,select,turn,switchTo,
     history,canUndo:!!past.length,canRedo:!!future.length,pages,update,crop,place,fill,addPages,upload,addCart,clear};
 }

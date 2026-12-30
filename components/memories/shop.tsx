@@ -2,9 +2,14 @@
 /* eslint-disable @next/next/no-img-element, @next/next/no-html-link-for-pages -- Static assets and navigation are shared with the standalone preview. */
 import {useEffect,useState} from "react";
 import {ArrowRight} from "lucide-react";
+import {Guest} from "./contributions";
 import Studio from "./maker";
 import {catalog,productIds,type Product} from "./maker/catalog";
-import {money} from "./maker/model";
+import {PriceFormat,shillings} from "./maker/currency";
+import {Idea,occasions} from "./inspiration";
+import {localPhoto} from "./art";
+import {photo} from "../match/data";
+import {money,library,load} from "./maker/model";
 import PublicTotals from "../insights/public-totals";
 import Waitlist from "../insights/waitlist";
 import s from "./shop.module.css";
@@ -14,17 +19,56 @@ const items:Record<Product,string>={
   tote:"Bags",bedding:"Bedding & blankets",decor:"Wall art"
 };
 export default function Shop({hosted=false}:{hosted?:boolean}){
+  const [kes,setKes]=useState(false);
+  const price=kes?shillings:money;
+  const [invite,setInvite]=useState("");
   const [open,setOpen]=useState<Product|"resume">();
+  const [picture,setPicture]=useState<{image:HTMLImageElement;file?:File;id?:string}>();
+  const [occasion,setOccasion]=useState<keyof typeof occasions>();
+  const [language,setLanguage]=useState(0);
+  const [busy,setBusy]=useState(false),[error,setError]=useState("");
+  const [seed,setSeed]=useState<{id:string;title:string}>();
+  const title=occasion?occasions[occasion][language]:"";
+  async function show(file?:File){
+    setBusy(true);setError("");
+    try{
+      const image=file?(await localPhoto(file)).image:new Image();
+      if(!file){image.src=photo(hosted,0);await image.decode()}
+      setPicture({image,file,id:file?undefined:"0"});
+      document.getElementById("products")?.scrollIntoView({behavior:"smooth"});
+    }catch{setError("Choose a JPEG, PNG or WebP photo under 12 MB.")}
+    finally{setBusy(false)}
+  }
+  async function start(product:Product){
+    if(!picture)return setOpen(product);
+    setBusy(true);setError("");
+    try{
+      const project=load();
+      if(project.editing){setError("Finish editing your cart item in Open studio first.");return}
+      let id=picture.id;
+      if(!id||id!=="0"&&!project.uploads.includes(id)){
+        if(project.uploads.length>=48){setError("Your studio has reached its 48 photo limit.");return}
+        const db=await library();
+        try{id=await db.add(picture.file!)}finally{db.close()}
+        setPicture({...picture,id});
+      }
+      setSeed({id,title});setOpen(product);
+    }catch{setError("Could not save this photo. Check browser storage.")}
+    finally{setBusy(false)}
+  }
   useEffect(()=>{
+    try{if(localStorage.getItem("gather-kes")==="1")queueMicrotask(()=>setKes(true))}catch{}
+    if(location.hash.startsWith("#give="))queueMicrotask(()=>setInvite(location.hash.slice(6)));
     const id=new URLSearchParams(location.search).get("product") as Product;
     if(productIds.includes(id))queueMicrotask(()=>setOpen(id));
     else if(location.search==="?memories")queueMicrotask(()=>setOpen("resume"));
   },[]);
   function close(){
-    setOpen(undefined);
+    setSeed(undefined);setOpen(undefined);
     history.replaceState(history.state,"",location.pathname+location.hash);
   }
-  return <>
+  if(invite)return <main className={s.shop}><Guest invite={invite} close={()=>{history.replaceState(history.state,"","/");setInvite("")}}/></main>;
+  return <PriceFormat.Provider value={price}>
   <main className={s.shop} inert={!!open} aria-hidden={!!open}>
     <header>
       <a href="#top" className={s.brand}>gather<span>.</span></a>
@@ -39,21 +83,42 @@ export default function Shop({hosted=false}:{hosted?:boolean}){
     <section className={s.hero} id="top">
       <div>
         <h1>Your photos.<br/><em>Made to keep.</em></h1>
-        <p>Make a photo book, put a favourite face on a cap or turn family snapshots into a calendar.</p>
-        <button className={s.dark} data-event="start" onClick={()=>setOpen("book")}>Create a photo book <ArrowRight/></button>
+        <p>See your favourite photo on a book, a cap and five more gifts. Try it free, right here.</p>
+        <button className={s.dark} data-event="start" disabled={busy} onClick={()=>document.getElementById("first-photo")?.click()}>Start with my photo <ArrowRight/></button>
+        <input hidden id="first-photo" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Start photo" onChange={e=>{const file=e.target.files?.[0];if(file)void show(file);e.target.value=""}}/>
+        <button className={s.link} disabled={busy} onClick={()=>show()}>Try a sample</button>
         <button className={s.link} data-event="start" onClick={()=>setOpen("hat")}>Design a cap <ArrowRight/></button>
       </div>
       <img src="/trips/family.webp" alt="Three generations enjoying a family photo book" fetchPriority="high"/>
     </section>
     <section id="products">
-      <h2>What will you make?</h2>
+      <h2>{picture?"One photo, seven possibilities":"What will you make?"}</h2>
+      {error&&<p role="alert">{error}</p>}
+      {busy&&<p role="status">Preparing your photo…</p>}
+      <div className={s.filters}>
+        <select aria-label="Shop by occasion" value={occasion||""} onChange={e=>{
+          const key=e.target.value as keyof typeof occasions;
+          setOccasion(key||undefined);if(key&&!picture)void show();
+        }}><option value="">Choose an occasion</option>{Object.keys(occasions).map(key=><option key={key}>{key}</option>)}</select>
+        <select aria-label="Currency" value={kes?"KES":"USD"} onChange={e=>{
+          const value=e.target.value==="KES";
+          setKes(value);try{localStorage.setItem("gather-kes",value?"1":"0")}catch{}
+        }}><option>USD</option><option value="KES">KSh · estimate</option></select>
+        {occasion&&<select aria-label="Caption language" value={language} onChange={e=>setLanguage(+e.target.value)}><option value="0">English</option><option value="1">Kiswahili</option></select>}
+        {picture&&<>
+          <button disabled={busy} onClick={()=>document.getElementById("first-photo")?.click()}>Change photo</button>
+          <button onClick={()=>{setPicture(undefined);setOccasion(undefined)}}>Clear preview</button>
+        </>}
+      </div>
+      {kes&&<p>Demo rate · KSh 130 per US dollar</p>}
+      {picture&&<p>Choose a gift to replace its first design. Undo in the studio restores it.</p>}
       <div className={s.grid}>
         {(Object.keys(items) as Product[]).map(id=>{
           const types=catalog.filter(t=>t.product===id);
-          return <button key={id} data-event="start" aria-label={items[id]} onClick={()=>setOpen(id)}>
-            <img src={id==="hat"?"/hats/collection.webp":"/products/"+id+".webp"} loading="lazy" alt=""/>
+          return <button key={id} data-event="start" aria-label={items[id]} disabled={busy} onClick={()=>start(id)}>
+            {picture?<Idea product={id} image={picture.image} title={title}/>:<img src={id==="hat"?"/hats/collection.webp":"/products/"+id+".webp"} loading="lazy" alt=""/>}
             <strong>{items[id]} <ArrowRight/></strong>
-            <span>{types.length} styles · from {money(Math.min(...types.map(t=>t.basePrice)))}</span>
+            <span>{types.length} styles · from {price(Math.min(...types.map(t=>t.basePrice)))}</span>
           </button>;
         })}
       </div>
@@ -64,7 +129,7 @@ export default function Shop({hosted=false}:{hosted?:boolean}){
         <button className={s.dark} data-event="start" onClick={()=>setOpen("resume")}>Create a keepsake <ArrowRight/></button>
       </div>
       <div><h2>Prints are coming</h2>
-        <p>Join for early access to printing and gifts. Prices are examples in USD and checkout is a demo.</p>
+        <p>Join for early access to printing and gifts. Prices are illustrative and checkout is a demo.</p>
         <div className={s.join}><Waitlist/>{!open&&<PublicTotals/>}</div>
       </div>
     </section>
@@ -75,6 +140,6 @@ export default function Shop({hosted=false}:{hosted?:boolean}){
       </details>
     </footer>
   </main>
-    {open&&<Studio hosted={hosted} product={open==="resume"?undefined:open} close={close}/>}
-  </>;
+    {open&&<Studio seed={seed} hosted={hosted} product={open==="resume"?undefined:open} close={close}/>}
+  </PriceFormat.Provider>;
 }

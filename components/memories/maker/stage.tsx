@@ -19,6 +19,7 @@ function Sheet({index,preview}:{index:number;preview:boolean}){
   const p=m.design.pages[index],product=m.product;
   const ref=useRef<HTMLCanvasElement>(null);
   const {boxes,text}=layout(p,m.spec.typeId),h=m.spec.height;
+  const drag=useRef<{start:number;size:number;width:number}|null>(null);
   const selected=index===m.active;
   const writing=m.inline&&selected&&!preview;
   useLayoutEffect(()=>{
@@ -59,7 +60,21 @@ function Sheet({index,preview}:{index:number;preview:boolean}){
         onDrop={e=>{
           e.preventDefault();delete e.currentTarget.dataset.over;
           m.place(e.dataTransfer.getData("application/x-gather-photo"),index,n);
-        }}>{empty&&<><ImagePlus/>Add photo</>}</button>;
+        }}>{empty&&<><ImagePlus/>Add photo</>}
+          {!empty&&selected&&n===m.selected&&product!=="hat"&&<span className="mm-resize" title="Drag to resize photo"
+            onPointerDown={e=>{
+              e.stopPropagation();e.currentTarget.setPointerCapture(e.pointerId);
+              const size=p.slots[n].frameSize??100;
+              drag.current={start:e.clientX,size,width:e.currentTarget.parentElement!.getBoundingClientRect().width};
+            }}
+            onPointerMove={e=>{
+              const d=drag.current;
+              if(!d)return;
+              e.stopPropagation();
+              m.crop({frameSize:Math.min(100,Math.max(20,Math.round(d.size*(1+2*(e.clientX-d.start)/d.width))))});
+            }}
+            onLostPointerCapture={()=>drag.current=null}>↘</span>}
+        </button>;
     })}
     {!preview&&p.text&&!writing&&<button aria-label={"Edit "+label+" caption"} className="mm-caption absolute"
       style={boxStyle(text,h)} onClick={editText}><Pencil/></button>}
@@ -82,7 +97,7 @@ export function PhotoBookSpread({preview=false}:{preview?:boolean}){
   const scale=preview?1:m.zoom/100;
   const root=useBookFlip(m.product==="book",m.group);
   return <div ref={root} onClickCapture={e=>{
-    if(m.product!=="book"||preview||!e.detail||e.target instanceof HTMLTextAreaElement)return;
+    if((e.target as Element).closest(".mm-resize")||m.product!=="book"||preview||!e.detail||e.target instanceof HTMLTextAreaElement)return;
     const box=e.currentTarget.getBoundingClientRect();
     const edge=Math.min(32,box.width*.09);
     const step=e.clientX<box.left+edge?-1:e.clientX>box.right-edge?1:0;

@@ -8,11 +8,11 @@ export function uid(){
   return Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-");
 }
 export const stamps=["♥","●","◆","♫","☾","❀","♧","◯","∞"];
-export type Slot = {slotId:string;brightness?:number;contrast?:number;saturation?:number;rotation?:number;mirror?:boolean;placeholder?:boolean;id:string; x:number; y:number; zoom:number};
+export type Slot = {slotId:string;frameSize?:number;contain?:boolean;brightness?:number;contrast?:number;saturation?:number;rotation?:number;mirror?:boolean;placeholder?:boolean;id:string; x:number; y:number; zoom:number};
 export const slot = (id=""):Slot=>({slotId:uid(),id,x:50,y:50,zoom:1});
 export const fonts={Editorial:"Georgia, serif",Modern:'Inter, Arial, sans-serif',Typewriter:"monospace",Script:"cursive"};
 export type Page = {
-  pageId:string;
+  pageId:string;memoryLink?:string;curve?:number;
   patchX?:number;patchY?:number;patchSize?:number;patchAngle?:number;
   finish?:"patch"|"print"|"oval";
   slots:Slot[]; text:string; font:keyof typeof fonts; size:number; color:string;

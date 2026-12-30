@@ -246,3 +246,13 @@ The Next and standalone homepages now share components/memories/shop.tsx. The ol
 The six storefront product shots are generated mockups. Cap positions, sizes, rotations and finishes are stored per surface. The editor and JPEG mockup use the same crown projection. The direct-print artwork download uses PNG to retain transparency. Product geometry is illustrative and requires supplier verification before printing.
 
 Checked the shop, editor, mouse and emulated touch manipulation, browser persistence, 25-type catalog, all hat zones, mockup downloads, waitlist and cart isolation with Chromium. Reviewed desktop, tablet and mobile screenshots. The standalone and Next builds, ESLint and TypeScript checks passed.
+
+## Photo-first gifting and resizing
+
+The storefront tries one image on seven default products. An occasion supplies an editable English or Kiswahili caption. Selecting a preview replaces the first surface in the active variant with undo available. Photo size changes the centred frame within each layout cell, Fit whole photo preserves the original aspect ratio, and Scale adjusts the crop. Caps keep their separate patch handles. Creative tools include three book layouts, a side-by-side layout, theme cycling, handwriting and photo effects, and an on-page QR for an externally hosted HTTPS link. Plain-background removal samples the upper left corner. It is not portrait segmentation.
+
+The local Node preview and Next route share a temporary in-process contribution inbox, limited to one hour, 12 images per link and 48 pending images per process. Guests get a write-only link. The organiser retains a separate read token in session storage. Use a reachable HTTPS origin for sharing. The static worker has no collection storage. Before public release provision durable private storage, abuse controls, deletion and retention workflows, and test multi-instance access. QR destinations must remain accessible and are visible to anyone with the book.
+
+KSh is an illustrative conversion at 130 per USD. Matching pairs set quantity to two. Pickup, M-Pesa, card and group costs are demo flows. Orders, live payment collection, automated updates and supplier fulfilment remain disconnected. Real 360-degree headwear views, worn previews and additional fabric choices need corresponding assets and supplier specs.
+
+Verified with ESLint, TypeScript through the Next production build with Webpack, standalone beta build and Chromium tests photo_first, landing, hat_views, studio_catalog and memory_maker. Reviewed 390, 768 and 1440 screenshots. Turbopack could not bind its compiler port in this environment. Run npm run build -- --webpack as a fallback.

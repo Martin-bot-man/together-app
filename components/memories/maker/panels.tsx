@@ -1,10 +1,11 @@
+import {Creative} from "./creative";
 import PublicTotals from "../../insights/public-totals";
 import {Gallery} from "./gallery";
 import Waitlist from "../../insights/waitlist";
 /* eslint-disable @next/next/no-img-element -- Locally decoded uploads and bundled artwork. */
 import {useRef,useState} from "react";
 import {AlignCenter,AlignLeft,AlignRight,Check,CloudCheck,Eye,Grid2X2,ImagePlus,Images,Layers,PaintBucket,Pencil,Redo2,ShoppingCart,LayoutTemplate,Sticker,Type,Undo2,UploadCloud,X} from "lucide-react";
-import {fonts,money,slot,stamps,tools,type Page} from "./model";
+import {fonts,slot,stamps,tools,type Page} from "./model";
 import {useThumbnail} from "./media";
 import {useMaker} from "./project";
 
@@ -24,7 +25,7 @@ export function TopBar({close}:{close:()=>void}){
     </div>
     <span className="mm-save flex items-center"><CloudCheck size={17}/>{m.saved}</span>
     <button className="mm-outline" data-event="preview" aria-label="Preview" onClick={()=>{m.setInline(false);m.setModal("preview")}}><Eye/><span>Preview</span></button>
-    <button className="mm-action" data-event="add" aria-label={m.editing?"Update cart":"Add to cart"} onClick={m.addCart}>{m.editing?"Update cart":"Add to cart"} <span>{money(m.price.price)}</span></button>
+    <button className="mm-action" data-event="add" aria-label={m.editing?"Update cart":"Add to cart"} onClick={m.addCart}>{m.editing?"Update cart":"Add to cart"} <span>{m.money(m.price.price)}</span></button>
     <button className="mm-bag relative" aria-label={"Cart, "+count+" items"} onClick={()=>m.setModal("cart")}><ShoppingCart/><b>{count}</b></button>
   </header>;
 }
@@ -66,6 +67,7 @@ function Photos(){
     </button>
     <button className="mm-smart w-full" onClick={m.fill}><LayoutTemplate/>Arrange my photos</button>
     <p>Drag a photo to a frame. Auto-arrange fills empty frames, then replaces starter photos.</p>
+    <Creative/>
     <div className="mm-library">
       {[m.project.uploads,m.ids.slice(m.project.uploads.length)].map((ids,i)=>!!ids.length&&<div key={i}>
         <h3>{i?"Sample photos":"Your uploads"} · {ids.length}</h3>
@@ -119,6 +121,7 @@ function TextPanel(){
     <label>Font<select value={p.font} onChange={e=>m.update({font:e.target.value as Page["font"]})}>
       {Object.keys(fonts).map(name=><option key={name}>{name}</option>)}</select></label>
     <label>Size · {p.size}<input aria-label="Font size" type="range" min={26} max={90} value={p.size} onChange={e=>m.update({size:+e.target.value},m.active,"size")}/></label>
+    {m.product==="hat"&&<label>Text curve<input type="range" min={-40} max={40} value={p.curve??0} onChange={e=>m.update({curve:+e.target.value},m.active,"curve")}/></label>}
     <label>Text color<input type="color" value={p.color} onChange={e=>m.update({color:e.target.value},m.active,"color")}/></label>
     <div className="flex">{(["left","center","right"] as const).map((align,i)=>{
       const Icon=[AlignLeft,AlignCenter,AlignRight][i];
@@ -164,6 +167,8 @@ export function CropBar(){
     </div>}
     <div className="mm-crop flex items-center justify-center flex-wrap">
     {p.id?<>
+      <label>Photo size {p.frameSize??100}%<input aria-label="Photo size" type="range" min={20} max={100} value={p.frameSize??100} onChange={e=>m.crop({frameSize:+e.target.value})}/></label>
+      <button aria-pressed={!!p.contain} onClick={()=>m.crop({contain:!p.contain,zoom:1,x:50,y:50})}>{p.contain?"Fill frame":"Fit whole photo"}</button>
       {(["zoom","x","y"] as const).map((k,i)=><label key={k}>{["Scale","Pan X","Pan Y"][i]}
         <input type="range" min={i?0:1} max={i?100:4} step={i?1:.05} value={p[k]} onChange={e=>m.crop({[k]:+e.target.value})}/></label>)}
       <button aria-pressed={adjust} onClick={()=>setAdjust(!adjust)}>Adjust</button>
@@ -176,7 +181,7 @@ export function CropBar(){
         <input type="range" min={i===2?0:40} max={175} value={p[field]??100} onChange={e=>m.crop({[field]:+e.target.value})}/></label>)}
       <button onClick={()=>m.crop({rotation:((p.rotation||0)+90)%360})}>Rotate 90°</button>
       <button aria-pressed={!!p.mirror} onClick={()=>m.crop({mirror:!p.mirror})}>Mirror</button>
-      <button onClick={()=>m.crop({zoom:1,x:50,y:50,rotation:0,mirror:false,brightness:100,contrast:100,saturation:100})}>Reset photo</button>
+      <button onClick={()=>m.crop({frameSize:100,contain:false,zoom:1,x:50,y:50,rotation:0,mirror:false,brightness:100,contrast:100,saturation:100})}>Reset photo</button>
     </div>}
   </div>;
 }

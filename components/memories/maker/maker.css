@@ -313,3 +313,10 @@
 .mm .mm-brand span{color:#994831}
 .mm .mm-brand small{font:500 11px Inter,Arial,sans-serif}
 @media(max-width:700px){.mm .mm-brand{display:none}}
+.mm-resize{position:absolute;bottom:4%;right:5%;z-index:5;background:#292724;color:white;border:2px solid white;border-radius:50%;width:28px;height:28px;line-height:23px;cursor:nwse-resize;touch-action:none;user-select:none;box-shadow:0 1px 5px #0004}
+.mm-extra{font-size:13px;padding:10px 0;border-top:1px solid #e4dfd8;overflow-wrap:anywhere}
+.mm-extra summary{cursor:pointer;font-weight:600;padding:5px 0}
+.mm-extra input,.mm-extra select{padding:9px;max-width:100%;border:1px solid #ddd;border-radius:5px;background:white;color:#292724}
+.mm-extra fieldset{min-width:0;border:0;padding:0}
+.mm-extra a{display:block;color:#914834;padding:10px 0}
+.mm .mm-extra button{padding:7px;margin:3px 3px 3px 0;font-size:12px}

@@ -1,7 +1,7 @@
 import {HatView} from "./hat";
 import {useEffect,useMemo,useRef} from "react";
 import {catalog,categories,lookup} from "./catalog";
-import {money,samples,slot,trayNotice} from "./model";
+import {samples,slot,trayNotice} from "./model";
 import {useMaker} from "./project";
 import {useVisible} from "./media";
 import {render} from "./artwork";
@@ -28,7 +28,7 @@ export function ProductSwitcher(){
       {catalog.filter(s=>s.category===t.category).map(s=>
         <button key={s.typeId} aria-pressed={s===t} onClick={()=>m.switchTo(s)}>
           {s.product==="hat"&&<span className="mm-swatch" style={{backgroundImage:"url(/hats/"+s.typeId+"-front.webp)"}}/>}
-          {s.label}<small>from {money(s.basePrice)}</small>
+          {s.label}<small>from {m.money(s.basePrice)}</small>
         </button>)}
     </nav>
   </div>;
@@ -77,15 +77,15 @@ export function Gallery(){
   const unit=m.product==="book"?"pages":"months";
   const monthly=t.editorMode==="calendar_flip";
   return <>
-    <h3>{t.label} · {money(m.price.price)}</h3>
+    <h3>{t.label} · {m.money(m.price.price)}</h3>
     <label>Finish<select value={m.design.upgraded?"upgrade":"standard"}
       onChange={e=>m.configure({...m.design,upgraded:e.target.value==="upgrade"})}>
       <option value="standard">Standard</option>
-      <option value="upgrade">{t.upgrade} +{money(t.delta)}</option>
+      <option value="upgrade">{t.upgrade} +{m.money(t.delta)}</option>
     </select></label>
     {!!t.extraUnitPrice&&<>
-      <p>{m.price.units} {unit} · {t.includedUnits} included · {money(t.extraUnitPrice)} per extra {monthly?"month":"page"}
-        {m.price.extras>0&&" (+"+money(m.price.surcharge)+")"}</p>
+      <p>{m.price.units} {unit} · {t.includedUnits} included · {m.money(t.extraUnitPrice)} per extra {monthly?"month":"page"}
+        {m.price.extras>0&&" (+"+m.money(m.price.surcharge)+")"}</p>
       {m.product==="book"&&<button className="mm-outline" disabled={m.design.pages.length>=40} onClick={m.addPages}>Add two pages</button>}
       {monthly&&<div className="flex">
         <button className="mm-outline" disabled={m.design.pages.length>=24} onClick={m.addPages}>Add month</button>

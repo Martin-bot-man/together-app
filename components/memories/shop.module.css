@@ -48,3 +48,16 @@
  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px}
  .grid span{font-size:13px}
 }
+.filters{display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px;margin:0 0 20px}
+.filters select{font:inherit;max-width:100%;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:white;color:inherit}
+.idea{position:relative;display:grid;place-items:center;background:#edeae4;aspect-ratio:1;border-radius:12px;overflow:hidden;isolation:isolate}
+.idea canvas{width:65%;max-height:85%;object-fit:contain;box-shadow:3px 6px 12px #38291826;transition:transform .25s}
+.idea:hover canvas{transform:scale(1.04)}
+.idea[data-kind=hat] canvas{width:100%;max-height:100%}
+.idea[data-kind=book] canvas{border-left:6px solid #594836}
+.idea[data-kind=decor] canvas{border:9px solid #46362c}
+.idea[data-kind=bedding] canvas{border-radius:14%}
+.idea[data-kind=mug] canvas{width:57%;margin-right:9%;border-radius:50% / 10%;border-block:6px solid ivory}
+.idea[data-kind=mug]:before,.idea[data-kind=tote]:before{content:"";position:absolute;right:9%;top:35%;height:30%;width:22%;border:8px solid ivory;border-radius:45%;z-index:-1;box-shadow:2px 4px 6px #0002}
+.idea[data-kind=tote]:before{top:6%;width:32%;height:45%;right:34%;border-color:#cabfa9}
+.idea[data-kind=tote] canvas{width:54%;margin-top:19%;max-height:66%;border:6px solid #cabfa9}
