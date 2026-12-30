@@ -48,7 +48,7 @@ export function Contributions(){
         const files:File[]=[];
         const keys:string[]=[];
         for(const [id,url] of photos){
-          if(sessionStorage.getItem(id)||files.length>=48-m.project.uploads.length)continue;
+          if(sessionStorage.getItem(id)||files.length>=101-m.project.uploads.length)continue;
           const blob=Uint8Array.from(atob(url.split(",")[1]),c=>c.charCodeAt(0));
           files.push(new File([blob],"memory.jpg",{type:"image/jpeg"}));keys.push(id);
         }
@@ -56,7 +56,7 @@ export function Contributions(){
           const saved=await m.upload(files);
           if(saved===files.length)keys.forEach(id=>sessionStorage.setItem(id,"1"));
           setStatus("Imported "+(saved||0)+" photos.");
-        }else setStatus(m.project.uploads.length>=48?"Your tray is full.":"No new photos yet.");
+        }else setStatus(m.project.uploads.length>=101?"Your tray is full.":"No new photos yet.");
       }else{
         const next=action==="create"?result:null;
         sessionStorage.setItem("gather-inbox",JSON.stringify(next));setInvite(next);

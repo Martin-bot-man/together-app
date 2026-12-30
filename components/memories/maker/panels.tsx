@@ -1,3 +1,4 @@
+import {maxPages} from "./catalog";
 import {Brand} from "../../brand";
 import {Creative} from "./creative";
 import PublicTotals from "../../insights/public-totals";
@@ -94,7 +95,7 @@ function Layouts(){
       {["Full bleed","Split pair","Grid collage"][i]}
     </button>)}
     <button className="mm-smart" onClick={m.fill}><LayoutTemplate/>Arrange my photos</button>
-    {m.product==="book"&&<button className="mm-outline" disabled={m.design.pages.length>=40} onClick={m.addPages}><Layers/>Add spread</button>}
+    {m.product==="book"&&<button className="mm-outline" disabled={m.price.units>=maxPages} onClick={m.addPages}><Layers/>Add spread</button>}
   </>;
 }
 

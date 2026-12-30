@@ -1,6 +1,6 @@
 import {HatView} from "./hat";
 import {useEffect,useMemo,useRef} from "react";
-import {catalog,categories,lookup} from "./catalog";
+import {bookSizes,bookPrice,maxPages,catalog,categories,lookup} from "./catalog";
 import {samples,slot,trayNotice} from "./model";
 import {useMaker} from "./project";
 import {useVisible} from "./media";
@@ -24,6 +24,13 @@ export function ProductSwitcher(){
           onClick={()=>m.switchTo(current?t:lookup(m.project.designs[first.product].typeId))}>{category}</button>;
       })}
     </nav>
+    <div className="mm-type-row">
+    {m.product==="book"&&<label className="mm-length">Book length
+      <select aria-label="Book length" value={m.price.units} onChange={e=>m.setLength(Number(e.target.value))}>
+        {!bookSizes.includes(m.price.units)&&<option value={m.price.units}>{m.price.units} pages</option>}
+        {bookSizes.map(n=><option key={n} value={n}>{n} pages · {m.money(bookPrice(t,n)+(m.design.upgraded?t.delta:0))}</option>)}
+      </select>
+    </label>}
     <nav className="mm-types" aria-label="Product types">
       {catalog.filter(s=>s.category===t.category).map(s=>
         <button key={s.typeId} aria-pressed={s===t} onClick={()=>m.switchTo(s)}>
@@ -31,6 +38,7 @@ export function ProductSwitcher(){
           {s.label}<small>{m.stock.sold.includes(s.typeId)?"Out of stock":"from "+m.money(s.basePrice)}</small>
         </button>)}
     </nav>
+    </div>
   </div>;
 }
 
@@ -86,7 +94,7 @@ export function Gallery(){
     {!!t.extraUnitPrice&&<>
       <p>{m.price.units} {unit} · {t.includedUnits} included · {m.money(t.extraUnitPrice)} per extra {monthly?"month":"page"}
         {m.price.extras>0&&" (+"+m.money(m.price.surcharge)+")"}</p>
-      {m.product==="book"&&<button className="mm-outline" disabled={m.design.pages.length>=40} onClick={m.addPages}>Add two pages</button>}
+      {m.product==="book"&&<button className="mm-outline" disabled={m.price.units>=maxPages} onClick={m.addPages}>{m.price.units===maxPages-1?"Add one page":"Add two pages"}</button>}
       {monthly&&<div className="flex">
         <button className="mm-outline" disabled={m.design.pages.length>=24} onClick={m.addPages}>Add month</button>
         <button disabled={m.design.pages.length<=12} onClick={()=>{

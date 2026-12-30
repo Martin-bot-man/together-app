@@ -1,3 +1,4 @@
+import {maxPages} from "./catalog";
 import {dimensions,type Material} from "./catalog";
 import {Brand} from "../../brand";
 import {fabric,hatPreview,HatView} from "./hat";
@@ -117,7 +118,9 @@ function Navigation(){
   const label=book?m.group?"Pages "+pair.join(" – "):"Front cover":calendar?m.spec.typeId==="poster"?"Year "+m.design.year:months[m.active%12]+" "+(m.design.year+Math.floor(m.active/12)):m.spec.allowedZones[m.active];
   return <div className="mm-nav flex items-center justify-center">
     {m.position.length>1&&<button aria-label="Previous page" disabled={!m.group} onClick={()=>m.turn(-1)}><ChevronLeft/></button>}
-    <strong aria-live="polite">{label}</strong>
+    {book&&m.price.units>=25?<select aria-label="Go to page" value={m.active} onChange={e=>m.select(Number(e.target.value))}>
+      {m.design.pages.map((p,i)=><option key={p.pageId} value={i}>{i?"Page "+i+" of "+m.price.units:"Cover + "+m.price.units+" pages"}</option>)}
+    </select>:<strong aria-live="polite">{label}</strong>}
     {m.position.length>1&&<button aria-label="Next page" disabled={m.group===m.position.length-1} onClick={()=>m.turn(1)}><ChevronRight/></button>}
     {!book&&!calendar&&m.position.length===2&&<button onClick={()=>m.select(1-m.active)}><RotateCw/>Rotate</button>}
   </div>;
@@ -138,7 +141,7 @@ function Navigator(){
       {pair.map(n=><Mini key={n} page={m.design.pages[n]} index={n}/>)}
       <small>{m.product==="book"?i?pair.join("–"):"Cover":m.product==="calendar"?m.spec.typeId==="poster"?"Year":months[i%12].slice(0,3):m.spec.allowedZones[i]}</small>
     </button>)}
-    {m.product==="book"&&<button disabled={m.design.pages.length>=40} aria-label="Add spread" onClick={m.addPages}><Plus/><small>Add</small></button>}
+    {m.product==="book"&&<button disabled={m.price.units>=maxPages} aria-label="Add spread" onClick={m.addPages}><Plus/><small>Add</small></button>}
   </div>;
 }
 
@@ -181,7 +184,7 @@ export function Overlay({children,cart=false,title}:{children:React.ReactNode;ca
   return <dialog ref={ref} className={cart?"mm-cart":"mm-preview"} aria-label={title}
     onCancel={e=>{e.preventDefault();m.setModal(null)}}
     onKeyDown={e=>{
-      if(cart||e.target instanceof HTMLInputElement)return;
+      if(cart||e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement)return;
       if(e.key==="ArrowLeft")m.turn(-1);
       if(e.key==="ArrowRight")m.turn(1);
     }}>

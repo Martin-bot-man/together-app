@@ -1,12 +1,12 @@
 import {Stock} from "./stock";
 import {PriceFormat} from "./currency";
 import {starter} from "../inspiration";
-import {lookup,quote,type Product,type Spec,type TypeId} from "./catalog";
+import {maxPages,lookup,quote,type Product,type Spec,type TypeId} from "./catalog";
 import {createContext,useContext,useEffect,useState,useRef,useCallback} from "react";
 import {useMedia} from "./media";
-import {autoFill,copyDesign,signature,adapt,trayNotice,uid,groups,initial,key,library,load,page,samples,slot,type Project,type Tool,type Item,type Design,type Page,type Slot} from "./model";
+import {resizeBook,autoFill,copyDesign,signature,adapt,trayNotice,uid,groups,initial,key,library,load,page,samples,slot,type Project,type Tool,type Item,type Design,type Page,type Slot} from "./model";
 
-export function useProject(hosted:boolean,requested?:Product,seed?:{id:string;title:string},variant?:TypeId){
+export function useProject(hosted:boolean,requested?:Product,seed?:{id:string;title:string},variant?:TypeId,bookLength?:number){
   const stock=useContext(Stock);
   const money=useContext(PriceFormat);
   const [project,setProject]=useState(initial);
@@ -57,6 +57,9 @@ export function useProject(hosted:boolean,requested?:Product,seed?:{id:string;ti
           delete data.drafts[variant];
         }
       }
+      if(bookLength&&data.product==="book"&&!data.editing){
+        data.designs.book=resizeBook(data.designs.book,bookLength);
+      }
       if(seed&&!data.editing){
         viewIndex=0;
         const previous=data.designs[data.product];
@@ -75,7 +78,7 @@ export function useProject(hosted:boolean,requested?:Product,seed?:{id:string;ti
     }
     void open();
     return ()=>{alive=false};
-  },[ensure,requested,seed,variant]);
+  },[ensure,requested,seed,variant,bookLength]);
   useEffect(()=>{
     if(!ready)return;
     const visible=groups(product,design.pages)[group];
@@ -184,8 +187,17 @@ export function useProject(hosted:boolean,requested?:Product,seed?:{id:string;ti
     if(result.changed)pages(result.pages);
     notify(result.remaining?result.remaining+" photos left. Choose a layout with more slots.":result.changed?"Empty slots filled.":"All available photos are already placed.");
   }
+  function setLength(count:number){
+    if(product!=="book"||count===price.units)return;
+    configure(resizeBook(design,count));
+    select(Math.min(active,count));
+    if(count<price.units)notify("Extra pages are saved. Increase the page count to restore them.");
+  }
   function addPages(){
-    pages(product==="calendar"?[...design.pages,page()]:[...design.pages,page(),page()]);
+    if(product==="book"){
+      if(price.units>=maxPages)return;
+      setLength(Math.min(maxPages,price.units+2));
+    }else pages([...design.pages,page()]);
     select(design.pages.length);
   }
   async function upload(files:File[],replace=false){
@@ -195,7 +207,7 @@ export function useProject(hosted:boolean,requested?:Product,seed?:{id:string;ti
     try{
       const db=await library();
       try{
-        for(const file of files.slice(0,Math.max(0,48-project.uploads.length))){
+        for(const file of files.slice(0,Math.max(0,101-project.uploads.length))){
           try{uploaded.push(await db.add(file))}catch{/* Show one message after processing. */}
         }
       }finally{db.close()}
@@ -210,7 +222,7 @@ export function useProject(hosted:boolean,requested?:Product,seed?:{id:string;ti
           document.querySelector(".mm-body")?.scrollTo({top:0});
         }else edit({uploads});
       }
-      if(uploaded.length<files.length)notify("Some photos were skipped. Use up to 48 JPEG, PNG or WebP files under 12 MB each.");
+      if(uploaded.length<files.length)notify("Some photos were skipped. Use up to 101 JPEG, PNG or WebP files under 12 MB each.");
       return uploaded.length;
     }catch{notify("Enable browser storage to add photos.")}
     finally{setBusy(false)}
@@ -252,7 +264,7 @@ export function useProject(hosted:boolean,requested?:Product,seed?:{id:string;ti
   },[reset]);
   return {stock,money,spec,price,configure,hosted,ensure,editing,editItem,completeOrder,project,product,design,active,current,selected,group,position,ids,images,ready,saved,busy,tool,setTool,
     message,notify,inline,setInline,zoom,setZoom,angle,setAngle,modal,setModal,edit,select,turn,switchTo,
-    history,canUndo:!!past.length,canRedo:!!future.length,pages,update,crop,place,fill,addPages,upload,addCart,clear};
+    history,canUndo:!!past.length,canRedo:!!future.length,pages,update,crop,place,fill,setLength,addPages,upload,addCart,clear};
 }
 
 export const Maker=createContext<ReturnType<typeof useProject>|null>(null);

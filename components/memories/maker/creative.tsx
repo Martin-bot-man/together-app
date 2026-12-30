@@ -1,5 +1,5 @@
 import {useState} from "react";
-import {page,slot} from "./model";
+import {resizeBook,page,slot} from "./model";
 import {useMaker} from "./project";
 import {Contributions} from "../contributions";
 
@@ -74,9 +74,14 @@ export function Creative(){
       if(group.length===3)group.push("");
       pages.push(page(group));
     }
-    if(pages.length%2===0)pages.push(page());
-    if(pages.length>41){m.notify("Choose a collage for more than 41 photos.");return}
-    m.pages(pages);m.select(0);m.notify("New book ready. Undo restores your previous pages.");
+    if(m.design.fixedLength){
+      if(pages.length>m.design.pages.length){m.notify("Choose more pages or a denser layout to fit your photos.");return}
+      m.configure({...resizeBook({...m.design,pages,savedPages:[]},m.price.units),savedPages:m.design.savedPages});
+    }else{
+      if(pages.length%2===0)pages.push(page());
+      m.pages(pages);
+    }
+    m.select(0);m.notify("New book ready. Undo restores your previous pages.");
   }
   return <>
     <details className="mm-extra"><summary>Creative tools</summary>

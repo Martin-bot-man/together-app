@@ -280,3 +280,7 @@ Verified the production Webpack and beta builds, lint, TypeScript, all 29 types,
 ## Public waitlist count
 
 The production totals endpoint returned 503. For Next on Vercel configure TURSO_DATABASE_URL and TURSO_AUTH_TOKEN as server-only variables for a persistent libSQL database, plus GATHER_OWNER_KEY for admin access, then redeploy. Tables initialise on first use. Local development continues to read .gather-data/insights.sqlite. Local records and browser-only registrations are not automatically uploaded. The counter displays loading, current, last known or unavailable states. Verified local counts, isolated signups, duplicate protection, 503 states, layout at three widths, lint, beta and production Webpack builds. Hosted database credentials were unavailable for production verification.
+
+## Book lengths
+
+The main photo book editor offers 25, 50 and 100 interior pages plus a separate cover. The existing starter and custom lengths remain available. Shrinking keeps excess interiors in savedPages for later restoration. Pricing follows each binding’s included pages and extra-page rate. The shared tray allows 101 uploads. Business estimates include the chosen length. Verified lint, standalone and production Webpack builds, the 29-type catalog, book pricing, final-page navigation, caption restoration after reload, and cart labels at 320, 390, 768 and 1440 pixels. The 100-page export contained 101 PDF pages including the cover.

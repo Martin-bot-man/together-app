@@ -1,6 +1,6 @@
 import { localPhoto } from "../art";
 
-import {lookup,type Spec,defaultSpec,productIds,type Product,type TypeId} from "./catalog";
+import {maxPages,lookup,type Spec,defaultSpec,productIds,type Product,type TypeId} from "./catalog";
 export type {Product} from "./catalog";
 export const tools = ["Photos","Layouts","Backgrounds","Text","Embellishments","Designs"] as const;
 export type Tool = typeof tools[number];
@@ -18,7 +18,7 @@ export type Page = {
   slots:Slot[]; text:string; font:keyof typeof fonts; size:number; color:string;
   align:"left"|"center"|"right"; bg:string; border:"None"|"Inset"|"Double"; mark:string;
 };
-export type Design = {typeId:TypeId;upgraded?:boolean;pages:Page[];year:number};
+export type Design = {savedPages?:Page[];fixedLength?:boolean;typeId:TypeId;upgraded?:boolean;pages:Page[];year:number};
 export type Item = {itemId:string;unitPrice:number;design:Design;product:Product;title:string;quantity:number};
 type Workspace={title:string;product:Product;designs:Record<Product,Design>;drafts:Partial<Record<TypeId,Design>>};
 export type Project=Workspace & {
@@ -54,6 +54,13 @@ export function groups(product:Product,pages:Page[]){
   for(let i=1;i<pages.length;i+=2)result.push(i+1<pages.length?[i,i+1]:[i]);
   return result;
 }
+// The cover is always index zero. Keep removed interiors in their original order.
+export function resizeBook(design:Design,count:number):Design{
+  if(!Number.isInteger(count)||count<1||count>maxPages)return design;
+  const all=[...design.pages,...(design.savedPages??[])];
+  while(all.length<count+1)all.push(page());
+  return {...design,fixedLength:true,pages:all.slice(0,count+1),savedPages:all.slice(count+1)};
+}
 export function autoFill(design:Design,product:Product,ids:string[]){
   const used=new Set(design.pages.flatMap(p=>p.slots.map(s=>s.id)));
   const waiting=ids.filter(id=>!used.has(id));
@@ -64,14 +71,14 @@ export function autoFill(design:Design,product:Product,ids:string[]){
       if(starter?s.placeholder&&!samples.includes(waiting[0]):!s.id)p.slots[i]={...slot(waiting.shift()),slotId:s.slotId};
     }
   }
-  if(product==="book")while(waiting.length && pages.length<41){
+  if(product==="book"&&!design.fixedLength)while(waiting.length && pages.length<maxPages+1){
     pages.push(page([waiting.shift()!]),page([waiting.shift()||""]));
   }
   return {pages,remaining:waiting.length,changed:pages.some((p,i)=>p.slots.some((s,j)=>s.id!==design.pages[i]?.slots[j].id))};
 }
 export function copyDesign(design:Design):Design{
-  return {...design,pages:design.pages.map(p=>({...p,pageId:uid(),
-    slots:p.slots.map(s=>({...s,slotId:uid()}))}))};
+  const copy=(p:Page)=>({...p,pageId:uid(),slots:p.slots.map(s=>({...s,slotId:uid()}))});
+  return {...design,pages:design.pages.map(copy),savedPages:design.savedPages?.map(copy)};
 }
 export function signature(design:Design){
   return JSON.stringify(design,(key,value)=>key==="pageId"||key==="slotId"?undefined:value);
@@ -99,7 +106,7 @@ export function load():Project{
     return value;
   }
   for(const design of [...Object.values(data.designs),...Object.values(data.drafts),...data.cart.map(item=>item.design)]){
-    for(const p of design.pages){
+    for(const p of [...design.pages,...(design.savedPages??[])]){
       p.pageId=unique(p.pageId);
       if(!stamps.includes(p.mark))p.mark="";
       for(const s of p.slots)s.slotId=unique(s.slotId);

@@ -26,6 +26,7 @@ export default function Shop({hosted=false}:{hosted?:boolean}){
   const price=kes?shillings:money;
   const [invite,setInvite]=useState("");
   const inventory=useInventory();
+  const [bookLength,setBookLength]=useState<number>();
   const [variant,setVariant]=useState<TypeId>();
   const [open,setOpen]=useState<Product|"resume">();
   const [picture,setPicture]=useState<{image:HTMLImageElement;file?:File;id?:string}>();
@@ -52,7 +53,7 @@ export default function Shop({hosted=false}:{hosted?:boolean}){
       if(project.editing){setError("Finish editing your cart item in Open studio first.");return}
       let id=picture.id;
       if(!id||id!=="0"&&!project.uploads.includes(id)){
-        if(project.uploads.length>=48){setError("Your studio has reached its 48 photo limit.");return}
+        if(project.uploads.length>=101){setError("Your studio has reached its 101 photo limit.");return}
         const db=await library();
         try{id=await db.add(picture.file!)}finally{db.close()}
         setPicture({...picture,id});
@@ -69,7 +70,7 @@ export default function Shop({hosted=false}:{hosted?:boolean}){
     else if(location.search==="?memories")queueMicrotask(()=>setOpen("resume"));
   },[]);
   function close(){
-    setVariant(undefined);setSeed(undefined);setOpen(undefined);
+    setBookLength(undefined);setVariant(undefined);setSeed(undefined);setOpen(undefined);
     history.replaceState(history.state,"",location.pathname+location.hash);
   }
   if(invite)return <main className={s.shop}><Guest invite={invite} close={()=>{history.replaceState(history.state,"","/");setInvite("")}}/></main>;
@@ -130,12 +131,13 @@ export default function Shop({hosted=false}:{hosted?:boolean}){
           return <button key={id} data-event="start" aria-label={items[id]} disabled={busy} onClick={()=>start(id)}>
             {picture?<Idea product={id} image={picture.image} title={title}/>:id==="mat"?<div className={s.mat}><img src="/trips/family.webp" alt="" loading="lazy"/></div>:<img src={id==="hat"?"/hats/collection.webp":"/products/"+id+".webp"} loading="lazy" alt=""/>}
             <strong>{items[id]} <ArrowRight/></strong>
+            {id==="book"&&<span>25, 50 or 100 pages + cover</span>}
             <span>{available.length?available.length+(id==="mat"?" materials":" styles")+" · from "+price(Math.min(...available.map(t=>t.basePrice))):"Out of stock"}</span>
           </button>;
         })}
       </div>
     </section>
-    <Business design={id=>{setVariant(id);setOpen(lookup(id).product)}}/>
+    <Business design={(id,pages)=>{setBookLength(pages);setVariant(id);setOpen(lookup(id).product)}}/>
     <section className={s.help}>
       <div><h2>From camera roll to keepsake</h2>
         <p>Choose a product, add your photos and adjust the design. Preview and download it for free.</p>
@@ -153,6 +155,6 @@ export default function Shop({hosted=false}:{hosted?:boolean}){
       </details>
     </footer>
   </main>
-    {open&&<Studio variant={variant} seed={seed} hosted={hosted} product={open==="resume"?undefined:open} close={close}/>}
+    {open&&<Studio bookLength={bookLength} variant={variant} seed={seed} hosted={hosted} product={open==="resume"?undefined:open} close={close}/>}
   </PriceFormat.Provider></Stock.Provider>;
 }

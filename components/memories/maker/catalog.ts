@@ -61,6 +61,11 @@ export type Spec=typeof catalog[number];
 export type TypeId=Spec["typeId"];
 export const lookup=(id:TypeId)=>catalog.find(t=>t.typeId===id)!;
 export const defaultSpec=(product:Product)=>catalog.find(t=>t.product===product)!;
+export const bookSizes=[25,50,100];
+export const maxPages=100;
+export function bookPrice(spec:Spec,units:number){
+  return spec.basePrice+Math.max(0,units-spec.includedUnits)*spec.extraUnitPrice;
+}
 export function quote(design:Design){
   const t=lookup(design.typeId);
   const units=t.product==="book"?design.pages.length-1:t.typeId==="poster"?12:t.product==="calendar"?design.pages.length:1;

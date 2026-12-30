@@ -327,3 +327,12 @@
 .mm-document[data-type=coir] .mm-sheet:after{background:repeating-linear-gradient(80deg,#864c2250,transparent 3px),repeating-linear-gradient(-45deg,#d2a45b60,transparent 4px)}
 .mm-document[data-type=microfiber] .mm-sheet:after{background:repeating-linear-gradient(0deg,#fff2,transparent 3px)}
 .mm-document[data-type=rubber] .mm-sheet{box-shadow:0 0 0 10px #333,0 14px 0 #222}
+.mm-type-row{display:flex;align-items:center;background:#fafaf9}
+.mm-type-row .mm-types{flex:1;min-width:0}
+.mm-length{display:grid;gap:2px;font-size:11px;color:#655c54;padding:4px 10px;border-right:1px solid #dedad2}
+.mm .mm-length select,.mm .mm-nav select{font-size:13px;font-weight:600;padding:5px;color:#302c28}
+@media(max-width:700px){
+ .mm .mm-length{padding:3px 5px}
+ .mm .mm-length select{max-width:137px;font-size:11px}
+ .mm .mm-nav select{max-width:145px;font-size:12px}
+}
