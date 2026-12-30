@@ -135,13 +135,19 @@ export default function Account({ route }: { route: string }) {
       <section>
         <Link href="/" aria-label="Gather home"><Brand /></Link>
         {loading ? <p role="status">Checking your session…</p> : offline ? <>
-          <h1>Account service unavailable</h1>
-          <p role="alert">We couldn’t connect to Gather. Your account details haven’t changed.</p>
-          <button className="primary" onClick={() => {
-            setOffline(false);
-            setLoading(true);
-            setAttempt(value => value + 1);
-          }}>Reconnect</button>
+          <div className={styles.notice}>
+            <span role="status">We couldn’t connect to your account.</span>
+            <button onClick={() => {
+              setOffline(false);
+              setLoading(true);
+              setAttempt(value => value + 1);
+            }}>Reconnect</button>
+          </div>
+          <h1>What could you make with one photo?</h1>
+          <p>Try your favourite picture on a cap, a mug or the cover of a family photo book. Preview all seven gifts for free.</p>
+          <Link className={styles.create} href="/">Try my photo</Link>
+          <small className={styles.note}>No sign-in needed. Designs stay in this browser.</small>
+          <Link className={styles.offer} href="/#waitlist">Join the waitlist for early print offers →</Link>
         </> : <>
           <h1>{titles[mode]}</h1>
           {verify && !user && <p>Sign in with the account that received this verification link.</p>}
@@ -189,7 +195,7 @@ export default function Account({ route }: { route: string }) {
             </div>
           </fieldset>
         </>}
-        <Link className="text-btn" href="/">Browse photo products</Link>
+        {!offline && <Link className="text-btn" href="/">Browse photo products</Link>}
       </section>
     </main>
   );

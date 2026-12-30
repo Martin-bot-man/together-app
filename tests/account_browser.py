@@ -58,7 +58,9 @@ def exercise():
 
         page.route("**/api/v1/auth/me", lambda route: route.fulfill(status=500), times=1)
         page.goto(base + "/account")
-        expect(page.get_by_role("heading", name="Account service unavailable")).to_be_visible()
+        expect(page.get_by_text("We couldn’t connect to your account.")).to_be_visible()
+        expect(page.get_by_role("link", name="Try my photo")).to_have_attribute("href", "/")
+        expect(page.get_by_role("link", name="Join the waitlist for early print offers")).to_have_attribute("href", "/#waitlist")
         click("Reconnect")
         expect(page.get_by_role("heading", name="Sign in")).to_be_visible()
         if not connected.wait(5):

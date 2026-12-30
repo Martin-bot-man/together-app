@@ -260,3 +260,7 @@ Verified with ESLint, TypeScript through the Next production build with Webpack,
 ## Waitlist visibility
 
 The shop shows the waitlist button and shared count below navigation. The lower print section links to #waitlist. Verified the standalone build, lint, type checking, isolated signup and duplicate handling, and initial visibility and dialog opening at 390, 768 and 1440 pixels.
+
+## Account recovery
+
+Set GATHER_ACCOUNT_ORIGIN to the hosted Django HTTPS origin at Next build time. Without it account rewrites use the local Django port. Configure Django ALLOWED_HOSTS and GATHER_FRONTEND_URL for the deployment. The account outage screen offers guest design and print waitlist links while keeping Reconnect available. Verified production Webpack build, lint, types and Chromium at 390, 768 and 1440 with mocked unavailable and signed-out responses. Live authentication remains unverified.

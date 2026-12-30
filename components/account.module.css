@@ -21,3 +21,11 @@
 .portrait button { margin-right:12px; min-height:44px; }
 .portrait small { display:block; color:var(--muted); }
 .page form [role=status] { text-align:center; font-weight:600; }
+.notice {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;background:#f8f5ef;border-radius:10px;padding:6px 14px;font-size:14px}
+.notice [role=status],.note {color:#60584f}
+.notice button,.offer {color:#8c402c;font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.notice button {min-height:40px;background:none;border:0;padding:0}
+.create {display:block;padding:15px;border-radius:8px;text-align:center;color:white;background:#292724;font-weight:600;text-decoration:none}
+.create:hover {background:#8c402c}
+.note,.offer {text-align:center}
+.note {margin-top:-10px}
