@@ -33,7 +33,6 @@ export default function PublicTotals(){
   return <div className="gi-public" aria-live="polite" aria-atomic="true">
     {totals&&<>
       <span><b>{format.format(totals.waitlist)}</b> on the waitlist</span>
-      <span><b>{format.format(totals.visits)}</b> {totals.visits===1?"visit":"visits"}</span>
     </>}
   </div>;
 }

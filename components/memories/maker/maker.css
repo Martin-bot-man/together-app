@@ -1,5 +1,5 @@
 @font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url(../../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2) format("woff2")}
-.mm{--coral:#e85d3f;--mm-line:#e1e4e7;--mm-muted:#616872;--mm-ink:#202a31;--mm-soft:#fff0eb;--mm-accent:#b83d24;--rail:96px;--panel:278px;--sheet:min(41cqw,69cqh);--stage:#f8f9fa}
+.mm{--coral:#292724;--mm-line:#e1e4e7;--mm-muted:#616872;--mm-ink:#202a31;--mm-soft:#efeae4;--mm-accent:#994831;--rail:96px;--panel:278px;--sheet:min(41cqw,69cqh);--stage:#f9f8f5}
 .mm,.mm dialog{background:white;color:var(--mm-ink);font:14px/1.45 Inter,Arial,sans-serif;padding:0;margin:auto;border:0;max-height:100dvh;max-width:100vw;color-scheme:light;box-shadow:none;overscroll-behavior:contain}
 .mm[open]{width:100vw;height:100dvh;overflow:hidden;position:fixed;inset:0;border-radius:0}
 .mm *{box-sizing:border-box}
@@ -228,7 +228,7 @@
 .mm-cart form p{margin:0 0 8px}
 .mm .mm-cart .mm-checkout button{margin:0}
 .mm-tools-title{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
-.mm .mm-tools-title .mm-join>button{padding:6px;color:#075949;background:#edf6f2;font-size:11px;border:none;min-height:32px}
+.mm .mm-tools-title .mm-join>button{padding:6px;color:#51483f;background:#f2eee8;font-size:11px;border:none;min-height:32px}
 .mm .mm-tools-title h2{overflow-wrap:anywhere}
 .mm .mm-tools-title dialog h2{font-size:28px}
 

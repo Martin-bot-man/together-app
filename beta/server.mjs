@@ -83,8 +83,8 @@ const worker={async fetch(req,env){
   if(path==="/match.js")return new Response(script,{headers:{"Content-Type":"text/javascript; charset=utf-8","Cache-Control":"no-cache"}});
   const photo=/^\/photo([0-8])\.webp$/.exec(path);
   const escape=/^\/escapes\/([0-9]{1,2})\.webp$/.exec(path);
-  if(photo||(escape&&Number(escape[1])<95)){
-    const data=Uint8Array.from(atob(images[photo?Number(photo[1]):9+Number(escape[1])]),c=>c.charCodeAt(0));
+  if(path==="/trips/together.webp"||photo||(escape&&Number(escape[1])<95)){
+    const data=Uint8Array.from(atob(images[photo?Number(photo[1]):escape?9+Number(escape[1]):images.length-1]),c=>c.charCodeAt(0));
     return new Response(data,{headers:{"Content-Type":"image/webp","Cache-Control":"public,max-age=86400"}});
   }
   if(path!=="/")return new Response("Not found",{status:404});

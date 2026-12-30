@@ -111,7 +111,7 @@ export default function PrivateTrips() {
           <label>Start date<input type="date" required name="start" defaultValue={current?.start ?? prefill.get("start") ?? ""}/></label>
           <label>Return date<input type="date" required name="end" defaultValue={current?.end ?? prefill.get("end") ?? ""}/></label>
         </div>
-        <label>Private notes<textarea name="notes" maxLength={2000} defaultValue={current?.notes}/></label>
+        <label>Private notes<textarea name="notes" maxLength={2000} defaultValue={current?.notes ?? (prefill.has("people") ? prefill.get("people")+" travellers" : "")}/></label>
         <div className={s.row}>
           <button className="primary">{busy ? "Saving…" : "Save trip"}</button>
           <button type="button" className="secondary" onClick={() => {setEditing(null);setError("");}}>Cancel</button>

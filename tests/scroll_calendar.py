@@ -13,7 +13,7 @@ with sync_playwright() as p:
         page.locator("#play").wait_for()
         page.evaluate("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
         expect(page.locator("img").first).to_be_attached()
-        page.evaluate("Promise.all(Array.from(document.images,async i=>{try{await i.decode()}catch{await i.decode()}}))")
+        page.evaluate("Promise.all(Array.from(document.images,async i=>{i.loading='eager';try{await i.decode()}catch{await i.decode()}}))")
         for fraction in (0,.5,1):
             page.evaluate("f=>window.scrollTo(0,f*document.body.scrollHeight)",fraction)
             page.wait_for_timeout(120)
@@ -25,7 +25,7 @@ with sync_playwright() as p:
         if page.locator("#cities").count():
             assert page.locator("#cities").bounding_box()["y"]<page.locator("footer").bounding_box()["y"]
             if w>800:assert page.get_by_text("Play Trip Match").first.bounding_box()["width"]<280
-        page.get_by_role("button",name="Memories",exact=True).click()
+        page.get_by_role("button",name="Create a keepsake",exact=True).click()
         page.get_by_role("button",name="Classic studio").click()
         editor=page.get_by_role("dialog",name="Gather Memories")
         editor.get_by_role("button",name="Calendar",exact=True).click()

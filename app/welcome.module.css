@@ -1,15 +1,15 @@
 .plan{display:grid;grid-template-columns:1.12fr 1fr;gap:22px;margin:20px 0 28px;align-items:start}
-.plan .cities{padding:clamp(20px,3vw,38px);border-radius:24px;background:#e4f0e8;color:#143b34;--ink:#143b34;--muted:#435e57;--paper:#fff;color-scheme:light;min-width:0;scroll-margin-top:96px}
-.plan .cities small{color:#075e54;font-size:12px}
+.plan .cities{padding:clamp(20px,3vw,38px);border-radius:6px;background:#efece6;color:#242321;--ink:#242321;--muted:#68635e;--paper:#fff;color-scheme:light;min-width:0;scroll-margin-top:96px}
+.plan .cities small{color:#88432f;font-size:12px}
 .plan .cities p{margin:8px 0 16px;font-size:16px}
-.plan .cities input,.plan .cities button{border:1px solid #98afa6;background:#fff;border-radius:12px;padding:12px;color:var(--ink);font-size:16px}
-.plan .cities a{display:inline;color:#07584f;text-decoration:underline;padding:0;font-size:inherit}
-.plan .cities button:hover{background:#f3fcf8}
+.plan .cities input,.plan .cities button{border:1px solid #cabfb3;background:#fff;border-radius:6px;padding:12px;color:var(--ink);font-size:16px}
+.plan .cities a{display:inline;color:#88432f;text-decoration:underline;padding:0;font-size:inherit}
+.plan .cities button:hover{background:#faf8f5}
 .steps{display:grid;gap:12px;align-self:stretch;min-width:0}
-.plan .steps a{display:grid;grid-template-columns:clamp(76px,8vw,116px) 1fr auto;gap:16px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:21px;padding:10px 20px 10px 10px;color:var(--muted);font:14px/1.4 Arial;text-decoration:none;transition:border-color .2s}
+.plan .steps a{display:grid;grid-template-columns:clamp(76px,8vw,116px) 1fr auto;gap:16px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:10px 20px 10px 10px;color:var(--muted);font:14px/1.4 Arial;text-decoration:none;transition:border-color .2s}
 .plan .steps a:hover{border-color:var(--pine);text-decoration:none}
 .steps b{display:block;color:var(--ink);font:normal clamp(22px,2vw,30px)/1.08 Georgia;letter-spacing:-.04em;margin-bottom:6px}
-.thumb{background:center/cover;align-self:stretch;border-radius:14px;min-height:86px}
+.thumb{background:center/cover;align-self:stretch;border-radius:6px;min-height:86px}
 .plan:has(.cities>div:nth-of-type(2)){grid-template-columns:100%}
 @media(max-width:850px){.plan{grid-template-columns:100%;gap:14px}.plan .steps a{gap:12px;padding:9px}.steps b{font-size:22px}}
 @media(max-width:360px){.plan .steps a{grid-template-columns:65px 1fr}.plan .steps svg{display:none}}

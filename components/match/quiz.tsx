@@ -38,13 +38,13 @@ export function Quiz({hosted,value,save,explore}:{hosted:boolean;value:string;sa
   return dna ? <>
     <img className={s.banner} src={photo(hosted,dna.best)} alt=""/>
     <div className={s.pad}>
-      <small>Your Travel DNA</small><h2>{dna.title}</h2><p>{dna.detail}</p>
+      <small>Your travel preferences</small><h2>{dna.title}</h2><p>{dna.detail}</p>
       <button className={s.primary} onClick={()=>explore(dna.best)}>Explore {names[dna.best]}</button>
       <div className={s.row}><button onClick={()=>setAnswers("")}>Retake quiz</button>
         <button onClick={()=>{save("");setAnswers("")}}>Clear my answers</button></div>
     </div>
   </> : <div className={s.pad}>
-    <small>Travel DNA · {answers.length+1} / 6</small>
+    <small>Travel preferences · {answers.length+1} / 6</small>
     <progress max="6" value={answers.length+1}/>
     <h2>{q[0]}</h2>
     {q.slice(1).map((option,i)=><button key={option} className={s.answer} onClick={()=>{

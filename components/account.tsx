@@ -19,7 +19,7 @@ type Action = Parameters<typeof submitAccount>[0];
 function resumeTrip(params:URLSearchParams) {
   if (!params.get("plan")) return false;
   const trip = new URLSearchParams();
-  for (const field of ["plan","group","start","end"]) {
+  for (const field of ["plan","group","start","end","people"]) {
     const value=params.get(field);
     if(value) trip.set(field,value.slice(0,120));
   }

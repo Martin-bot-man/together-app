@@ -224,3 +224,11 @@ The home and studio headers show shared waitlist registrations and recorded visi
 Node previews use the existing SQLite insights store. The standalone worker needs beta/drizzle/0001_public_totals.sql applied to its D1 binding before release. Its waitlist and visit count are separate from local data. The worker accepts registrations and visits and serves totals only. Its private signup records require database access. Review contact data retention and access before publishing.
 
 Lint, type checking and both builds passed. tests/public_totals.py ran against an isolated Next server with two browser contexts at 390, 768 and 1440 pixels. Verified the worker with SQLite and checked both local preview endpoints.
+
+## Travel and photo homepage
+
+The new homepage explains trip planning and photo products together. Discover (?discover), Plan a trip (?plan) and Gather Memories (?shop) are directly linkable views in both builds. The previous ?memories link still opens the editor. The safari image is original generated artwork. Group matching uses the existing five-destination deck and supports two to eight players. The phone preview accepts public insights requests but does not host shared rounds.
+
+The planner saves one draft per browser. My Trips in the full app can import destination, dates and group mode, with the party size in editable notes. Users still confirm before saving a private trip. The standalone build has no account backend. Saved places, recent guides and the photo project remain browser-local and may be visible to other people using the same browser. Pricing and checkout are demonstrations.
+
+The public waitlist count now appears next to signup. Visit totals remain available in the owner UI and the aggregate API. Desktop and mobile Chromium checks covered navigation, planning, draft reload, calendar entry from the storefront, counts, catalog and checkout, voting, and the authenticated trip workflow. The isolated PostgreSQL test database needed the existing trips.0003_trip_completed migration. Lint, type checks and both builds passed.

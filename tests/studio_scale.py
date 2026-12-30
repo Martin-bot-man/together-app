@@ -24,7 +24,7 @@ with sync_playwright() as pw:
       el.files=files.files;el.dispatchEvent(new Event('change',{bubbles:true}));
     }""")
     expect(studio.locator(".mm-thumbs button")).to_have_count(29,timeout=90000)
-    studio.get_by_text("Smart layout",exact=True).click()
+    studio.get_by_text("Arrange my photos",exact=True).click()
     page.wait_for_timeout(600)
     result=page.evaluate("""async ()=>{
       const data=JSON.parse(localStorage.getItem('gather-maker-v1'));

@@ -1,4 +1,3 @@
-import PublicTotals from "../../insights/public-totals";
 import {useEffect,useMemo,useRef} from "react";
 import {catalog,categories,lookup} from "./catalog";
 import {money,samples,slot,trayNotice} from "./model";
@@ -16,7 +15,6 @@ export function ProductSwitcher(){
     }
   },[t]);
   return <div ref={nav} className="mm-catalog">
-    <PublicTotals/>
     <nav className="mm-products flex items-center" aria-label="Product categories">
       {categories.map(category=>{
         const first=catalog.find(s=>s.category===category)!;

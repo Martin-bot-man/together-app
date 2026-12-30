@@ -14,7 +14,7 @@ with sync_playwright() as p:
         page.goto(base)
         start = page.get_by_text("Create a keepsake")
         start.wait_for()
-        page.evaluate("Promise.all(Array.from(document.images,i=>i.decode()))")
+        page.evaluate("Promise.all(Array.from(document.images,i=>{i.loading='eager';return i.decode()}))")
         start.locator("../..").screenshot(path=f"/tmp/memory-home-{width}.png")
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
         start.click()

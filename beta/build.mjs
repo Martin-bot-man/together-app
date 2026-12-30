@@ -16,7 +16,7 @@ const escapes = await Promise.all(Array.from({length:95},async (_,i)=>{
   if([51,6,58,76,40,84].includes(i))return (await readFile(file)).toString("base64");
   return (await sharp(await readFile(file)).resize({width:320,withoutEnlargement:true}).webp({quality:53}).toBuffer()).toString("base64");
 }));
-images.push(...escapes);
+images.push(...escapes,(await readFile(new URL("../public/trips/together.webp",import.meta.url))).toString("base64"));
 const {outputFiles} = await build({
   plugins:[{name:"studio-tailwind",setup(builder){
     builder.onLoad({filter:/maker\/utilities\.css$/},async ({path})=>{

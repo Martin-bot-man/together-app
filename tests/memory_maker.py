@@ -25,7 +25,7 @@ with sync_playwright() as pw:
         def data():
             page.wait_for_timeout(300)
             return page.evaluate("JSON.parse(localStorage.getItem('gather-maker-v1'))")
-        click("Memories")
+        click("Create a keepsake")
         expect(studio.locator(".mm-thumbs button")).to_have_count(8)
         check("home")
         studio.get_by_label("Project title").fill("Zanzibar")
@@ -59,10 +59,10 @@ with sync_playwright() as pw:
         click("Photos")
         studio.locator("input[type=file]").set_input_files(["public/trips/sailing.webp","public/trips/forest.webp"])
         expect(studio.get_by_label("Uploaded photo 1")).to_be_visible()
-        click("Smart layout")
+        click("Arrange my photos")
         assert all(any(s["id"]==photo for p in data()["designs"]["book"]["pages"] for s in p["slots"]) for photo in data()["uploads"])
         page.reload()
-        click("Memories")
+        click("Create a keepsake")
         expect(studio.get_by_label("Project title")).to_have_value("Zanzibar")
         assert data()["designs"]["book"]["pages"][2]["text"]=="The spice market"
         expect(studio.locator(".mm-thumbs button")).to_have_count(10)

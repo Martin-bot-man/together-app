@@ -12,9 +12,9 @@ with sync_playwright() as pw:
         return page
 
     first = open_page("/")
-    expect(first.locator(".gi-public")).to_contain_text("1 visit")
+    expect(first.locator(".gi-public")).to_contain_text("0 on the waitlist")
     second = open_page("/?memories")
-    expect(second.locator(".mm .gi-public")).to_contain_text("2 visits")
+    expect(second.locator(".mm .gi-public")).to_contain_text("0 on the waitlist")
     for email in ["test@example.invalid", "TEST@example.invalid"]:
         second.locator(".mm-join > button").click()
         form = second.locator(".gi-join[open]")
@@ -32,7 +32,9 @@ with sync_playwright() as pw:
         for name, page in [("home",first), ("studio",second)]:
             page.set_viewport_size({"width":width,"height":900})
             box = page.locator(".gi-public").bounding_box()
-            assert box and 0 <= box["y"] < 200 and box["x"]+box["width"] <= width+1
+            assert box and box["x"]+box["width"] <= width+1
+            expect(page.locator(".gi-public")).not_to_contain_text("visit")
+            page.locator(".gi-public").scroll_into_view_if_needed()
             page.screenshot(path=f"/tmp/gi-{name}-{width}.png")
     browser.close()
     print("Shared totals, duplicate registration, public response and responsive placement passed")

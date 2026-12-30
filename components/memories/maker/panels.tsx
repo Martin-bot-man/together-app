@@ -1,3 +1,4 @@
+import PublicTotals from "../../insights/public-totals";
 import {Gallery} from "./gallery";
 import Waitlist from "../../insights/waitlist";
 /* eslint-disable @next/next/no-img-element -- Locally decoded uploads and bundled artwork. */
@@ -12,7 +13,7 @@ export function TopBar({close}:{close:()=>void}){
   const count=m.project.cart.reduce((sum,c)=>sum+c.quantity,0);
   return <header className="mm-bar flex items-center">
     <button aria-label="Close studio" onClick={close}><X/></button>
-    <strong className="mm-brand">gather<span>.</span><small>MemoryMaker</small></strong>
+    <strong className="mm-brand">gather<span>.</span><small>Photo studio</small></strong>
     <label className="mm-title flex items-center min-w-0">
       <input aria-label="Project title" value={m.project.title} maxLength={60} placeholder="Untitled project"
         onChange={e=>m.edit({title:e.target.value},"title")}/><Pencil size={14}/>
@@ -63,8 +64,8 @@ function Photos(){
       onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();void m.upload(Array.from(e.dataTransfer.files))}}>
       <UploadCloud/> {m.busy?"Adding…":"Add photos"}<small>or drop images here · up to 12 MB</small>
     </button>
-    <button className="mm-smart w-full" onClick={m.fill}><LayoutTemplate/>Smart layout</button>
-    <p>Drag a photo to a frame. Smart layout fills empty frames, then replaces starter photos.</p>
+    <button className="mm-smart w-full" onClick={m.fill}><LayoutTemplate/>Arrange my photos</button>
+    <p>Drag a photo to a frame. Auto-arrange fills empty frames, then replaces starter photos.</p>
     <div className="mm-gallery">
       {[m.project.uploads,m.ids.slice(m.project.uploads.length)].map((ids,i)=>!!ids.length&&<div key={i}>
         <h3>{i?"Sample photos":"Your uploads"} · {ids.length}</h3>
@@ -89,7 +90,7 @@ function Layouts(){
       <span className="grid" data-count={count}>{Array.from({length:count},(_,n)=><i key={n}/>)}</span>
       {["Full bleed","Split pair","Grid collage"][i]}
     </button>)}
-    <button className="mm-smart" onClick={m.fill}><LayoutTemplate/>Smart layout</button>
+    <button className="mm-smart" onClick={m.fill}><LayoutTemplate/>Arrange my photos</button>
     {m.product==="book"&&<button className="mm-outline" disabled={m.design.pages.length>=40} onClick={m.addPages}><Layers/>Add spread</button>}
   </>;
 }
@@ -134,7 +135,7 @@ function TextPanel(){
 export function AssetPanel({classic}:{classic:()=>void}){
   const m=useMaker();
   return <aside key={m.spec.typeId} className="mm-assets flex flex-col">
-    <div className="mm-tools-title"><h2>{m.tool}</h2><div className="mm-join"><Waitlist/></div></div>
+    <div className="mm-tools-title"><h2>{m.tool}</h2><div className="mm-join"><Waitlist/><PublicTotals/></div></div>
     {m.tool==="Designs"?<Gallery/>:m.tool==="Photos"?<Photos/>:m.tool==="Layouts"?<Layouts/>:m.tool==="Backgrounds"?<Backgrounds/>:m.tool==="Text"?<TextPanel/>:<>
       <p>Choose a stamp for the selected page.</p>
       <div className="mm-marks grid">{stamps.map(mark=><button key={mark} aria-pressed={m.current.mark===mark} onClick={()=>m.update({mark})}>{mark}</button>)}</div>

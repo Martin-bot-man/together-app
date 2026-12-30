@@ -1,3 +1,4 @@
+import type {Product} from "./catalog";
 import {useEffect,useRef,useState} from "react";
 import {StudioLoading} from "./loading";
 import Classic from "../studio";
@@ -10,14 +11,14 @@ import {CartDrawer} from "./cart";
 import "./utilities.css";
 import "./maker.css";
 
-export default function MemoryMaker({hosted,close}:{hosted:boolean;close:()=>void}){
+export default function MemoryMaker({hosted,close,product}:{product?:Product;hosted:boolean;close:()=>void}){
   const [classic,setClassic]=useState(false);
   if(classic)return <Classic sample={photo(hosted,0)} close={close}/>;
-  return <Workspace hosted={hosted} close={close} classic={()=>setClassic(true)}/>;
+  return <Workspace product={product} hosted={hosted} close={close} classic={()=>setClassic(true)}/>;
 }
 
-function Workspace({hosted,close,classic}:{hosted:boolean;close:()=>void;classic:()=>void}){
-  const m=useProject(hosted);
+function Workspace({hosted,close,classic,product}:{product?:Product;hosted:boolean;close:()=>void;classic:()=>void}){
+  const m=useProject(hosted,product);
   const ref=useRef<HTMLDialogElement>(null);
   useEffect(()=>{
     const el=ref.current!,old=document.body.style.overflow;

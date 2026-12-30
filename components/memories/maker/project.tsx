@@ -1,9 +1,9 @@
-import {lookup,quote,type Spec} from "./catalog";
+import {lookup,quote,type Product,type Spec} from "./catalog";
 import {createContext,useContext,useEffect,useState,useRef,useCallback} from "react";
 import {useMedia} from "./media";
 import {autoFill,copyDesign,signature,adapt,trayNotice,uid,groups,initial,key,library,load,page,samples,slot,type Project,type Tool,type Item,type Design,type Page,type Slot} from "./model";
 
-export function useProject(hosted:boolean){
+export function useProject(hosted:boolean,requested?:Product){
   const [project,setProject]=useState(initial);
   const {images,ensure,reset}=useMedia(hosted);
   const editing=project.editing?.itemId;
@@ -37,6 +37,7 @@ export function useProject(hosted:boolean){
     async function open(){
       let data:Project;
       try{data=load()}catch{data=initial();if(alive)notify("Saved project unavailable. Check browser storage.")}
+      if(requested&&!data.editing)data.product=requested;
       let viewIndex=0;
       try{
         const view=JSON.parse(localStorage.getItem(key+"-view")||"null");
@@ -50,7 +51,7 @@ export function useProject(hosted:boolean){
     }
     void open();
     return ()=>{alive=false};
-  },[ensure]);
+  },[ensure,requested]);
   useEffect(()=>{
     if(!ready)return;
     const visible=groups(product,design.pages)[group];

@@ -4,9 +4,10 @@ import Waitlist from "../insights/waitlist";
 /* eslint-disable @next/next/no-html-link-for-pages -- Shared with the standalone Worker, which has no Next router. */
 import {useEffect,useRef,useState} from "react";
 import Studio from "../memories/maker";
-import Postcards from "./postcards";
+import {Planner,Store} from "./landing";
+import type {Product} from "../memories/maker/catalog";
 import {recommend} from "./scout";
-import {BookOpen,Search,ArrowRight,ChevronLeft,ChevronRight,Bookmark,Compass,Copy,Fingerprint,MapPin,Layers,Share2,Users,X,Trophy,Check,Sun,Moon} from "lucide-react";
+import {BookOpen,Search,ArrowRight,Bookmark,Compass,Copy,Share2,Users,X,Trophy,Check,Sun,Moon} from "lucide-react";
 import {guides,names,tags,ids,labels,moods as codes,countries,credits,readSaved} from "./catalog";
 import {failure} from "../../lib/anywhere";
 import {type Action,type Choice,type State,play,storage} from "./data";
@@ -18,7 +19,7 @@ import s from "./match.module.css";
 type Overlay="quiz"|"saved"|"detail"|"postcard"|"challenges"|"explore";
 const all=ids.slice(0,5);
 const tasks=[
-  ["Know your style","Finish the Travel DNA quiz."],
+  ["Know your style","Choose your travel preferences."],
   ["Dream list","Save three destinations."],
   ["First round","Lock in your picks with friends."],
   ["All aboard","Find a place everyone likes."],
@@ -43,18 +44,24 @@ function Invite({hosted,token}:{hosted:boolean;token:string}){
 export default function Match({hosted,home=false,summary,children}:{hosted:boolean;home?:boolean;summary?:React.ReactNode;children?:React.ReactNode}){
   const [state,setState]=useState<State>();
   const [studio,setStudio]=useState(false);
-  const [spot,setSpot]=useState(56);
+  const [product,setProduct]=useState<Product>();
+  const [view,setView]=useState("");
+  const landing=!view;
+  function start(product?:Product){setProduct(product);setStudio(true)}
+  function focus(id:string){
+    const target=document.getElementById(id);
+    target?.focus({preventScroll:true});target?.scrollIntoView({block:"start"});
+  }
   const [query,setQuery]=useState("");
   const [mood,setMood]=useState("All");
   const [limit,setLimit]=useState(10);
   const [offset,setOffset]=useState(0);
-  const [scene,setScene]=useState(0);
-
   const [seats,setSeats]=useState(3);
   const [solo,setSolo]=useState(false);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
   const [saved,setSaved]=useState<number[]>([]);
+  const [viewed,setViewed]=useState<number[]>([]);
   const [answers,setAnswers]=useState("");
   const [dark,setDark]=useState(false);
   const [recent,setRecent]=useState("");
@@ -74,8 +81,7 @@ export default function Match({hosted,home=false,summary,children}:{hosted:boole
   const order=[...(dna?.order||all).flatMap((id,i)=>[id,ranked[i]]),...ranked.slice(5)];
   const moods:Record<string,number[]>={All:order};
   for(const [code,label] of Object.entries(labels))moods[label]=order.filter(i=>codes[i].includes(code));
-  const prompts=["Quiet beach","City wildlife","Hiking & coffee","Art & tapas","Swahili food"];
-  const suggested=dna?dna.order.slice(0,3):[0,2,3];
+  moods.Kenya=order.filter(i=>countries[i]==="Kenya");
   const results=recommend(query,moods[mood]);
   const places=results.slice(offset).concat(results.slice(0,offset));
   function generate(){
@@ -84,18 +90,21 @@ export default function Match({hosted,home=false,summary,children}:{hosted:boole
     const next=(offset+1)%count;
     setOffset(next);
     open("detail",results[next]);
-    setLimit(10);setScene(0);
+    setLimit(10);
   }
 
-  const reel=query.trim()||mood!=="All"||dna||offset?places:[0,2,3,4,1,...ranked];
-  const feature=reel.length?reel[scene%reel.length]:0;
-  const move=(by:number)=>setScene(n=>(n+by+reel.length)%(reel.length||1));
   function ask(value:string){
-    setOffset(0);setLimit(10);setScene(0);setQuery(value);setMood("All");
+    setOffset(0);setLimit(10);setQuery(value);setMood("All");
   }
   const won=[!!dna,saved.length>=3,badges.includes("g"),badges.includes("w")];
   const root=hosted||home?"/":"/match";
-  function open(view:Overlay,i=0){setIndex(i);setSecond(false);setOverlay(view)}
+  function open(view:Overlay,i=0){
+    if(view==="detail"){
+      const latest=[i,...viewed.filter(id=>id!==i)].slice(0,4);
+      setViewed(latest);save("viewed","v2:"+latest.join(","));
+    }
+    setIndex(i);setSecond(false);setOverlay(view);
+  }
   function save(key:string,value:string){
     if(!storage.save("match-"+key,value))setNotice("Browser storage is off. Changes are temporary.");
   }
@@ -122,13 +131,18 @@ export default function Match({hosted,home=false,summary,children}:{hosted:boole
     });
     queueMicrotask(()=>{
       if(!live)return;
-      setSpot([56,11,63,81,45,89][Math.floor(Date.now()/604800000)%6]);
+      const route=location.search.slice(1).split("&")[0];
+      const count=Number(new URLSearchParams(location.search).get("seats"));
+      if(Number.isInteger(count)&&count>=2&&count<=8)setSeats(count);
+      if(["discover","plan","shop"].includes(route))setView(route);
+      setViewed(readSaved(storage.read("match-viewed")));
       setSaved(readSaved(storage.read("match-saved")));
       setAnswers(storage.read("match-dna")||"");
       setDark(storage.read("match-theme")==="night");
       setBadges(storage.read("match-badges")||"");
       if(hosted)setRecent(storage.read("recent")||"");
       if(location.search==="?memories"&&!invite.current)setStudio(true);
+      if(route==="saved"&&!invite.current)setOverlay("saved");
       if(location.search==="?dna"&&!invite.current)setOverlay("quiz");
     });
     return ()=>{live=false;window.removeEventListener("hashchange",changed)};
@@ -171,7 +185,7 @@ export default function Match({hosted,home=false,summary,children}:{hosted:boole
     return <div className={s.gallery}>{list.map(i=><article key={i}>
       <button aria-label={"Explore "+names[i]} onClick={()=>open("detail",i)}>
         <Picture hosted={hosted} index={i} second={i===1||i===4}/>
-        <span><small>{tags[i][0]}</small><b>{names[i]}</b></span>
+        <span><small>{countries[i]}</small><b>{names[i]}</b></span>
       </button>
       <Save index={i} saved={saved.includes(i)} toggle={()=>toggle(i)}/>
     </article>)}</div>;
@@ -180,93 +194,71 @@ export default function Match({hosted,home=false,summary,children}:{hosted:boole
   return <><Container className={s.page} data-dark={dark}>
    <div className={s.shell}>
     <header className={s.mast}>
-      <a className={s.brand} href="/"><BookOpen/>gather.</a>
+      <a className={s.brand} href="/">gather<span>.</span></a>
       <nav aria-label="Gather">
-        <button onClick={()=>{setOverlay(undefined);(document.getElementById("play")||document.body).scrollIntoView()}}><Layers/> Match</button>
-        <button onClick={()=>open("explore")}><MapPin/> Explore</button>
-        <button onClick={()=>open("quiz")}><Fingerprint/> Travel DNA</button>
-        <button onClick={()=>open("saved")}><Bookmark/> Saved{saved.length?" "+saved.length:""}</button>
-        {game?<button onClick={()=>open("challenges")}><Trophy/> Badges</button>:<button data-event="start" onClick={()=>setStudio(true)}><BookOpen/> Memories</button>}
+        <a href="?discover" aria-current={view==="discover"?"page":undefined}><Compass/>Discover</a>
+        <a href="?plan" aria-current={view==="plan"?"page":undefined}><Users/>Plan a trip</a>
+        <a href="?shop" aria-current={view==="shop"?"page":undefined}><BookOpen/>Memories</a>
+        <button onClick={()=>open("saved")}><Bookmark/>Saved{saved.length?" "+saved.length:""}</button>
       </nav>
       {!hosted&&<a href="/account">Account</a>}
       <button className={s.icon} aria-label="Dark mode" aria-pressed={dark} onClick={()=>{save("theme",dark?"day":"night");setDark(!dark)}}>{dark?<Sun/>:<Moon/>}</button>
     </header>
-    {!studio&&<PublicTotals/>}
+
     {notice&&<p role="status">{notice}</p>}
     {error&&<div role="alert"><p>{error}</p><a href={root}>Back to Trip Match</a></div>}
     {!game ? <>
-      {summary}
-      <section className={s.hero}>
-        {reel.length?<Postcards hosted={hosted} feature={feature} show={()=>open("detail",feature)} move={move}/>:<div className={s.miss}>
-          <Compass/><p>Scout couldn’t match that to our guides.</p>
-          <button onClick={()=>ask("")}>Show all places</button>
+      {(landing||view==="plan")&&summary}
+      {view!=="shop"&&<>
+        {landing&&<section className={s.lead}>
+          <div>
+            <h1>Plan trips together.<br/><em>Turn them into<br/> memories.</em></h1>
+            <p>Find places to go, vote with friends and turn your favourite photos into a book.</p>
+            <button className={s.textLink} data-event="start" onClick={()=>start("book")}>Create a photo book <ArrowRight/></button>
+          </div>
+          <figure>
+            {/* eslint-disable-next-line @next/next/no-img-element -- Shared with the standalone preview. */}
+            <img src="/trips/together.webp" alt="Three friends watching elephants together on safari" fetchPriority="high"/>
+          </figure>
+        </section>}
+        {view==="plan"&&<h1>Plan your trip</h1>}
+        {view!=="discover"&&<Planner hosted={hosted} select={value=>{ask(value);requestAnimationFrame(()=>focus("ideas"))}} group={n=>{setSeats(n);focus("play")}}/>}
+        {landing&&<div className={s.routes}>
+          <a href="?discover">Explore destinations <ArrowRight/></a>
+          <button onClick={()=>focus("play")}>Match with friends <ArrowRight/></button>
+          <a href="?shop">Design a keepsake <ArrowRight/></a>
         </div>}
-        <div className={s.pitch}>
-          <small>Discover · Travel · Remember</small>
-          <h1>The group chat<br/>deserves <em>a trip.</em></h1>
-          <p>Tell Scout what you enjoy and find places to explore together.</p>
-          <form role="search" className={s.search} onSubmit={event=>{
-            event.preventDefault();
-            if(query.trim()&&places.length===1)open("detail",places[0]);
-            else document.getElementById("ideas")?.focus();
-          }}>
-            <Search/><input maxLength={180} type="search" aria-label="Search featured destinations" placeholder="Try a quiet beach" value={query} onChange={e=>ask(e.target.value)}/>
-            <button aria-label="Show destinations"><ArrowRight/></button>
-          </form>
-          <div className={s.prompts}>
-            {suggested.map(i=>prompts[i]).map(prompt=><button key={prompt} aria-pressed={query===prompt} onClick={()=>ask(query===prompt?"":prompt)}>{prompt}</button>)}
+        {(view!=="plan"||query)&&<section className={s.explore} tabIndex={-1} id="ideas">
+          <div className={s.row}>
+            {view==="discover"?<h1>Discover destinations</h1>:<h2>{query?"Destination guides":favorites.length?"Recommended for you":"Popular destinations"}</h2>}
+            <form role="search" className={s.find} onSubmit={e=>{
+              e.preventDefault();
+              if(query.trim()&&places.length===1)open("detail",places[0]);
+              else focus("ideas");
+            }}>
+              <input maxLength={180} type="search" aria-label="Search featured destinations" placeholder="Search places or activities" value={query} onChange={e=>ask(e.target.value)}/>
+              <button aria-label="Show destinations"><Search/></button>
+            </form>
           </div>
-          <div className={s.shortcuts}>
-            <button onClick={()=>document.getElementById("play")?.focus()}><Users/> Match with friends</button>
-            {home?<a href="#cities">All cities</a>:recent?<button onClick={()=>{invite.current=recent;void act("read")}}>Resume</button>:null}
+          <div className={s.filters}>{Object.keys(moods).map(label=>
+            <button key={label} aria-pressed={label===mood&&!query} onClick={()=>{ask("");setMood(label)}}>{label}</button>)}</div>
+          {query&&<p aria-live="polite">{places.length?names[places[0]]+" · "+guides[places[0]].title:"No featured places found."} <button onClick={()=>ask("")}>Clear search</button></p>}
+          {gallery(places.slice(0,landing&&!query&&mood==="All"&&limit===10?4:limit))}
+          <div className={s.collection}>
+            {landing&&!query&&mood==="All"&&limit===10?<a href="?discover">View all destinations →</a>:limit<places.length&&<button onClick={()=>setLimit(limit+10)}>Show me more</button>}
+            <button onClick={()=>open("quiz")}>{dna?"My travel preferences":"Travel preferences"}</button>
+            {places.length>1&&<button onClick={generate}>Surprise me</button>}
           </div>
-        </div>
-        {!!reel.length&&<div className={s.scenes}>
-          <button disabled={reel.length<2} aria-label="Previous destination" onClick={()=>move(-1)}><ChevronLeft/></button>
-          <button aria-live="polite" onClick={()=>open("detail",feature)}>{names[feature]} · {countries[feature]}</button>
-          <button disabled={reel.length<2} aria-label="Next destination" onClick={()=>move(1)}><ChevronRight/></button>
-        </div>}
-      </section>
-      <section className={s.explore} tabIndex={-1} id="ideas">
-        <div className={s.row}><h2>{dna?"For the "+dna.title:"What’s your kind of escape?"}</h2>
-          <button onClick={()=>open("quiz")}><Fingerprint/> {dna?"My Travel DNA":"Find my Travel DNA"}</button></div>
-        <div className={s.filters}>{Object.keys(moods).map(label=>
-          <button key={label} aria-pressed={label===mood&&!query} onClick={()=>{setOffset(0);setLimit(10);setScene(0);setQuery("");setMood(label)}}>{label}</button>)}</div>
-        {query&&<p aria-live="polite">{places.length?"Scout’s pick · "+names[places[0]]+" — "+guides[places[0]].title:"No featured places found."} <button onClick={()=>ask("")}>Clear search</button></p>}
-        <div className={s.collection}>
-          <span aria-live="polite">{query?"Your search":favorites.length?"Inspired by your picks":"Handpicked escapes"}</span>
-          {places.length>1&&<button onClick={generate}><Search/> Generate my escape</button>}
-        </div>
-        {gallery(places.slice(0,limit))}
-        {limit<places.length&&<button className={s.more} onClick={()=>setLimit(limit+10)}>Show me more</button>}
-      </section>
-      <section className={s.editorial} aria-label="Travel inspiration">
-        <article className={s.week}>
-          <Picture hosted={hosted} index={spot}/>
-          <small>Escape of the week</small>
-          <h2>{names[spot]}</h2>
-          <p>{guides[spot].ideas[0]}</p>
-          <button onClick={()=>open("detail",spot)}>Explore the guide <ArrowRight/></button>
-        </article>
-        <article className={s.memories}>
-          <div className={s.display} aria-hidden="true">
-            <div className={s.fabric}><Picture hosted={hosted} index={2}/></div>
-            <div className={s.album}><Picture hosted={hosted} index={0}/><em>Family & Friends</em></div>
-            <div className={s.cup}><Picture hosted={hosted} index={4}/></div>
-          </div>
-          <small><BookOpen/> Gather Memories</small>
-          <h2>Beyond the camera roll.</h2>
-          <p>Design a photo book, mug, wall calendar or tote with your trip photos. Preview and download your designs.</p>
-          <button data-event="start" onClick={()=>setStudio(true)}>Create a keepsake <ArrowRight/></button>
-        </article>
-      </section>
-      <section className={s.play} tabIndex={-1} id="play">
-        <Picture hosted={hosted} index={4}/>
+          {view==="discover"&&!query&&viewed.length>0&&<><h2>Recently viewed</h2>{gallery(viewed)}</>}
+        </section>}
+      </>}
+      {view!=="discover"&&view!=="shop"&&<section className={s.play} tabIndex={-1} id="play">
+        <Picture hosted={hosted} index={2}/>
         <div>
-          <small>Trip Match · 2–8 players</small>
-          <h2>Where will your crew go?</h2>
-          <p>Send a link, swipe in private and reveal the places you all love.</p>
-          {home?<div className={s.actions}><a className={s.primary} href="/match">Play Trip Match <ArrowRight/></a><a href="/register">Start planning</a></div>:<>
+          <small>2–8 travellers</small>
+          <h2>Decide together</h2>
+          <p>Share a private link, vote on five destinations and see which ones everyone likes.</p>
+          {home?<div className={s.actions}><a className={s.primary} href={"/match?plan&seats="+seats}>Play Trip Match <ArrowRight/></a><a href="/register">Start planning</a></div>:<>
           <div className={s.launch}>
             {state&&"member" in state&&state.member ? <>
               <label><Users/><select aria-label="Players including you" value={seats} onChange={e=>setSeats(+e.target.value)}>
@@ -278,7 +270,9 @@ export default function Match({hosted,home=false,summary,children}:{hosted:boole
           {recent?<button className={s.resume} onClick={()=>{invite.current=recent;void act("read")}}>Resume last round</button>:<span>Guests play without an account · 48 hours to vote</span>}
           </>}
         </div>
-      </section>
+      </section>}
+      {view==="discover"&&<a className={s.primary} href="?plan">Plan a trip →</a>}
+      {(landing||view==="shop")&&<Store hosted={hosted} start={start} full={!landing}/>}
     </> : <div className={s.layout}>
       <section className={s.intro}>
         <small>Trip Match · {solo?"Solo":game.host?"Host":"Guest"}</small>
@@ -298,15 +292,17 @@ export default function Match({hosted,home=false,summary,children}:{hosted:boole
         <button disabled={busy} onClick={()=>act("read")}>Refresh results</button>
        </div>}
     </div>}
-    {!game&&children}
+    {!game&&(landing||view==="plan")&&children}
+    {!game&&<section className={s.join}>
+      <div><h2>Get early access</h2><p>Be first to hear about print offers and new gifts.</p></div>
+      <div><Waitlist/>{!studio&&<PublicTotals/>}</div>
+    </section>}
     <footer>
-      {home?<a href="#cities">Find a city ↑</a>:<span>Gather · Trip Match</span>}
-      {!game&&<button onClick={()=>open("challenges")}><Trophy/> Badges</button>}
-      {!game&&<Waitlist/>}
+      {home&&(landing||view==="plan")?<a href="#cities">Find a city ↑</a>:<span>Gather · Trip Match</span>}
       <details><summary>Privacy & photo credits</summary>
         <p>Gather counts visits and button clicks. IPAPI estimates city, region and country from your connection. Gather stores aggregate locations, without IP addresses. Do Not Track and Global Privacy Control disable analytics.</p>
         <p>Memories autosaves your designs and photos in this browser. Clear your project on shared devices. Checkout is simulated.</p>
-        <p>Scout ranks guides in your browser. Searches aren’t sent to an AI service. It cannot check live prices.</p>
+        <p>Gather ranks guides in your browser. Searches aren’t sent to an AI service. It cannot check live prices.</p>
         <p>Saved places, quiz answers and badges stay on this browser. Shared rounds store player identifiers and choices. Access expires in 48 hours. End a round to clear the votes. Only share invites with your group.</p>
         <p>Nairobi skyline by <a href="https://commons.wikimedia.org/wiki/File:Nairobi_skyline_from_Gem_Hotel.jpg" target="_blank" rel="noreferrer">Daniel Case</a>, cropped under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>. The other original Trip Match scenes are AI illustrations. Open the additional guides for individual Wikimedia Commons credits.</p>
       </details>
@@ -319,6 +315,11 @@ export default function Match({hosted,home=false,summary,children}:{hosted:boole
         {overlay==="postcard"&&game&&<Postcard hosted={hosted} game={game} solo={solo} index={index}/>}
         {(overlay==="saved"||overlay==="explore")&&<div className={s.pad}>
           <h2>{overlay==="saved"?"Saved places":"Explore"}</h2>
+          {overlay==="saved"&&<div className={s.actions}>
+            {home&&<a href="/my-trips">My trips</a>}
+            <button onClick={()=>{setOverlay(undefined);start()}}>My photo project</button>
+            <button onClick={()=>open("challenges")}>My badges</button>
+          </div>}
           {overlay==="saved"&&!saved.length?<p>Use the bookmark on a card to keep it here, even if you skip it.</p>:gallery(overlay==="saved"?saved:order)}
         </div>}
         {overlay==="challenges"&&<div className={s.pad}><small>{won.filter(Boolean).length} of 4 earned</small><h2>Travel badges</h2>
@@ -339,5 +340,5 @@ export default function Match({hosted,home=false,summary,children}:{hosted:boole
       </div>
     </dialog>
    </div>
-  </Container>{studio&&<Studio hosted={hosted} close={()=>{setStudio(false);if(location.search==="?memories")history.replaceState(history.state,"",location.pathname)}}/>}</>;
+  </Container>{studio&&<Studio product={product} hosted={hosted} close={()=>{setStudio(false);if(location.search==="?memories")history.replaceState(history.state,"",location.pathname)}}/>}</>;
 }
