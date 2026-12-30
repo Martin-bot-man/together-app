@@ -38,7 +38,10 @@ export async function insights(request:Request,canRead=false){
   const url=process.env.TURSO_DATABASE_URL;
   const authToken=process.env.TURSO_AUTH_TOKEN;
   if(url||authToken||process.env.VERCEL){
-    if(!url||!authToken||!/^((libsql)|(https)):\/\//.test(url))return reply({available:false},503);
+    if(!url||!authToken||!/^((libsql)|(https)):\/\//.test(url)){
+      console.error("Gather insights configuration missing or invalid",!url?"TURSO_DATABASE_URL":!authToken?"TURSO_AUTH_TOKEN":"database URL protocol");
+      return reply({available:false},503);
+    }
   }else mkdirSync(directory,{recursive:true,mode:0o700});
   const key=url?process.env.GATHER_OWNER_KEY||"":ownerKey();
   if(data.type==="report"||data.type==="setStock"){

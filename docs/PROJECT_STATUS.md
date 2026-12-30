@@ -284,3 +284,5 @@ The production totals endpoint returned 503. For Next on Vercel configure TURSO_
 ## Book lengths
 
 The main photo book editor offers 25, 50 and 100 interior pages plus a separate cover. The existing starter and custom lengths remain available. Shrinking keeps excess interiors in savedPages for later restoration. Pricing follows each binding’s included pages and extra-page rate. The shared tray allows 101 uploads. Business estimates include the chosen length. Verified lint, standalone and production Webpack builds, the 29-type catalog, book pricing, final-page navigation, caption restoration after reload, and cart labels at 320, 390, 768 and 1440 pixels. The 100-page export contained 101 PDF pages including the cover.
+
+The public waitlist widget caches only the last verified aggregate and timestamp for up to 24 hours on failure. Verified 503 handling, reload, a fresh browser without a count, recovery and duplicate prevention in the standalone preview. Production returned 503 and requires checking Vercel settings and logs.
