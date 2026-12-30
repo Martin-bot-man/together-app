@@ -3,6 +3,7 @@
 import {useEffect,useState} from "react";
 import {ArrowRight} from "lucide-react";
 import {Guest} from "./contributions";
+import {Brand} from "../brand";
 import Studio from "./maker";
 import {catalog,productIds,type Product} from "./maker/catalog";
 import {PriceFormat,shillings} from "./maker/currency";
@@ -71,13 +72,14 @@ export default function Shop({hosted=false}:{hosted?:boolean}){
   return <PriceFormat.Provider value={price}>
   <main className={s.shop} inert={!!open} aria-hidden={!!open}>
     <header>
-      <a href="#top" className={s.brand}>gather<span>.</span></a>
+      <a href="/" aria-label="Gather home" className={s.brand}><Brand/></a>
+      <a href="/welcome" className={s.meet}>Meet Gather</a>
       <nav aria-label="Products">
         <a href="#products">All products</a>
         <button onClick={()=>setOpen("book")}>Photo books</button>
         <button onClick={()=>setOpen("hat")}>Caps & hats</button>
+        {!hosted&&<a href="/account">Account</a>}
       </nav>
-      {!hosted&&<a href="/account">Account</a>}
       <button className={s.dark} data-event="start" onClick={()=>setOpen("resume")}>Open studio</button>
     </header>
     <section id="waitlist" aria-label="Print waitlist" className={s.early}>
@@ -137,7 +139,7 @@ export default function Shop({hosted=false}:{hosted?:boolean}){
         <a className={s.link} href="#waitlist">Join the print waitlist ↑</a>
       </div>
     </section>
-    <footer>Projects and photos are saved in this browser. Anyone using this browser profile can reopen them.
+    <footer><a href="/welcome" aria-label="Meet Gather"><Brand/></a><br/>Projects and photos are saved in this browser. Anyone using this browser profile can reopen them.
       <details><summary>Privacy & image credits</summary>
         Gather counts visits and button clicks. IPAPI estimates location unless Do Not Track or Global Privacy Control is enabled. Gather stores aggregate locations. The waitlist stores your contact details, interest and approximate country.
         Product and family scenes are generated mockups. Nairobi skyline by <a href="https://commons.wikimedia.org/wiki/File:Nairobi_skyline_from_Gem_Hotel.jpg">Daniel Case</a>, cropped under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.

@@ -1,3 +1,4 @@
+import {Brand} from "../../brand";
 import {Creative} from "./creative";
 import PublicTotals from "../../insights/public-totals";
 import {Gallery} from "./gallery";
@@ -14,7 +15,7 @@ export function TopBar({close}:{close:()=>void}){
   const count=m.project.cart.reduce((sum,c)=>sum+c.quantity,0);
   return <header className="mm-bar flex items-center">
     <button aria-label="Close studio" onClick={close}><X/></button>
-    <strong className="mm-brand">gather<span>.</span><small>Photo studio</small></strong>
+    <strong className="mm-brand"><Brand/></strong>
     <label className="mm-title flex items-center min-w-0">
       <input aria-label="Project title" value={m.project.title} maxLength={60} placeholder="Untitled project"
         onChange={e=>m.edit({title:e.target.value},"title")}/><Pencil size={14}/>

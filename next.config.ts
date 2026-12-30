@@ -46,6 +46,14 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: true,
+  webpack(config) {
+    config.module.rules.push({
+      test: /maker[\\/]utilities\.css$/,
+      enforce: "pre",
+      loader: require.resolve("./scripts/studio-css.cjs"),
+    });
+    return config;
+  },
   turbopack: {
     rules: {
       "*.css": {

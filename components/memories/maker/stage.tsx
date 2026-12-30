@@ -1,3 +1,4 @@
+import {Brand} from "../../brand";
 import {fabric,hatPreview,HatView} from "./hat";
 import {useLayoutEffect,useEffect,useRef,useState,type CSSProperties} from "react";
 import {ChevronLeft,ChevronRight,Download,ImagePlus,Minus,Pencil,Plus,RotateCw,X} from "lucide-react";
@@ -183,7 +184,7 @@ export function Overlay({children,cart=false,title}:{children:React.ReactNode;ca
       if(e.key==="ArrowRight")m.turn(1);
     }}>
     <div className="mm-modalhead flex items-center justify-between">
-      <strong>{title}</strong>
+      <span className="mm-modal-logo"><Brand/></span><strong>{title}</strong>
       <button onClick={()=>m.setModal(null)} aria-label="Close panel"><X/></button>
     </div>
     {children}

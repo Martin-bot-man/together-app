@@ -1,5 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-html-link-for-pages -- Shared with the standalone browser preview. */
+import {Brand} from "../brand";
 import {useRef,useState} from "react";
 import {Download,LockKeyhole,RefreshCw} from "lucide-react";
 import {actions,fallbackReport,send,type Action,type Report,type Signup} from "./visitor";
@@ -34,7 +35,7 @@ export default function Owner({localOnly=false}:{localOnly?:boolean}){
   }
   const visits=report?.places.reduce((total,p)=>total+p.visits,0)||0;
   return <main className="gi-owner">
-    <header><a href="/">gather.</a><span>Owner view</span></header>
+    <header><a href="/"><Brand/></a><span>Owner view</span></header>
     {!report?<section className="gi-lock">
       <LockKeyhole/><h1>Owner dashboard</h1>
       {!localOnly&&<form onSubmit={e=>{

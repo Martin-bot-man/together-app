@@ -22,16 +22,7 @@ export function Avatar({
     </span>
   );
 }
-export function Brand() {
-  return (
-    <span className="brand">
-      <span className="brand-icon">
-        <BookOpen size={22} />
-      </span>
-      gather<span className="brand-dot">.</span>
-    </span>
-  );
-}
+export {Brand} from "./brand";
 export function Empty({ title, detail }: { title: string; detail: string }) {
   return (
     <div className="empty">

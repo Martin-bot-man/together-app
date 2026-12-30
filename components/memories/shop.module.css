@@ -5,8 +5,8 @@
 .shop>header{min-height:80px;border-bottom:1px solid var(--line)}
 .shop>header nav{margin:auto}
 .shop>header a,.shop>header button,.shop>section button:not(dialog *){display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:44px;padding:0;border:none;background:none;font:550 15px Inter,Arial,sans-serif;color:inherit;text-decoration:none;cursor:pointer}
-.shop>header .brand{font:bold 35px Georgia;letter-spacing:-2px;gap:0}
-.brand span,.hero em,.shop>section .link{color:var(--clay)}
+.shop>header .brand{gap:0}
+.hero em,.shop>section .link{color:var(--clay)}
 .shop>header button.dark,.shop>section button.dark{background:#292724;color:white;padding:15px 22px;border-radius:7px}
 .shop>header button:hover,.shop>section button:hover{color:var(--clay)}
 .shop>header button.dark:hover,.shop>section button.dark:hover{background:var(--clay);color:white}
@@ -68,4 +68,16 @@
  .early>span{display:none}
  .early .join{gap:8px}
  .shop>section.early .join>button{padding:10px 12px}
+}
+.shop>header .meet{color:var(--clay)}
+.shop>footer>a{display:inline-block;text-decoration:none;margin-bottom:14px;--logo-size:21px}
+@media(max-width:680px){
+ .shop>header{gap:6px;justify-content:space-between}
+ .shop>header .brand{--logo-size:22px;margin-right:0}
+ .shop>header .meet,.shop>header nav a,.shop>header nav button,.shop>header button.dark{font-size:13px}
+}
+@media(max-width:370px){
+ .shop>header .brand{--logo-size:19px}
+ .shop>header button.dark{padding:8px}
+ .shop>header .meet,.shop>header nav a,.shop>header nav button,.shop>header button.dark{font-size:12px}
 }

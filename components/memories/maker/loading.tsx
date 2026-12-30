@@ -1,4 +1,5 @@
 "use client";
+import {Brand} from "../../brand";
 import {useEffect,useState} from "react";
 import "./loading.css";
 
@@ -10,7 +11,7 @@ export function StudioLoading(){
     return ()=>clearInterval(timer);
   },[]);
   return <div role="status" className="gather-loading">
-    <strong>gather<span>.</span></strong>
+    <Brand/>
     <div aria-hidden="true"><i/><i/></div>
     <p>{messages[step]}</p>
   </div>;

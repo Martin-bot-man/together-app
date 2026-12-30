@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- Thumbnails are locally decoded user images. */
+import {Brand} from "../brand";
 import {useEffect,useRef,useState} from "react";
 import {ArrowLeft,ArrowRight,Download,ImagePlus,ShoppingBag,X} from "lucide-react";
 import {artwork,book,months,frame,jpeg,localPhoto,mugPreview,products,type Frame,type Story,type Product} from "./art";
@@ -168,7 +169,7 @@ export default function Studio({sample,close}:{sample:string;close:()=>void}){
   }
   return <dialog ref={dialog} className={s.studio} aria-label="Gather Memories" onCancel={e=>{e.preventDefault();leave()}}>
     <div className={s.top}>
-      <strong>gather. <i>Memories</i></strong>
+      <strong><Brand/></strong>
       <button disabled={busy} onClick={()=>setView(view==="edit"?"bag":"edit")}>{view==="edit"?<><ShoppingBag/> Bag ({cart.length})</>:"Edit"}</button>
       <button aria-label="Close studio" disabled={busy} onClick={leave}><X/></button>
     </div>

@@ -1,0 +1,5 @@
+.logo.logo{display:inline-flex;align-items:center;gap:.3em;font:850 var(--logo-size,29px)/1 Inter,Arial,sans-serif;letter-spacing:-.065em;white-space:nowrap;vertical-align:middle;color:#242321}
+.logo .book{width:1.25em;height:1.25em;flex:none;background:center/contain no-repeat url("/icon.svg");transform:rotate(-7deg)}
+.logo .name{color:#242321}
+.logo .name span{color:#91432c}
+@media(max-width:800px){.logo .name{display:var(--logo-label,inline)}}

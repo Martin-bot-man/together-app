@@ -20,7 +20,6 @@
 .mm .mm-work{display:grid;grid-template-rows:70px 55px minmax(0,1fr);height:100%;width:100%}
 .mm .mm-bar{padding:0 22px 0 12px;border-bottom:1px solid var(--mm-line);gap:10px}
 .mm-brand{font-size:25px;letter-spacing:-1.5px;color:#10483f;padding-right:18px;border-right:1px solid var(--mm-line);line-height:1.2}
-.mm-brand span{color:var(--coral)}
 .mm-title{max-width:270px;flex:1;margin-right:auto;gap:4px}
 .mm .mm-title input{border:1px solid transparent;background:transparent;min-width:0;width:100%;font-size:15px;font-weight:600;text-overflow:ellipsis}
 .mm .mm-title input:hover{border-color:var(--mm-line)}
@@ -189,7 +188,6 @@
  .mm .mm-bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto auto;gap:1px}
  .mm-title svg{display:none}
 }
-.mm .mm-brand small{display:block;letter-spacing:.15px;font-size:10px;font-weight:550}
 .mm .mm-navigation select{width:auto;flex:none}
 .mm-bottom{flex-wrap:wrap}
 .mm-total .mm-outline{margin-top:8px}
@@ -310,8 +308,6 @@
  .mm-stage:has(.mm-fit+.mm-crop+.mm-fit){height:max(640px,80dvh)}
 }
 .mm .mm-brand{font:bold 25px Georgia;letter-spacing:-1.5px;color:#242321}
-.mm .mm-brand span{color:#994831}
-.mm .mm-brand small{font:500 11px Inter,Arial,sans-serif}
 @media(max-width:700px){.mm .mm-brand{display:none}}
 .mm-resize{position:absolute;bottom:4%;right:5%;z-index:5;background:#292724;color:white;border:2px solid white;border-radius:50%;width:28px;height:28px;line-height:23px;cursor:nwse-resize;touch-action:none;user-select:none;box-shadow:0 1px 5px #0004}
 .mm-extra{font-size:13px;padding:10px 0;border-top:1px solid #e4dfd8;overflow-wrap:anywhere}
@@ -320,3 +316,9 @@
 .mm-extra fieldset{min-width:0;border:0;padding:0}
 .mm-extra a{display:block;color:#914834;padding:10px 0}
 .mm .mm-extra button{padding:7px;margin:3px 3px 3px 0;font-size:12px}
+.mm .mm-brand,.mm-modal-logo{--logo-size:22px;--logo-label:none;display:inline-flex}
+.mm-modal-logo{margin-right:auto;--logo-size:18px}
+@media(max-width:800px){
+ .mm .mm-brand{--logo-size:19px;border:0;padding:0 3px}
+ .mm .mm-bar{grid-template-columns:auto auto minmax(0,1fr) auto auto auto auto}
+}

@@ -1,3 +1,4 @@
+import {Brand} from "../brand";
 import {useRef,useState,type FormEvent} from "react";
 import {X} from "lucide-react";
 import {interests,register} from "./visitor";
@@ -21,7 +22,7 @@ export default function Waitlist(){
     <button type="button" data-event="waitlist" onClick={()=>{setStatus("open");ref.current?.showModal()}}>Join the Waitlist</button>
     <dialog ref={ref} className="gi-join" aria-label="Join the Waitlist" onClose={()=>ref.current?.querySelector("form")?.reset()}>
       <button className="gi-x" type="button" aria-label="Close waitlist" onClick={()=>ref.current?.close()}><X size={18}/></button>
-      <strong>gather.</strong>
+      <Brand/>
       {status==="saved"||status==="local"?<div role="status">
         <h2>{status==="saved"?"You’re on the list":"Saved on this device"}</h2>
         <p>{status==="saved"?"Thanks for joining. We’ll email you when early access opens.":"The server is unavailable. Your details are saved only in this browser. Please retry when connected."}</p>

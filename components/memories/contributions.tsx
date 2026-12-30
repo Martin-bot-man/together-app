@@ -1,3 +1,4 @@
+import {Brand} from "../brand";
 import {useState} from "react";
 import {localPhoto} from "./art";
 import {useMaker} from "./maker/project";
@@ -23,7 +24,7 @@ export function Guest({invite,close}:{invite:string;close:()=>void}){
     }catch{setStatus("Could not send. Check your invite or try a smaller JPEG, PNG or WebP.")}
     finally{setBusy(false)}
   }
-  return <section><h2>Share a memory</h2>
+  return <section><Brand/><h2>Share a memory</h2>
     <p>Choosing a photo sends a resized copy to the organiser. They can save and print it. The temporary inbox expires after an hour or a server restart.</p>
     <input type="file" aria-label="Send a photo" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={e=>{const file=e.target.files?.[0];if(file)void send(file);e.target.value=""}}/>
     <p role="status">{status}</p><button onClick={close}>Visit Gather</button></section>;

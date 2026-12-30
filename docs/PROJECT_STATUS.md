@@ -264,3 +264,7 @@ The shop shows the waitlist button and shared count below navigation. The lower 
 ## Account recovery
 
 Set GATHER_ACCOUNT_ORIGIN to the hosted Django HTTPS origin at Next build time. Without it account rewrites use the local Django port. Configure Django ALLOWED_HOSTS and GATHER_FRONTEND_URL for the deployment. The account outage screen offers guest design and print waitlist links while keeping Reconnect available. Verified production Webpack build, lint, types and Chromium at 390, 768 and 1440 with mocked unavailable and signed-out responses. Live authentication remains unverified.
+
+## Meet Gather and the book logo
+
+The shop header and footer link to /welcome on Next and the standalone preview. This public introduction works independently of the account service. The shared Brand component uses the book tab icon with the wordmark and collapses to the icon on compact editor bars. Webpack now compiles the studio utility list alongside the existing Turbopack and standalone support. Run tests/welcome.py with GATHER_URL set to a local origin to check navigation, signup access, the guest return path and the editor header at 320, 390, 768 and 1440 pixels.

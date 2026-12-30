@@ -5,7 +5,8 @@ import ProfilePhoto from "./profile-photo";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Brand } from "./ui";
+import { Brand } from "./brand";
+import {Introduction} from "./welcome";
 import { currentMember, SessionExpired, submitAccount, type Member } from "../lib/accounts";
 import styles from "./account.module.css";
 
@@ -143,10 +144,7 @@ export default function Account({ route }: { route: string }) {
               setAttempt(value => value + 1);
             }}>Reconnect</button>
           </div>
-          <h1>What could you make with one photo?</h1>
-          <p>Try your favourite picture on a cap, a mug or the cover of a family photo book. Preview all seven gifts for free.</p>
-          <Link className={styles.create} href="/">Try my photo</Link>
-          <small className={styles.note}>No sign-in needed. Designs stay in this browser.</small>
+          <Introduction/>
           <Link className={styles.offer} href="/#waitlist">Join the waitlist for early print offers →</Link>
         </> : <>
           <h1>{titles[mode]}</h1>
