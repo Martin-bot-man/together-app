@@ -1,3 +1,4 @@
+import {ShirtOptions} from "./shirt";
 import {HatView} from "./hat";
 import {useEffect,useMemo,useRef} from "react";
 import {bookSizes,bookPrice,maxPages,catalog,categories,lookup} from "./catalog";
@@ -39,6 +40,7 @@ export function ProductSwitcher(){
         </button>)}
     </nav>
     </div>
+    {t.product==="shirt"&&<ShirtOptions/>}
   </div>;
 }
 

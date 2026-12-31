@@ -1,8 +1,10 @@
+import OrderPolicy from "../order-policy";
 import {HatView} from "./hat";
 import {lookup,quote} from "./catalog";
 import {useEffect,useRef,useState,type FormEvent} from "react";
 import {Minus,Plus,Trash2,Pencil,CheckCircle} from "lucide-react";
-import {uid,type Item} from "./model";
+import {fabric,Variants} from "./shirt";
+import {uid,copyDesign,type Item} from "./model";
 import {render} from "./artwork";
 import {useMaker} from "./project";
 import {Overlay} from "./stage";
@@ -24,12 +26,16 @@ function CartItem({item,editable}:{item:Item;editable:boolean}){
   function change(quantity:number){
     m.edit({cart:m.project.cart.map(it=>it.itemId===item.itemId?{...it,quantity}:it).filter(it=>it.quantity>0)});
   }
+  const [another,setAnother]=useState(design);
+  const art=<canvas ref={ref} aria-label={title+" cover"}/>;
   return <article className="flex">
-    <HatView page={design.pages[0]} spec={meta} index={0}><canvas ref={ref} aria-label={title+" cover"}/></HatView>
+    {product==="shirt"?<div className="mm-garment" style={fabric(design)}>{art}</div>:
+      <HatView page={design.pages[0]} spec={meta} index={0}>{art}</HatView>}
     <div className="grow min-w-0">
       <strong>{title||"Untitled"}</strong>
       <p>{meta.label} · {product==="book"?"Cover + "+(design.pages.length-1)+" pages":product==="calendar"?design.year+" · "+quote(design).units+" months":meta.allowedZones.join(" / ")}</p>
       {m.stock.sold.includes(meta.typeId)&&<strong role="alert">Out of stock</strong>}
+      {product==="shirt"&&<p>{design.shirtColor??"White"} · {design.shirtSize??"M"}</p>}
       <p>{design.upgraded?meta.upgrade:"Standard"}</p>
       <p>{quantity} × {m.money(unitPrice)} each</p>
       {editable&&<>
@@ -39,6 +45,17 @@ function CartItem({item,editable}:{item:Item;editable:boolean}){
           <button aria-label="Increase quantity" disabled={quantity>=99} onClick={()=>change(quantity+1)}><Plus/></button>
           <button aria-label="Remove item" onClick={()=>change(0)}><Trash2/></button>
         </div>
+        {product==="shirt"&&<details className="mm-extra" onToggle={e=>{if(!e.currentTarget.open)setAnother(design)}}>
+          <summary>Add another size or colour</summary>
+          <div className="mm-options">
+            <Variants design={another} onChange={setAnother}/>
+            <button disabled={m.stock.sold.includes(meta.typeId)} onClick={e=>{
+              const variant={...design,shirtSize:another.shirtSize,shirtColor:another.shirtColor};
+              m.edit({cart:[...m.project.cart,{...item,itemId:uid(),quantity:1,design:copyDesign(variant)}]});
+              e.currentTarget.closest("details")!.open=false;
+            }}>Add matching shirt</button>
+          </div>
+        </details>}
         {product==="hat"&&<button onClick={()=>change(2)}>Matching pair</button>}
         <button onClick={()=>m.editItem(item)}><Pencil/>Edit project</button>
       </>}
@@ -100,6 +117,7 @@ export function CartDrawer(){
         </details>
       </>}
       <p>Demo prices · Standard shipping is {m.money(599)} for the first item and {m.money(150)} per additional item.</p>
+      <OrderPolicy/>
       {checkout?<form className="mm-checkout" onSubmit={confirmOrder}>
         <h3>Delivery details</h3>
         <p>Use sample details for this demo. Nothing is submitted to a printer or payment service.</p>

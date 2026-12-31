@@ -34,6 +34,10 @@ const worker={async fetch(req,env){
     const data=Uint8Array.from(atob(photos[path]??images[Number(photo[1])]),c=>c.charCodeAt(0));
     return new Response(data,{headers:{"Content-Type":"image/webp","Cache-Control":"public,max-age=86400"}});
   }
+  if(Object.hasOwn(assets,path)){
+    const type=path.endsWith(".png")?"image/png":path.endsWith(".js")?"text/javascript":"application/manifest+json";
+    return new Response(Uint8Array.from(atob(assets[path]),c=>c.charCodeAt(0)),{headers:{"Content-Type":type}});
+  }
   if(path==="/icon.svg")return new Response(icon,{headers:{"Content-Type":"image/svg+xml"}});
   if(path!=="/"&&path!=="/welcome")return new Response("Not found",{status:404});
   return new Response(page,{headers:{"Content-Type":"text/html; charset=utf-8","Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff","Content-Security-Policy":"default-src 'self'; connect-src 'self' https://ipapi.co; img-src 'self' blob: data:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"}});

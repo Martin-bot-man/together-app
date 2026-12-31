@@ -1,5 +1,6 @@
 import {maxPages} from "./catalog";
 import {Brand} from "../../brand";
+import {PhotoEditor} from "./photo-editor";
 import {Creative} from "./creative";
 import PublicTotals from "../../insights/public-totals";
 import {Gallery} from "./gallery";
@@ -59,6 +60,7 @@ function Thumbnail({id,label,used,selected}:{id:string;label:string;used:boolean
 function Photos(){
   const m=useMaker(), input=useRef<HTMLInputElement>(null);
   const current=m.current.slots[m.selected];
+  const [unused,setUnused]=useState(false);
   const used=new Set(m.design.pages.flatMap(p=>p.slots.map(s=>s.id)));
   return <>
     <input ref={input} type="file" multiple hidden aria-label="Upload photos" accept="image/png,image/jpeg,image/webp"
@@ -70,10 +72,11 @@ function Photos(){
     <button className="mm-smart w-full" onClick={m.fill}><LayoutTemplate/>Arrange my photos</button>
     <p>Drag a photo to a frame. Auto-arrange fills empty frames, then replaces starter photos.</p>
     <Creative/>
+    <label className="mm-unused"><input type="checkbox" checked={unused} onChange={e=>setUnused(e.target.checked)}/> Hide photos already used in this design</label>
     <div className="mm-library">
       {[m.project.uploads,m.ids.slice(m.project.uploads.length)].map((ids,i)=>!!ids.length&&<div key={i}>
-        <h3>{i?"Sample photos":"Your uploads"} · {ids.length}</h3>
-        <div className="mm-thumbs grid">{ids.map((id,n)=>
+        <h3>{i?"Sample photos":"Your uploads"} · {ids.filter(id=>!unused||!used.has(id)).length}</h3>
+        <div className="mm-thumbs grid">{ids.map((id,n)=>(!unused||!used.has(id))&&
           <Thumbnail key={id} id={id} label={(i?"Sample photo ":"Uploaded photo ")+(n+1)} used={used.has(id)} selected={current.id===id}/>
           )}</div>
       </div>)}
@@ -169,6 +172,7 @@ export function CropBar(){
     </div>}
     <div className="mm-crop flex items-center justify-center flex-wrap">
     {p.id?<>
+      <PhotoEditor key={p.slotId} slot={p}/>
       <label>Photo size {p.frameSize??100}%<input aria-label="Photo size" type="range" min={20} max={100} value={p.frameSize??100} onChange={e=>m.crop({frameSize:+e.target.value})}/></label>
       <button aria-pressed={!!p.contain} onClick={()=>m.crop({contain:!p.contain,zoom:1,x:50,y:50})}>{p.contain?"Fill frame":"Fit whole photo"}</button>
       {(["zoom","x","y"] as const).map((k,i)=><label key={k}>{["Scale","Pan X","Pan Y"][i]}

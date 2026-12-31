@@ -336,3 +336,36 @@
  .mm .mm-length select{max-width:137px;font-size:11px}
  .mm .mm-nav select{max-width:145px;font-size:12px}
 }
+.mm-document[data-product=shirt]{width:calc(min(34cqw,32cqh)*var(--scale));isolation:isolate}
+.mm-document[data-product=shirt]:before,.mm-garment:before{
+  content:"";position:absolute;inset:-65% -100% -85%;z-index:-1;pointer-events:none;
+  background:var(--fabric) url(/products/shirts.webp) var(--face) var(--sleeve)/200% 200% no-repeat;
+  background-blend-mode:multiply;
+  mask:url(/products/shirts.webp) var(--face) var(--sleeve)/200% 200% no-repeat;
+}
+.mm-document[data-product=shirt] .mm-sheet{box-shadow:none;background:transparent;opacity:.97}
+.mm-cart .mm-garment{position:relative;isolation:isolate;flex:none;width:30px;height:36px;margin:24px 30px}
+.mm-cart .mm-garment canvas{width:100%;height:100%}
+.mm-shirts{padding:6px 14px;font-size:13px;max-height:29dvh;overflow:auto}
+.mm-shirts summary{cursor:pointer;font-weight:600;padding:6px 0}
+.mm-options{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:4px 0;font-size:13px}
+.mm-options :is(select,input,button){border:1px solid #bbb;border-radius:6px;padding:5px;background:white;color:#223530}
+.mm-options input{width:68px}
+.mm .mm-options button[title]{width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;border:1px solid #0003}
+.mm .mm-options button[aria-pressed=true]{outline:2px solid #17483f;outline-offset:2px}
+.mm-unused{display:flex;gap:8px;align-items:center;font-size:13px;margin:12px 0}
+.mm .mm-crop .mm-position{background:#e5f1ed;color:#15463e;font-weight:600}
+.mm-position span,.mm-warning{color:#914321}
+.mm dialog.mm-photo-editor{width:min(94vw,540px);padding:18px;border-radius:16px;max-height:94dvh;overflow:auto;font-size:13px}
+.mm-photo-editor::backdrop{background:#14252199}
+.mm-photo-editor p{margin:8px 0}
+.mm-photo-head,.mm-photo-actions,.mm .mm-photo-editor label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:9px 0;white-space:normal;font-size:13px}
+.mm-photo-head{justify-content:space-between;font-size:17px}
+.mm .mm-photo-editor input[type=range]{flex:1;width:auto}
+.mm .mm-photo-editor input[type=checkbox]{width:17px;height:17px;flex:none}
+.mm .mm-photo-editor button{grid-area:auto;font-size:13px;padding:6px 10px}
+.mm-proof{display:grid;place-items:center;background:#e7e6e2;padding:10px;border-radius:8px}
+.mm-proof canvas{max-width:100%;max-height:34dvh;touch-action:none;cursor:grab;box-shadow:0 1px 7px #0002}
+.mm-proof canvas:active{cursor:grabbing}
+.mm .mm-photo-editor label{flex-wrap:nowrap}
+.mm-photo-editor .mm-photo-head:last-child{position:sticky;bottom:-18px;background:white;padding:10px 0;margin-bottom:0;border-top:1px solid #dedbd6}

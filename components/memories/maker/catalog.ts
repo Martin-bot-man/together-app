@@ -1,8 +1,9 @@
 import type {Design} from "./model";
 
-export const categories=["Photo Books","Calendars","Hats","Duvets & Bedding","Mugs, Totes & Decor","Mats"] as const;
+export const categories=["Photo Books","Calendars","Hats","Duvets & Bedding","Mugs, Totes & Decor","Mats","Shirts"] as const;
 type Mode="flipbook"|"calendar_flip"|"textile_bleed"|"zone_embroidery"|"wrap_3d"|"flat_print";
 const families={
+  shirt:[6,"textile_bleed","Heavyweight cotton",400],
   book:[0,"flipbook","Gift box",500],calendar:[1,"calendar_flip","Heavy stock",350],
   mat:[5,"textile_bleed","Bound edges",350],
   hat:[2,"zone_embroidery","Raised stitching",400],bedding:[3,"textile_bleed","Premium fabric",1200],
@@ -55,6 +56,8 @@ export const catalog=[
   spec("crossbody","tote","Crossbody Bag",3499,800,sides),
   spec("framed","decor","Framed Print",2999,1250),
   spec("canvas","decor","Canvas Wrap",3999,1000),
+  spec("crew","shirt","Crew neck T-shirt",1999,1200,sides),
+  spec("longsleeve","shirt","Long sleeve T-shirt",2499,1200,sides),
   ...materials
 ];
 export type Spec=typeof catalog[number];
