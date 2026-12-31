@@ -1,4 +1,5 @@
 "use client";
+import OrderPolicy from "./order-policy";
 /* eslint-disable @next/next/no-img-element, @next/next/no-html-link-for-pages -- Static assets and navigation are shared with the standalone preview. */
 import {useEffect,useState} from "react";
 import {ArrowRight} from "lucide-react";
@@ -18,7 +19,7 @@ import Waitlist from "../insights/waitlist";
 import s from "./shop.module.css";
 
 const items:Record<Product,string>={
-  book:"Photo books",hat:"Caps & hats",calendar:"Calendars",mug:"Mugs",
+  book:"Photo books",hat:"Caps & hats",shirt:"Shirts",calendar:"Calendars",mug:"Mugs",
   tote:"Bags",bedding:"Bedding & blankets",decor:"Wall art",mat:"Mats"
 };
 export default function Shop({hosted=false}:{hosted?:boolean}){
@@ -95,7 +96,7 @@ export default function Shop({hosted=false}:{hosted?:boolean}){
     <section className={s.hero} id="top">
       <div>
         <h1>Your photos.<br/><em>Made to keep.</em></h1>
-        <p>See your favourite photo on a book, a cap and six more gifts. Try it free, right here.</p>
+        <p>See your favourite photo on a book, a cap and seven more gifts. Try it free, right here.</p>
         <button className={s.dark} data-event="start" disabled={busy} onClick={()=>document.getElementById("first-photo")?.click()}>Start with my photo <ArrowRight/></button>
         <input hidden id="first-photo" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Start photo" onChange={e=>{const file=e.target.files?.[0];if(file)void show(file);e.target.value=""}}/>
         <button className={s.link} disabled={busy} onClick={()=>show()}>Try a sample</button>
@@ -104,7 +105,7 @@ export default function Shop({hosted=false}:{hosted?:boolean}){
       <img src="/trips/family.webp" alt="Three generations enjoying a family photo book" fetchPriority="high"/>
     </section>
     <section id="products">
-      <h2>{picture?"One photo, eight possibilities":"What will you make?"}</h2>
+      <h2>{picture?"One photo, nine possibilities":"What will you make?"}</h2>
       {error&&<p role="alert">{error}</p>}
       {busy&&<p role="status">Preparing your photo…</p>}
       <div className={s.filters}>
@@ -129,7 +130,7 @@ export default function Shop({hosted=false}:{hosted?:boolean}){
           const types=catalog.filter(t=>t.product===id);
           const available=types.filter(t=>!inventory.sold.includes(t.typeId));
           return <button key={id} data-event="start" aria-label={items[id]} disabled={busy} onClick={()=>start(id)}>
-            {picture?<Idea product={id} image={picture.image} title={title}/>:id==="mat"?<div className={s.mat}><img src="/trips/family.webp" alt="" loading="lazy"/></div>:<img src={id==="hat"?"/hats/collection.webp":"/products/"+id+".webp"} loading="lazy" alt=""/>}
+            {picture?<Idea product={id} image={picture.image} title={title}/>:id==="shirt"?<div className={s.idea} data-kind="shirt"><img src="/trips/family.webp" alt=""/></div>:id==="mat"?<div className={s.mat}><img src="/trips/family.webp" alt="" loading="lazy"/></div>:<img src={id==="hat"?"/hats/collection.webp":"/products/"+id+".webp"} loading="lazy" alt=""/>}
             <strong>{items[id]} <ArrowRight/></strong>
             {id==="book"&&<span>25, 50 or 100 pages + cover</span>}
             <span>{available.length?available.length+(id==="mat"?" materials":" styles")+" · from "+price(Math.min(...available.map(t=>t.basePrice))):"Out of stock"}</span>
@@ -149,6 +150,7 @@ export default function Shop({hosted=false}:{hosted?:boolean}){
       </div>
     </section>
     <footer><a href="/welcome" aria-label="Meet Gather"><Brand/></a><br/>Projects and photos are saved in this browser. Anyone using this browser profile can reopen them.
+      <OrderPolicy/>
       <details><summary>Privacy & image credits</summary>
         Gather counts visits and button clicks. IPAPI estimates location unless Do Not Track or Global Privacy Control is enabled. Gather stores aggregate locations. The waitlist stores your contact details, interest and approximate country.
         Product and family scenes are generated mockups. Nairobi skyline by <a href="https://commons.wikimedia.org/wiki/File:Nairobi_skyline_from_Gem_Hotel.jpg">Daniel Case</a>, cropped under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.

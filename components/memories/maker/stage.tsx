@@ -1,3 +1,4 @@
+import {fabric as shirtFabric} from "./shirt";
 import {maxPages} from "./catalog";
 import {dimensions,type Material} from "./catalog";
 import {Brand} from "../../brand";
@@ -106,7 +107,7 @@ export function PhotoBookSpread({preview=false}:{preview?:boolean}){
     const step=e.clientX<box.left+edge?-1:e.clientX>box.right-edge?1:0;
     if(step&&m.position[m.group+step]){e.stopPropagation();m.turn(step)}
   }} className="mm-document" data-raised={!!m.design.upgraded} data-type={m.spec.typeId} data-product={m.product} data-double={pair.length===2}
-    style={{"--scale":scale,"--fit":(pair.length===2?180000:90000)/m.spec.height+"cqh"} as CSSProperties}
+    style={{...shirtFabric(m.design,m.active===1),"--scale":scale,"--fit":(pair.length===2?180000:90000)/m.spec.height+"cqh"} as CSSProperties}
     {...(preview||m.product==="hat"?{}:gestures)}>
     {pair.map(i=><Sheet key={m.design.pages[i].pageId} index={i} preview={preview}/>)}
   </div>;

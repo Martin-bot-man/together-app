@@ -25,7 +25,7 @@ const {outputFiles} = await build({
     });
   }}],
   entryPoints:["beta/client.js"], loader:{".js":"jsx",".woff2":"dataurl"}, bundle:true, minify:true, jsx:"automatic",
-  external:["/icon.svg"], outdir:"build", write:false, define:{"process.env.NODE_ENV":'"production"'},
+  external:["/icon.svg","/products/shirts.webp"], outdir:"build", write:false, define:{"process.env.NODE_ENV":'"production"'},
 });
 const page = (await read("page.html")).replace("<head>","<head><!-- "+(await read("../public/inter-license.txt")).replaceAll("--","—")+" -->").replace("__STYLE__",()=>outputFiles.find(f=>f.path.endsWith(".css")).text);
 const script = outputFiles.find(f=>f.path.endsWith(".js")).text;

@@ -7,7 +7,7 @@ import styles from "./account.module.css";
 export function Introduction(){
   return <>
     <h1>What could you make with one photo?</h1>
-    <p>Try your favourite picture on a cap, a mug or the cover of a family photo book. Preview all eight gifts for free.</p>
+    <p>Try your favourite picture on a cap, a mug or the cover of a family photo book. Preview all nine gifts for free.</p>
     <a className={styles.create} href="/">Try my photo</a>
     <small className={styles.note}>No sign-in needed. Designs stay in this browser.</small>
   </>;

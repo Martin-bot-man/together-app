@@ -284,3 +284,7 @@ The production totals endpoint returned 503. For Next on Vercel configure TURSO_
 ## Book lengths
 
 The main photo book editor offers 25, 50 and 100 interior pages plus a separate cover. The existing starter and custom lengths remain available. Shrinking keeps excess interiors in savedPages for later restoration. Pricing follows each binding’s included pages and extra-page rate. The shared tray allows 101 uploads. Business estimates include the chosen length. Verified lint, standalone and production Webpack builds, the 29-type catalog, book pricing, final-page navigation, caption restoration after reload, and cart labels at 320, 390, 768 and 1440 pixels. The 100-page export contained 101 PDF pages including the cover.
+
+## Shirt collection and demo order terms
+
+The shop and studio include front and back shirt mockups, eight colours, a garment measurement guide and matching cart items. Confirm supplier sizes, pricing, fabric colours and policy terms before paid orders. TypeScript, targeted ESLint and the beta build passed. Direct Chromium checks covered desktop and mobile, including a 53 × 73 cm fit match and separate Pine L and Rose S cart lines. The system Playwright driver was unavailable for tests/shirts.py.

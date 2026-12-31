@@ -18,7 +18,7 @@ export type Page = {
   slots:Slot[]; text:string; font:keyof typeof fonts; size:number; color:string;
   align:"left"|"center"|"right"; bg:string; border:"None"|"Inset"|"Double"; mark:string;
 };
-export type Design = {savedPages?:Page[];fixedLength?:boolean;typeId:TypeId;upgraded?:boolean;pages:Page[];year:number};
+export type Design = {shirtColor?:import("./shirt").Color;shirtSize?:import("./shirt").Size;savedPages?:Page[];fixedLength?:boolean;typeId:TypeId;upgraded?:boolean;pages:Page[];year:number};
 export type Item = {itemId:string;unitPrice:number;design:Design;product:Product;title:string;quantity:number};
 type Workspace={title:string;product:Product;designs:Record<Product,Design>;drafts:Partial<Record<TypeId,Design>>};
 export type Project=Workspace & {
@@ -45,6 +45,7 @@ export function initial():Project{
     bedding:{typeId:"duvet",year,pages:[page(["5"]),page()]},
     decor:{typeId:"framed",year,pages:[page(["8"])]},
     mat:{typeId:"neoprene",year,pages:[page(["0"])]},
+    shirt:{typeId:"crew",year,pages:[page(["2"]),page()]},
     tote:{typeId:"gusset",year,pages:[page(["2"],"Everyday favorites"),page([""])]}
   }};
 }

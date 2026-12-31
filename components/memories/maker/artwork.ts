@@ -28,7 +28,8 @@ export function render(canvas:HTMLCanvasElement,p:Page,id:TypeId,images:Images,y
   const [first,second]=p.bg.split("/");
   const gradient=ctx.createLinearGradient(0,0,1000,h);
   gradient.addColorStop(0,first);gradient.addColorStop(1,second||first);
-  if(product!=="hat"||p.finish!=="print"){ctx.fillStyle=gradient;ctx.fillRect(0,0,1000,h)}
+  const transparent=(product==="hat"&&p.finish==="print")||(product==="shirt"&&p.bg==="#fffbf1");
+  if(!transparent){ctx.fillStyle=gradient;ctx.fillRect(0,0,1000,h)}
   const {arc,boxes,text}=layout(p,id);
   boxes.forEach((box,i)=>{
     const slot=p.slots[i], img=images[slot.id];

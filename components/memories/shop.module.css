@@ -90,3 +90,9 @@
 .estimate small{grid-column:1/-1;color:#625d55}
 .estimate button:disabled{opacity:.5;cursor:default}
 @media(max-width:940px){.estimate{grid-template-columns:minmax(0,1fr);padding:14px}}
+.idea[data-kind=shirt]{background:#e6d6c3}
+.idea[data-kind=shirt]:before{content:"";position:absolute;inset:3%;background:url(/products/shirts.webp) left top/200% 200% no-repeat}
+.idea[data-kind=shirt] :is(canvas,img){position:relative;width:32%;aspect-ratio:5/6;border-radius:0;box-shadow:none;top:-4%}
+.shop>footer details{max-width:72ch;margin-top:14px;line-height:1.55}
+.shop>footer summary{cursor:pointer;font-weight:600}
+.shop>footer details p{margin:10px 0}
