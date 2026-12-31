@@ -2,7 +2,7 @@
 import OrderPolicy from "./order-policy";
 /* eslint-disable @next/next/no-img-element, @next/next/no-html-link-for-pages -- Static assets and navigation are shared with the standalone preview. */
 import {useEffect,useState} from "react";
-import {ArrowRight} from "lucide-react";
+import {ArrowRight,Menu,X} from "lucide-react";
 import {Guest} from "./contributions";
 import {Brand} from "../brand";
 import {Business} from "./business";
@@ -24,6 +24,7 @@ const items:Record<Product,string>={
   tote:"Bags",bedding:"Bedding & blankets",decor:"Wall art",mat:"Mats"
 };
 export default function Shop({hosted=false}:{hosted?:boolean}){
+  const [menu,setMenu]=useState(false);
   const [kes,setKes]=useState(false);
   const price=kes?shillings:money;
   const [invite,setInvite]=useState("");
@@ -80,15 +81,16 @@ export default function Shop({hosted=false}:{hosted?:boolean}){
   <main className={s.shop} inert={!!open} aria-hidden={!!open}>
     <header>
       <a href="/" aria-label="Gather home" className={s.brand}><Brand/></a>
-      <a href="/welcome" className={s.meet}>Meet Gather</a>
-      <nav aria-label="Products">
+      <button className={s.menu} aria-label={menu?"Close menu":"Open menu"} aria-controls="shop-nav" aria-expanded={menu} onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button>
+      <nav id="shop-nav" data-open={menu} aria-label="Products" onClick={()=>setMenu(false)}>
+        <a href="/welcome" className={s.meet}>Meet Gather</a>
         <a href="#products">All products</a>
         <a href="#business">For business</a>
 
         <button onClick={()=>setOpen("hat")}>Caps & hats</button>
         {!hosted&&<a href="/account">Account</a>}
       </nav>
-      <button className={s.dark} data-event="start" onClick={()=>setOpen("resume")}>Open studio</button>
+      <button className={s.dark} data-event="start" onClick={()=>{setMenu(false);setOpen("resume")}}>Open studio</button>
     </header>
     <section id="waitlist" aria-label="Print waitlist" className={s.early}>
       <span>Get early access to photo printing</span>
@@ -97,11 +99,11 @@ export default function Shop({hosted=false}:{hosted?:boolean}){
     <section className={s.hero} id="top">
       <div>
         <h1>Your photos.<br/><em>Made to keep.</em></h1>
-        <p>See your favourite photo on a book, a cap and seven more gifts. Try it free, right here.</p>
+        <p>Preview your photo on nine gifts, from books to shirts. Try it free.</p>
         <button className={s.dark} data-event="start" disabled={busy} onClick={()=>document.getElementById("first-photo")?.click()}>Start with my photo <ArrowRight/></button>
         <input hidden id="first-photo" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Start photo" onChange={e=>{const file=e.target.files?.[0];if(file)void show(file);e.target.value=""}}/>
         <button className={s.link} disabled={busy} onClick={()=>show()}>Try a sample</button>
-        <button className={s.link} data-event="start" onClick={()=>setOpen("hat")}>Design a cap <ArrowRight/></button>
+
       </div>
       <img src="/trips/family.webp" alt="Three generations enjoying a family photo book" fetchPriority="high"/>
     </section>

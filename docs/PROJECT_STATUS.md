@@ -296,3 +296,9 @@ The shop and studio include front and back shirt mockups, eight colours, a garme
 Position photo opens a flat frame preview across the nine collections. Drag, zoom, fit, rotate or mirror, then apply one edit or fit and colour adjustments across a design. The Photos panel can hide used images. Crop percentages describe rectangular frame coverage. The enlargement warning compares source pixels to the design canvas. Physical print DPI and product trim still need supplier specifications.
 
 TypeScript, targeted lint, beta build and Playwright photo checks passed. Chromium also verified hiding and restoring used photos. Playwright installed in a temporary directory enabled the shirt tests and exposed an opening-event race in matching-shirt colour selection. Fixed and verified at 390, 768 and 1440 pixels.
+
+## Production storefront sync
+
+Merged the shirt and photo editing branch with the local install experience. The compact navigation keeps account, business, caps and product links under the mobile menu. Unavailable public totals stay hidden when there is no verified count. Failed signups keep their form data for retry and distinguish browser-only saves from confirmed registrations.
+
+Clean Next.js production build, lint and standalone build passed. Chromium verified the landing page, photo-first flow, nine editors, shirt options, cap views, install controls, duplicate signups and simulated outage recovery. Test records used isolated storage. On Vercel, an insights response with reason storage_unconfigured indicates missing or invalid database configuration. Check production TURSO_DATABASE_URL and TURSO_AUTH_TOKEN, plus GATHER_OWNER_KEY for owner access. Redeploy after configuration changes and confirm the shared report before promoting signups.

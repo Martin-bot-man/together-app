@@ -14,7 +14,8 @@ with sync_playwright() as pw:
         page.goto(os.environ["GATHER_URL"])
         def click(label):
             page.get_by_role("button",name=label,exact=True).click()
-        click("Design a cap")
+        if width<=960: click("Open menu")
+        page.locator("#shop-nav").get_by_role("button",name="Caps & hats").click()
         for name,views in [("dad",2),("cap",3),("trucker",2),("bucket",2),("beanie",1),("visor",1)]:
             page.locator(".mm-types button").nth(["dad","cap","trucker","bucket","beanie","visor"].index(name)).click()
             for n in range(views):

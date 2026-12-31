@@ -48,8 +48,8 @@ export default function PublicTotals(){
       window.removeEventListener("gather-totals",refresh);
     };
   },[]);
+  if(!totals)return null;
   return <div className="gi-public" aria-live="polite" aria-atomic="true">
-    {totals?<span><b>{format.format(totals.waitlist)}</b> on the waitlist{failed?" · last known ("+new Date(totals.checked).toLocaleString()+")":""}</span>
-      :failed?"Waitlist count unavailable":"Checking waitlist…"}
+    <span><b>{format.format(totals.waitlist)}</b> on the waitlist{failed?" · last known ("+new Date(totals.checked).toLocaleString()+")":""}</span>
   </div>;
 }

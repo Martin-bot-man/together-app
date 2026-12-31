@@ -35,15 +35,15 @@ export async function insights(request:Request,canRead=false){
     return reply({sold:catalog.filter(t=>ids.includes(t.typeId)).map(t=>t.typeId)});
   }
   if(fixed!==undefined&&data.type==="setStock")return reply({},409);
-  const url=process.env.TURSO_DATABASE_URL;
-  const authToken=process.env.TURSO_AUTH_TOKEN;
+  const url=process.env.TURSO_DATABASE_URL?.trim();
+  const authToken=process.env.TURSO_AUTH_TOKEN?.trim();
   if(url||authToken||process.env.VERCEL){
     if(!url||!authToken||!/^((libsql)|(https)):\/\//.test(url)){
       console.error("Gather insights configuration missing or invalid",!url?"TURSO_DATABASE_URL":!authToken?"TURSO_AUTH_TOKEN":"database URL protocol");
-      return reply({available:false},503);
+      return reply({available:false,reason:"storage_unconfigured"},503);
     }
   }else mkdirSync(directory,{recursive:true,mode:0o700});
-  const key=url?process.env.GATHER_OWNER_KEY||"":ownerKey();
+  const key=url?process.env.GATHER_OWNER_KEY?.trim()||"":ownerKey();
   if(data.type==="report"||data.type==="setStock"){
     const input=Buffer.from(typeof data.key==="string"?data.key:"");
     const expected=Buffer.from(key);
