@@ -30,7 +30,7 @@ const {outputFiles} = await build({
 const page = (await read("page.html")).replace("<head>","<head><!-- "+(await read("../public/inter-license.txt")).replaceAll("--","—")+" -->").replace("__STYLE__",()=>outputFiles.find(f=>f.path.endsWith(".css")).text);
 const script = outputFiles.find(f=>f.path.endsWith(".js")).text;
 const assets={};
-for(const name of ["manifest.webmanifest","gather-sw.js","gather-180.png","gather-192.png","gather-512.png"]){
+for(const name of ["manifest.webmanifest","gather-sw.js","gather-sun-apple.png","gather-sun-192.png","gather-sun-512.png","gather-sun-maskable.png"]){
   assets["/"+name]=(await readFile(new URL("../public/"+name,import.meta.url))).toString("base64");
 }
 const source = "const assets="+JSON.stringify(assets)+";\n"+"const icon="+JSON.stringify(await read("../app/icon.svg"))+";\n"+await read("server.mjs") + "\nconst page=" + JSON.stringify(page) +

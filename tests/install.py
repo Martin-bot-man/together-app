@@ -16,8 +16,13 @@ with sync_playwright() as pw:
         p.screenshot(path=f"/tmp/pwa-{width}.png")
         expect(p.locator('link[rel=manifest]')).to_have_attribute("href","/manifest.webmanifest")
         manifest=p.request.get(base+"/manifest.webmanifest").json()
-        for icon in manifest["icons"]:
-            assert p.request.get(base+icon["src"]).body().startswith(b"\x89PNG")
+        apple=p.locator('link[rel=apple-touch-icon]').first.get_attribute("href")
+        assert apple
+        assert any(icon.get("purpose")=="maskable" for icon in manifest["icons"])
+        for icon in [*manifest["icons"],{"src":apple,"sizes":"180x180"}]:
+            data=p.request.get(base+icon["src"]).body()
+            assert data.startswith(b"\x89PNG")
+            assert [int.from_bytes(data[i:i+4],"big") for i in (16,20)]==list(map(int,icon["sizes"].split("x")))
         p.wait_for_function("navigator.serviceWorker.getRegistration().then(r=>!!r)")
         card.get_by_text("Not now").click()
         p.reload()
