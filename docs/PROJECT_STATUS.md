@@ -286,3 +286,13 @@ The production totals endpoint returned 503. For Next on Vercel configure TURSO_
 The main photo book editor offers 25, 50 and 100 interior pages plus a separate cover. The existing starter and custom lengths remain available. Shrinking keeps excess interiors in savedPages for later restoration. Pricing follows each binding’s included pages and extra-page rate. The shared tray allows 101 uploads. Business estimates include the chosen length. Verified lint, standalone and production Webpack builds, the 29-type catalog, book pricing, final-page navigation, caption restoration after reload, and cart labels at 320, 390, 768 and 1440 pixels. The 100-page export contained 101 PDF pages including the cover.
 
 The public waitlist widget caches only the last verified aggregate and timestamp for up to 24 hours on failure. Verified 503 handling, reload, a fresh browser without a count, recovery and duplicate prevention in the standalone preview. Production returned 503 and requires checking Vercel settings and logs.
+
+## Shirt collection and demo order terms
+
+The shop and studio include front and back shirt mockups, eight colours, a garment measurement guide and matching cart items. Confirm supplier sizes, pricing, fabric colours and policy terms before paid orders. TypeScript, targeted ESLint and the beta build passed. Direct Chromium checks covered desktop and mobile, including a 53 × 73 cm fit match and separate Pine L and Rose S cart lines. The system Playwright driver was unavailable for tests/shirts.py.
+
+## Photo placement and editing
+
+Position photo opens a flat frame preview across the nine collections. Drag, zoom, fit, rotate or mirror, then apply one edit or fit and colour adjustments across a design. The Photos panel can hide used images. Crop percentages describe rectangular frame coverage. The enlargement warning compares source pixels to the design canvas. Physical print DPI and product trim still need supplier specifications.
+
+TypeScript, targeted lint, beta build and Playwright photo checks passed. Chromium also verified hiding and restoring used photos. Playwright installed in a temporary directory enabled the shirt tests and exposed an opening-event race in matching-shirt colour selection. Fixed and verified at 390, 768 and 1440 pixels.
