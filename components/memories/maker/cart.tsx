@@ -45,7 +45,7 @@ function CartItem({item,editable}:{item:Item;editable:boolean}){
           <button aria-label="Increase quantity" disabled={quantity>=99} onClick={()=>change(quantity+1)}><Plus/></button>
           <button aria-label="Remove item" onClick={()=>change(0)}><Trash2/></button>
         </div>
-        {product==="shirt"&&<details className="mm-extra" onToggle={e=>{if(e.currentTarget.open)setAnother(design)}}>
+        {product==="shirt"&&<details className="mm-extra" onToggle={e=>{if(!e.currentTarget.open)setAnother(design)}}>
           <summary>Add another size or colour</summary>
           <div className="mm-options">
             <Variants design={another} onChange={setAnother}/>

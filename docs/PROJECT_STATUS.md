@@ -288,3 +288,9 @@ The main photo book editor offers 25, 50 and 100 interior pages plus a separate 
 ## Shirt collection and demo order terms
 
 The shop and studio include front and back shirt mockups, eight colours, a garment measurement guide and matching cart items. Confirm supplier sizes, pricing, fabric colours and policy terms before paid orders. TypeScript, targeted ESLint and the beta build passed. Direct Chromium checks covered desktop and mobile, including a 53 × 73 cm fit match and separate Pine L and Rose S cart lines. The system Playwright driver was unavailable for tests/shirts.py.
+
+## Photo placement and editing
+
+Position photo opens a flat frame preview across the nine collections. Drag, zoom, fit, rotate or mirror, then apply one edit or fit and colour adjustments across a design. The Photos panel can hide used images. Crop percentages describe rectangular frame coverage. The enlargement warning compares source pixels to the design canvas. Physical print DPI and product trim still need supplier specifications.
+
+TypeScript, targeted lint, beta build and Playwright photo checks passed. Chromium also verified hiding and restoring used photos. Playwright installed in a temporary directory enabled the shirt tests and exposed an opening-event race in matching-shirt colour selection. Fixed and verified at 390, 768 and 1440 pixels.

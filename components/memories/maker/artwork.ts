@@ -1,6 +1,6 @@
 import {create} from "qrcode";
 import {months} from "../art";
-import {fonts,type Images,type Page} from "./model";
+import {fonts,type Images,type Page,type Slot} from "./model";
 
 import {lookup,type TypeId} from "./catalog";
 export function layout(p:Page,id:TypeId){
@@ -20,6 +20,15 @@ export function layout(p:Page,id:TypeId){
   });
   return {arc,boxes,text:{x:margin,y:bottom-textHeight,width:1000-margin*2,height:textHeight}};
 }
+export function photoGeometry(box:{width:number;height:number},slot:Slot,img:HTMLImageElement){
+  const angle=(slot.rotation||0)*Math.PI/180;
+  const cos=Math.abs(Math.cos(angle)),sin=Math.abs(Math.sin(angle));
+  const width=box.width*cos+box.height*sin,height=box.width*sin+box.height*cos;
+  const fit=(slot.contain?Math.min:Math.max)(width/img.naturalWidth,height/img.naturalHeight)*slot.zoom;
+  const w=img.naturalWidth*fit,h=img.naturalHeight*fit;
+  return {angle,width,height,w,h,fit};
+}
+
 export function render(canvas:HTMLCanvasElement,p:Page,id:TypeId,images:Images,year:number,monthIndex:number,scale=1){
   const {height:h,product}=lookup(id);
   canvas.width=Math.round(1000*scale);canvas.height=Math.round(h*scale);
@@ -34,11 +43,7 @@ export function render(canvas:HTMLCanvasElement,p:Page,id:TypeId,images:Images,y
   boxes.forEach((box,i)=>{
     const slot=p.slots[i], img=images[slot.id];
     if(!img?.naturalWidth)return;
-    const angle=(slot.rotation||0)*Math.PI/180;
-    const cos=Math.abs(Math.cos(angle)),sin=Math.abs(Math.sin(angle));
-    const width=box.width*cos+box.height*sin,height=box.width*sin+box.height*cos;
-    const fit=(slot.contain?Math.min:Math.max)(width/img.naturalWidth,height/img.naturalHeight)*slot.zoom;
-    const w=img.naturalWidth*fit,h=img.naturalHeight*fit;
+    const {angle,width,height,w,h}=photoGeometry(box,slot,img);
     ctx.save();
     ctx.beginPath();ctx.rect(box.x,box.y,box.width,box.height);ctx.clip();
     ctx.translate(box.x+box.width/2,box.y+box.height/2);
