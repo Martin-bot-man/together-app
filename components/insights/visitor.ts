@@ -92,6 +92,14 @@ export async function register(name:string,email:string,interest:string){
   try{
     const result=await send({type:"signup",...row});
     if(!result.ok)throw Error();
+    try{
+      const report=fallbackReport();
+      if(report.signups.some(s=>s.email===row.email)){
+        report.signups=report.signups.filter(s=>s.email!==row.email);
+        report.counts.signup=report.signups.length;
+        localStorage.setItem(storageKey,JSON.stringify(report));
+      }
+    }catch{/* The server already confirmed this registration. */}
     window.dispatchEvent(new Event("gather-totals"));
     return true;
   }catch(error){

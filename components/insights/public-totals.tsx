@@ -1,4 +1,5 @@
 import {useEffect,useState} from "react";
+import {Community,WaitlistCount} from "./community";
 import {send} from "./visitor";
 import "./insights.css";
 
@@ -11,7 +12,7 @@ function cached():Totals|undefined{
       &&value.checked<=Date.now()&&Date.now()-value.checked<86400000)return value;
   }catch{/* Storage can be disabled. */}
 }
-const format=new Intl.NumberFormat("en");
+
 
 export default function PublicTotals(){
   const [totals,setTotals]=useState<Totals>();
@@ -48,8 +49,8 @@ export default function PublicTotals(){
       window.removeEventListener("gather-totals",refresh);
     };
   },[]);
-  if(!totals)return null;
   return <div className="gi-public" aria-live="polite" aria-atomic="true">
-    <span><b>{format.format(totals.waitlist)}</b> on the waitlist{failed?" · last known ("+new Date(totals.checked).toLocaleString()+")":""}</span>
+    <Community/>
+    <WaitlistCount total={totals?.waitlist} stale={failed}/>
   </div>;
 }

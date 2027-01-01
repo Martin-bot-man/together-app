@@ -302,3 +302,9 @@ TypeScript, targeted lint, beta build and Playwright photo checks passed. Chromi
 Merged the shirt and photo editing branch with the local install experience. The compact navigation keeps account, business, caps and product links under the mobile menu. Unavailable public totals stay hidden when there is no verified count. Failed signups keep their form data for retry and distinguish browser-only saves from confirmed registrations.
 
 Clean Next.js production build, lint and standalone build passed. Chromium verified the landing page, photo-first flow, nine editors, shirt options, cap views, install controls, duplicate signups and simulated outage recovery. Test records used isolated storage. On Vercel, an insights response with reason storage_unconfigured indicates missing or invalid database configuration. Check production TURSO_DATABASE_URL and TURSO_AUTH_TOKEN, plus GATHER_OWNER_KEY for owner access. Redeploy after configuration changes and confirm the shared report before promoting signups.
+
+## Waitlist display and recovery
+
+The owner confirmed at least 5,000 external registrations. The public badge uses this minimum, never adds potentially overlapping lists, and keeps the last verified higher website count for up to 24 hours during outages. The four decorative portraits use existing sample scenes. Owner reports and exports remain database-only. Pending browser records survive reload. Visitors can retry with the same email and the browser removes the pending entry only after confirmation.
+
+For a production storage_unconfigured response, set TURSO_DATABASE_URL and TURSO_AUTH_TOKEN for the same database in the Vercel Production environment. Use a token with write and schema permissions. Set a private GATHER_OWNER_KEY for /admin and redeploy. Check totals and verify a consented signup appears in the shared dashboard. Do not clear browser storage before retrying unsent records.

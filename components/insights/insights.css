@@ -41,3 +41,16 @@ dialog.gi-join[open]{background:#fffdf8;color:#242321;padding:30px;text-align:le
 .mm .gi-public{color:#51483f;font-size:11px;min-height:20px}
 .gi-stock{border:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px;padding:12px 0}.gi-stock label{display:flex;gap:8px;align-items:center}.gi-owner .gi-stock input{width:18px;height:18px;accent-color:#91432c}.gi-owner summary{cursor:pointer;font-weight:650}
 .gi-public b{font-size:1.35em;color:#91432c}
+.gi-faces{display:inline-flex;align-items:center;flex-shrink:0;isolation:isolate}
+.gi-faces>span{width:32px;height:32px;border:2px solid #fffdf8;border-radius:50%;background-color:#e3c9ad;background-repeat:no-repeat;box-shadow:0 1px 3px #2a170c26;box-sizing:border-box}
+.gi-faces>span+span{margin-left:-9px}
+.gi-public,.gi-community{display:flex;gap:9px;align-items:center}
+.gi-community{margin:12px 0;font-size:13px}
+.gi-count b{font-size:1.25em;color:#91432c}
+.mm .gi-public{flex-wrap:wrap;gap:3px;max-width:155px;text-align:center;margin:4px auto}
+.mm .gi-public .gi-faces>span{width:23px;height:23px}
+@media(max-width:500px){
+ .gi-public{gap:5px;font-size:11px}
+ .gi-public .gi-faces>span{width:25px;height:25px}
+ .gi-public .gi-count{display:grid;line-height:1.2}
+}
